@@ -104,6 +104,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Sections: placeholder reading lists leave reading_list (UiT 'Pensumliste vil foreligge innen 15. juni', 'Det er ikke pensum knyttet til mastergradsoppgaven'; NTNU) (#643)
 - Hand-over workflow: harvest publishes immutable hand-overs in its own backed-up folder, coding pulls; release_data never writes into the coding repo (#642)
 - Disciplines: NUS names from SSB KLASS and DBH subject as facets (#568)
 - Spec: mark each known deviation with the section(s) it concerns (#639)
