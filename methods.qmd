@@ -3453,11 +3453,11 @@ with nothing more are in no section; a check of the reading lists on
 lists. *Rejected:* a rule for UiT's wordings only (NTNU, HiØ and others
 write the same with "publiseres"); a longer free tail after the phrase
 (the sections are squished before the test, so a reference on the next
-line without a full stop would go too). *Consequence* (counted with the
-working tree's phrases on the plan sections of 2026-11-28; the next build
-gives the final numbers): whole reading-list sections dropped, teacher-ed
-frame UiT 240, NTNU 9, HiØ 5; all frame NTNU 807, UiT 652, HiØ 64, UiB 15,
-NMBU 8, HiMolde 3, NHH 2, AHO 1, USN 1; a leading placeholder line goes
+line without a full stop would go too). *Consequence* (build of
+2026-11-28): reading-list sections dropped, teacher-ed frame UiT 240 (889
+to 649; median length 728 to 2,004 characters), NTNU 9, HiØ 5; all frame
+NTNU 797, UiT 652, HiØ 64, UiB 15, NMBU 8, HiMolde 3, NHH 2, AHO 1, USN 1;
+a leading placeholder line goes
 before a real list in about 100 more (mostly NTNU, "Publiseres i Canvas ved
 oppstart av emnet." over "Lenke til pensumliste i Leganto"). No other
 section and no `course_plan` changes (`preview_change()` on these pages and

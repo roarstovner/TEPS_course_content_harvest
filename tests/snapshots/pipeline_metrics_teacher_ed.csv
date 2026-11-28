@@ -19,8 +19,8 @@
 "hiof","practice","n_plans",925
 "hiof","prerequisites","median_chars",113
 "hiof","prerequisites","n_plans",714
-"hiof","reading_list","median_chars",2083.5
-"hiof","reading_list","n_plans",370
+"hiof","reading_list","median_chars",2090
+"hiof","reading_list","n_plans",365
 "hiof","teaching_methods","median_chars",745
 "hiof","teaching_methods","n_plans",933
 "hivolda","(all)","median_chars",4553
@@ -214,7 +214,7 @@
 "ntnu","prerequisites","median_chars",125
 "ntnu","prerequisites","n_plans",1799
 "ntnu","reading_list","median_chars",81
-"ntnu","reading_list","n_plans",515
+"ntnu","reading_list","n_plans",506
 "ntnu","teaching_methods","median_chars",525
 "ntnu","teaching_methods","n_plans",2297
 "oslomet","(all)","median_chars",10839
@@ -377,8 +377,8 @@
 "uit","practice","n_plans",3
 "uit","prerequisites","median_chars",131
 "uit","prerequisites","n_plans",617
-"uit","reading_list","median_chars",728
-"uit","reading_list","n_plans",889
+"uit","reading_list","median_chars",2004
+"uit","reading_list","n_plans",649
 "uit","teaching_methods","median_chars",430
 "uit","teaching_methods","n_plans",2778
 "usn","(all)","median_chars",10154

@@ -2270,7 +2270,7 @@ of 00-59 that follows only a chapter range without a colon (“Gen 1-11;
 mapped through one heading table (`R/section_heading_map.R`): course
 content (99 % of plans), learning outcomes (99 %), assessment (99 %),
 teaching methods (94 %), coursework requirements (93 %), prerequisites
-(54 %) and reading list (25 %), and an eighth that overlaps them,
+(54 %) and reading list (23 %), and an eighth that overlaps them,
 practice (19 %; below). Where a section is missing, the coders use the
 whole plan.
 
@@ -3550,6 +3550,36 @@ rows of “Forkunnskapskrav / Ingen” over a PDF page break (4 plans), NIH
 takes “høsten 2022” as a semester label), and 59 UiT offerings of
 2012-2019, whose page is only “Om emnet / Forkunnskapskrav / Ansvarlig
 enhet”, lose their plan as shells. *Since:* 2026-11-26.
+
+**A reading list that only says when or where the list comes, or that
+there is none, is a placeholder.** “Pensumliste vil foreligge innen 15.
+juni”, “For emner som starter om høsten, vil pensumliste foreligge 15.
+juni. …”, “Pensum publiseres i Blackboard ved oppstart av emnet”,
+“Litteraturliste foreligger ved semesterstart.”, “Pensum kommer
+senere.”, “Det er ikke noe pensum knyttet til mastergradsoppgaven.”,
+“Reading list will be published in Leganto.”, “Syllabus and reading list
+will be announced prior to course start.” leave the sections when they
+are the whole section, or a line of their own before the list
+(`.placeholder_phrases`); they stay in `course_plan`. What follows the
+phrase may only say where or when (60 characters, no digits but a
+date’s), so a text that also gives the size (“Pensum er på ca. 1000
+sider.”), a reference, what the material is (“Pensum foreligger i
+kompendier og bøker:”) or a condition (“Det er ikke pensum knyttet til
+faget, men studenten må …”) stays whole. *Why:* by the spec placeholders
+and pointers with nothing more are in no section; a check of the reading
+lists on 2026-11-28 found these wordings in 238 of UiT’s 889 teacher-ed
+reading lists. *Rejected:* a rule for UiT’s wordings only (NTNU, HiØ and
+others write the same with “publiseres”); a longer free tail after the
+phrase (the sections are squished before the test, so a reference on the
+next line without a full stop would go too). *Consequence* (build of
+2026-11-28): reading-list sections dropped, teacher-ed frame UiT 240
+(889 to 649; median length 728 to 2,004 characters), NTNU 9, HiØ 5; all
+frame NTNU 797, UiT 652, HiØ 64, UiB 15, NMBU 8, HiMolde 3, NHH 2, AHO
+1, USN 1; a leading placeholder line goes before a real list in about
+100 more (mostly NTNU, “Publiseres i Canvas ved oppstart av emnet.” over
+“Lenke til pensumliste i Leganto”). No other section and no
+`course_plan` changes (`preview_change()` on these pages and on a sample
+of UiT and NTNU). *Since:* 2026-11-28.
 
 **Barratt Due: the PPU degree requirement, stock resit rules, the
 electives’ admission rule.** The PPU plans’ prerequisite field “Krav til
