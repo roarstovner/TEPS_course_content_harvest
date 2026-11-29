@@ -10,14 +10,16 @@
   // type's courses are loaded when it is ticked: until then it shows the
   // courses of the whole data (meta) and the size of its shard. A selection
   // past a size step (`held`, App.svelte) waits above the tree for "load
-  // anyway" or "undo".
+  // anyway" or "undo"; the preset "All study types" ticks every shard (the
+  // search over all courses, README "Decisions").
   import { untrack } from 'svelte'
   import { mb, num, pct } from './format.js'
   import { local, other, t as tr } from './i18n.js'
-  import { MEMORY_FACTOR } from '../data/shards.js'
+  import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR } from '../data/shards.js'
 
   let { types, selected = $bindable(), counts, uncovered, shards = null, loaded = [], held = null, onaccept, onundo } = $props()
   const shardOf = $derived(new Map((shards ?? []).map((x) => [x.code, x])))
+  const allBytes = $derived((shards ?? []).reduce((a, x) => a + (x.bytes ?? 0), 0))
 
   let text = $state('')
   // open groups: those with a ticked type, else the first
@@ -67,7 +69,7 @@
 {#if held}
   {@const codes = held.hold.map((x) => x.code).join(', ')}
   <div class="bigload" role="alert">
-    <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR) })}</p>
+    <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}</p>
     <div class="presets">
       <button onclick={onaccept}>{tr('st.bigLoad')}</button>
       <button onclick={onundo} title={codes}>{tr('st.bigUndo')}</button>
@@ -78,6 +80,7 @@
   <summary>{tr('st.title')} {#if selected.length}<span class="badge">{selected.length}</span>{/if}</summary>
   <div class="presets">
     <button class="link" onclick={() => (selected = [...te])} title={te.join(', ')}>{tr('st.te')}</button>
+    {#if shards}<button class="link" onclick={() => (selected = shards.map((x) => x.code))} title={tr('st.allTitle', { mb: mb(allBytes) })}>{tr('st.all')}</button>{/if}
     {#if selected.length}<button class="link" onclick={() => (selected = [])}>{tr('f.clear')}</button>{/if}
   </div>
   <input class="ffilter" type="search" placeholder={tr('st.filter', { n: types.length })} aria-label={tr('st.filterAria')} bind:value={text} />

@@ -7,7 +7,8 @@ const dec = (x) => (locale === 'nb' ? x.replace('.', ',') : x)
 
 export const num = (n) => n.toLocaleString(locale)
 export const pct = (a, b) => (b ? `${dec(((100 * a) / b).toFixed(1))}${locale === 'nb' ? '\u00a0' : ''}%` : '–')
-export const mb = (bytes) => `${dec((bytes / 1e6).toFixed(1))} MB`
+// a size: MB, from 1 GB on GB (the memory of a large selection)
+export const mb = (bytes) => (bytes >= 1e9 ? `${dec((bytes / 1e9).toFixed(1))} GB` : `${dec((bytes / 1e6).toFixed(1))} MB`)
 
 /**
  * Split a text into plain and marked pieces.

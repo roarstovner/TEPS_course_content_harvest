@@ -83,40 +83,60 @@
 
   // the shards of the ticked study types (all of unsharded data), each once:
   // the worker reads its plans, the page its courses, merged with those loaded.
-  // A selection past a size step is held until accepted (shards.js planLoad)
+  // A selection past a size step is held until accepted (shards.js planLoad).
+  // Every change of the model rebuilds the view, so the shards of a selection
+  // are applied together, not one at a time (64 rebuilds made loading every
+  // shard take 26 s instead of 15, 2026-11-29): their courses in one merge,
+  // their plans and their section lists each when the last shard's is in.
   let tables = { courses: [], courseYears: [], programmes: [] }
   let queue = Promise.resolve()
+  let plansIn = [] // plans of the shards read so far, until the last
+  let indexIn = [] // their section lists
+  let indexPending = 0
   $effect(() => {
     if (!meta || !worker) return
     const p = planLoad(meta, s.st, untrack(() => loaded), accepted)
     untrack(() => {
       held = p.hold.length ? p : null
+      if (!p.load.length) return
+      const get = (sh, f) =>
+        fetchCached(new URL(`${sh.dir}${f}.parquet`, base).href, meta.version, (l, total) => (progress[f] = { loaded: l, total })).then((buf) =>
+          readParquet(buf),
+        )
+      const reads = p.load.map((sh) => Promise.all(['courses', 'course_years', 'programmes'].map((f) => get(sh, f))))
       for (const sh of p.load) {
         loaded = [...loaded, sh.code]
         plansPending++
+        indexPending++
         worker.load(base, meta.version, sh.dir)
-        const get = (f) =>
-          fetchCached(new URL(`${sh.dir}${f}.parquet`, base).href, meta.version, (l, total) => (progress[f] = { loaded: l, total })).then((buf) =>
-            readParquet(buf),
-          )
-        queue = queue
-          .then(async () => {
-            const [courses, courseYears, programmes] = await Promise.all(['courses', 'course_years', 'programmes'].map(get))
-            tables = mergeShard(tables, { courses, courseYears, programmes })
-            baseModel = { ...buildModel({ ...tables, year: meta.uncovered?.year }), programmes: tables.programmes }
-          })
-          .catch((e) => (error = String(e?.message ?? e)))
       }
+      queue = queue
+        .then(async () => {
+          const shards = (await Promise.all(reads)).map(([courses, courseYears, programmes]) => ({ courses, courseYears, programmes }))
+          tables = mergeShard(tables, ...shards)
+          baseModel = { ...buildModel({ ...tables, year: meta.uncovered?.year }), programmes: tables.programmes }
+        })
+        .catch((e) => (error = String(e?.message ?? e)))
     })
   })
 
   function onEvent(e) {
     if (e.type === 'progress') progress[e.file] = { loaded: e.loaded, total: e.total }
     else if (e.type === 'plans') {
-      plansMeta = plansMeta ? plansMeta.concat(e.plans) : e.plans
-      plansPending = Math.max(0, plansPending - 1)
-    } else if (e.type === 'sectionIndex') planSections = new Map([...(planSections ?? []), ...e.has.map(([k, codes]) => [k, new Set(codes)])])
-    else if (e.type === 'sectionsLoading') [sectionsLoading, sectionsLoaded] = [true, false]
+      plansIn = plansIn.concat(e.plans)
+      if (plansPending > 1) plansPending--
+      else {
+        plansMeta = plansMeta ? plansMeta.concat(plansIn) : plansIn
+        plansIn = []
+        plansPending = 0
+      }
+    } else if (e.type === 'sectionIndex') {
+      indexIn = indexIn.concat(e.has)
+      if (--indexPending > 0) return
+      planSections = new Map([...(planSections ?? []), ...indexIn.map(([k, codes]) => [k, new Set(codes)])])
+      indexIn = []
+      indexPending = 0
+    } else if (e.type === 'sectionsLoading') [sectionsLoading, sectionsLoaded] = [true, false]
     else if (e.type === 'sections') sectionsLoaded = true
     else if (e.type === 'error') error = e.message
   }

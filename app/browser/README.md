@@ -99,6 +99,27 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   would be too much at once. With no type ticked the list is empty and asks
   for one; a type not loaded shows its courses in the whole data and the
   size of its shard.
+- **Search all courses by loading every shard** (2026-11-29, so that a
+  query can cover the whole harvest: every profession and discipline at
+  once). The preset *All study types* ticks every shard, through the
+  warning for large selections (Loading); the search engine is the same.
+  Measured in Chromium with all 64 shards (2026-11-29; 225,414 plan
+  versions, 920 million characters): the tab holds 2.6 GB (the worker
+  1.26 GB of heap, the page 0.4 GB), 3.8 GB once a search in the sections
+  has read their text; a search over all plans takes 0.5-0.7 s (a word, a
+  phrase, a regular expression), the first in the sections 13.5 s and later
+  ones 0.1-0.2 s; loading takes 15 s from the browser cache. A desktop
+  browser holds that; a phone does not. Rejected: a word index (each word
+  with the plans it is in) would hold 61.7 million word-plan pairs, 66 MB
+  even delta-coded, no less to download than the plans themselves (69 MB, since
+  the versions of a course compress against each other), and would answer
+  only words in the whole plan: phrases, regular expressions across words,
+  the scopes of AND, keyword in context, screening, downloads and the plan
+  view need the text anyway, so it would be a second search engine to keep
+  in step with the first. A mode that reads a downloaded release from disk
+  needs the same memory (it only spares the site the files), and reading
+  the shards anew for every query (0.4 GB) takes 10-25 s per query and per
+  unticked word form.
 - **Search is loose by default and exact on request** (below), and every
   term shows the word forms it matched, so a query can be checked and
   reported.
@@ -179,12 +200,12 @@ size). Everything else in `meta.json` is of the whole frame: the counts, and
 the `courses` of each study type, which the tree shows for the types not
 loaded. Data without `shards` are one shard, in the data folder itself.
 
-Sizes in the all frame (2026-11-27, from `extracted_text_nchar`: about
-0.11 MB of Parquet per million characters, as in the teacher-ed files): 64
-shards, about 113 MB in all; the largest HUMAN (7,610 courses, 32,420 plan
-versions, about 14 MB), REALFAG, SAMVIT and TEKNOLOGI (about 9-10 MB each),
-half of them under 3 MB. The worker holds a shard's text as the teacher-ed
-frame's (150 MB of heap for 100 million characters of plans; HUMAN has 126).
+Sizes in the all frame (built 2026-11-28): 64 shards, 152.5 MB in all
+(plans 69.0, sections 69.4, course-years 11.9); the largest HUMAN (13,251
+courses, 32,424 plan versions, 19.3 MB), REALFAG, SAMVIT and TEKNOLOGI
+(12-14 MB each). The worker holds a shard's text as the teacher-ed frame's
+(about 140 MB of heap per 100 million characters of plans; all 64 shards:
+1.26 GB for 920 million characters, Decisions).
 
 ### Loading
 
@@ -201,7 +222,12 @@ ticked, the shard's `courses`, `course_years` and `programmes` (merged with
 those loaded, and the model rebuilt) while the worker reads its plans (and
 its sections' text at once when the sections were needed before). A shard
 stays loaded when its type is unticked; with no type ticked the filters
-show every course loaded.
+show every course loaded. The shards ticked together are applied
+together, since every change of the model rebuilds the view: their
+courses, course-years and programmes in one merge and one model, their
+plans' metadata and their section lists each when the last shard's has
+come from the worker (rebuilt per shard, all 64 took 26 s to load from the
+cache instead of 15; 2026-11-29).
 
 A large selection asks first (2026-11-28: a generic group is about 45 MB of
 shards and 600 MB of tab memory, enough to make a tab slow or crash it on a
@@ -211,7 +237,9 @@ sum reaches a further step of `WARN_BYTES` (30 MB) than the bytes the user
 last accepted (0 at first), the new shards are held, not loaded, and a
 warning (`role="alert"`) above the study type tree says how much they
 download, the shard data the tab would then hold and the tab memory, about
-`MEMORY_FACTOR` (13) times that, with two buttons: *Load anyway* loads them
+`MEMORY_FACTOR` (16) times that and `SECTIONS_MEMORY_FACTOR` (24) times
+after a search in the sections (all shards, 2026-11-29: 2.6 and 3.8 GB),
+with two buttons: *Load anyway* loads them
 and records the sum as accepted, so that a small addition later loads at
 once and the warning returns at the next 30 MB step; *Undo* unticks the
 types held. A selection restored from a link is held the same way.
@@ -317,7 +345,8 @@ such as "lese- og skrivevansker".
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
   the courses and the coverage of its course-years, and the presets "Teacher
-  education (TE frame)" and "Clear"; types without courses in this data are
+  education (TE frame)", "All study types" (sharded data: every shard,
+  Decisions) and "Clear"; types without courses in this data are
   greyed and folded in their group (the all-courses data adds them). In
   sharded data a type not loaded shows, in italics, its courses in the whole
   data and the size of its shard, and a large selection waits above the
@@ -500,6 +529,10 @@ maps, folded strings and quoting that a small parser would get wrong.
 | a new query while a slow one runs | as if alone, plus at most one chunk of the old (1,000 plans) |
 | open a plan | < 50 ms |
 | second visit | from the browser cache |
+| all courses, every shard (desktop): loaded from the cache | < 20 s (15 s, 2026-11-29) |
+| all courses: a search over all plans | < 1 s (0.5-0.7 s) |
+| all courses: the first search in the sections | < 15 s (13.5 s; later ones 0.1-0.2 s) |
+| all courses: tab memory | about 2.6 GB, 3.8 GB with the sections' text |
 
 ## Code
 
@@ -517,7 +550,8 @@ maps, folded strings and quoting that a small parser would get wrong.
   - `keys.js`: the identity of a course and of a plan version (`planKey()`;
     the only place that knows how a version is identified).
   - `shards.js`: the data sets and their shards (which to load for the
-    ticked study types, merging a shard's tables into those loaded).
+    ticked study types, which to hold for confirmation, merging shards'
+    tables into those loaded).
   - `load.js`: fetching the files through the Cache API (keyed on
     `meta.version`, the app works without it) and reading Parquet.
   - `model.js`: courses with their course-years and versions; the filtered,

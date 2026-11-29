@@ -45,6 +45,10 @@ describe('shards', () => {
     expect(acc.courses.map((c) => c.course_code)).toEqual(['A', 'B', 'C'])
     expect(acc.courseYears).toHaveLength(4)
     expect(acc.programmes).toHaveLength(2)
+    // several shards at once: as one after the other; the input is not changed
+    expect(mergeShard(empty, glu, lek)).toEqual(acc)
+    expect(mergeShard(mergeShard(empty, glu), lek, glu)).toEqual(acc)
+    expect(empty.courses).toEqual([])
     const m = buildModel(acc)
     expect([...m.byKey.get('x|B').years.get(2024).studyTypes]).toEqual(['GLU', 'LEK'])
     expect([m.yearMin, m.yearMax]).toEqual([2024, 2025])

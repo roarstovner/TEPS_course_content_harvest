@@ -23,8 +23,12 @@ export function shardsFor(meta, st) {
  *  generic group is ~45 MB of shards and ~600 MB of tab memory). */
 export const WARN_BYTES = 30e6
 /** Tab memory per byte of shard data, roughly (the worker's heap and the
- *  page's model: ~600 MB for ~45 MB of shards). */
-export const MEMORY_FACTOR = 13
+ *  page's model: ~600 MB for ~45 MB of shards; every shard, 152.5 MB, in
+ *  Chromium 2026-11-29: 2.6 GB, worker 1.26 GB of heap, page 0.4). */
+export const MEMORY_FACTOR = 16
+/** The same once a search in the sections has read their text (every
+ *  shard: 3.8 GB, the worker 2.28 GB of heap; 2026-11-29). */
+export const SECTIONS_MEMORY_FACTOR = 24
 
 /**
  * Which shards of the ticked study types to load now and which to hold for
@@ -52,19 +56,33 @@ export function planLoad(meta, st, loaded, accepted = 0) {
 const programmeKey = (p) => `${p.institution}|${p.programme_code}`
 
 /**
- * The tables loaded so far plus a shard's, without the courses (and their
- * course-years) or programmes already loaded.
+ * The tables loaded so far plus those of one or more shards (in one pass, so
+ * that loading every shard is not quadratic), without the courses (and their
+ * course-years) or programmes already loaded: a course keeps the copy of the
+ * first shard that has it.
  * @param {{courses, courseYears, programmes}} acc
- * @param {{courses, courseYears, programmes}} shard
+ * @param {...{courses, courseYears, programmes}} shards
  */
-export function mergeShard(acc, shard) {
+export function mergeShard(acc, ...shards) {
   const seen = new Set(acc.courses.map(courseKey))
-  const courses = shard.courses.filter((c) => !seen.has(courseKey(c)))
-  const fresh = new Set(courses.map(courseKey))
   const progs = new Set(acc.programmes.map(programmeKey))
-  return {
-    courses: acc.courses.concat(courses),
-    courseYears: acc.courseYears.concat(shard.courseYears.filter((r) => fresh.has(courseKey(r)))),
-    programmes: acc.programmes.concat(shard.programmes.filter((p) => !progs.has(programmeKey(p)))),
+  const out = { courses: acc.courses.slice(), courseYears: acc.courseYears.slice(), programmes: acc.programmes.slice() }
+  for (const sh of shards) {
+    const fresh = new Set()
+    for (const c of sh.courses) {
+      const k = courseKey(c)
+      if (seen.has(k)) continue
+      seen.add(k)
+      fresh.add(k)
+      out.courses.push(c)
+    }
+    for (const r of sh.courseYears) if (fresh.has(courseKey(r))) out.courseYears.push(r)
+    for (const p of sh.programmes) {
+      const k = programmeKey(p)
+      if (progs.has(k)) continue
+      progs.add(k)
+      out.programmes.push(p)
+    }
   }
+  return out
 }

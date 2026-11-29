@@ -36,10 +36,14 @@ counts in the data the browser holds. The precise rules are in the
   views and downloads cover the study types loaded. A large selection (more
   than 30 MB of data, such as a whole group, and again at every further
   30 MB) asks first: a warning above the study types gives the download
-  size and the memory the tab will need (about 13 times the data), since a
-  large selection can make the tab slow or crash it, phones especially.
-  *Load anyway* loads it; *Undo* unticks the types just added. A link that
-  ticks many types asks the same way.
+  size and the memory the tab will need (about 16 times the data, 24 times
+  once you search in the sections), since a large selection can make the
+  tab slow or crash it, phones especially. *Load anyway* loads it; *Undo*
+  unticks the types just added. A link that ticks many types asks the same
+  way. To search every course, choose *All study types* above the tree: it
+  loads all the data (about 150 MB) and needs a desktop browser, about
+  2.6 GB of memory and 3.8 GB after a search in the sections; a search then
+  takes under a second, the first one in the sections about 15 seconds.
 - More: [what the data files hold](../../docs/data-files.md),
   [per-institution notes](../../data/data_notes.md), and the
   [methods notes](../../methods.md).

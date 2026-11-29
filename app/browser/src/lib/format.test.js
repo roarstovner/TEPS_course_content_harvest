@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { pct, segments, segmentsIn } from './format.js'
+import { mb, pct, segments, segmentsIn } from './format.js'
 
 it('splits a text into plain and marked pieces', () => {
   const marks = [
@@ -30,4 +30,9 @@ it('clips marks to a range of the text', () => {
     { text: 'ef', term: -1 },
     { text: 'g', term: 1 },
   ])
+})
+
+it('writes a size in MB, from 1 GB on in GB', () => {
+  expect(mb(19265907)).toBe('19.3 MB')
+  expect(mb(152.5e6 * 16)).toBe('2.4 GB')
 })
