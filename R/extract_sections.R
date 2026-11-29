@@ -240,14 +240,27 @@ page_sections <- function(blocks, text, cfg) {
 # mappevurdering ..."), and the exam table with its header row
 # ("Vurderingsform\tVarighet\t...", "Form of assessment\tDuration\t..."),
 # with the grading-scale sentence after it (2026-11-26). "I tillegg til
-# sluttvurdering er det tre arbeidskrav" stays.
+# sluttvurdering er det tre arbeidskrav" stays. uis writes its source-use and
+# AI rules as "Kildehenvisning og KI" over a paragraph in the coursework
+# block, at its start or after the coursework paragraphs (2026-11-29); the
+# spec puts them in assessment, and the label stays a line of it. A rule
+# that can match inside a block ("(?m)^") splits the block at its line.
 .text_subheading_rules <- list(
-  fjellhaug = c(assessment = "^\\s*(?:Sluttvurdering\\b|(?:Vurderingsform|Form of assessment)\t)")
+  fjellhaug = c(assessment = "^\\s*(?:Sluttvurdering\\b|(?:Vurderingsform|Form of assessment)\t)"),
+  uis = c(assessment = "(?m)^[ \t]*Kildehenvisning og KI[ \t]*$")
 )
 .text_subheadings <- function(blocks, institution) {
   rules <- .text_subheading_rules[[institution %||% ""]]
   if (is.null(rules) || !nrow(blocks)) return(blocks)
   for (s in names(rules)) {
+    at <- regexpr(rules[[s]], blocks$text, perl = TRUE)
+    cut <- which(at > 1 & blocks$role == "text" & !blocks$facts %in% TRUE)
+    if (length(cut)) {
+      rest <- blocks[cut, ]
+      rest$text <- substring(blocks$text[cut], at[cut])
+      blocks$text[cut] <- trimws(substring(blocks$text[cut], 1, at[cut] - 1), "right")
+      blocks <- dplyr::bind_rows(blocks, rest)[order(c(seq_len(nrow(blocks)), cut + 0.5)), ]
+    }
     hit <- grepl(rules[[s]], blocks$text, perl = TRUE) & !blocks$facts %in% TRUE
     sub <- hit & blocks$role == "sub" & is.na(blocks$section)
     blocks$section[sub] <- s
@@ -471,7 +484,8 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   out$raw_text[exam] <- .strip_section_noise(out$raw_text[exam], institution)
   rx <- if (!is.null(institution)) .logistics_sentences[[institution]]
   if (!is.null(rx)) out$raw_text <- vapply(out$raw_text, .strip_sentences, character(1),
-                                           rx = paste0("(?:", rx, ")", collapse = "|"), USE.NAMES = FALSE)
+                                           rx = paste0("(?:", rx, ")", collapse = "|"),
+                                           label = .logistics_labels[[institution]], USE.NAMES = FALSE)
   for (r in if (!is.null(institution)) .logistics_blocks[[institution]])
     out$raw_text <- stringr::str_remove_all(out$raw_text, r)
   ap <- grepl("(?i)vedtatt i|godkjent|revi(?:dert|sjon)|redaksjonell|etablert av|gjeldende fra",
@@ -941,7 +955,9 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 # 2026-11-26; not "... i form av seminarer, og det er obligatorisk oppmøte
 # ..."), which describes the teaching, unless it opens with
 # the requirement ("Det kreves minimum 80 % deltakelse på ekskursjoner,
-# laboratoriearbeid og ...").
+# laboratoriearbeid og ...") or the list is the subject of a share required
+# ("Praktisk undervisning i form av lab, felt og prosjektarbeid krever
+# minimum 80 % deltakelse.", uia, 2026-11-29).
 .teaching_form <- paste0("(?:forelesning|førelesing|lectures?|seminar|øving|øvelse|laboratori|lab\\b|gruppearbeid|",
                          "selvstudi|sjølvstudi|veiledning|rettleiing|workshops?|verksted|feltarbeid|feltundervisning|",
                          "ekskursjon|presentasjon|diskusjon|demonstrasjon|prosjekt|foredrag|undervisning|samling|",
@@ -967,7 +983,8 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   "uavhengig|anbefal\\w*|recommended)\\b|(?<!studium og )\\b\\w*(?:eksam|exam)(?!enskrav|ple)|",
   "(?<!\\bi )(?<!\\bpå )\\b(?:emnet|faget|kurset|the course|the subject) (?:er|is) (?:\\w+ )?(?:obligatorisk|compulsory|mandatory)))",
   "(?!(?!\\W*(?:det|obligatorisk|krav|mandatory|compulsory|alle?|\\d+ ?%|eksamenskrav|arbeidskrav|for å|i tillegg er det|",
-  .attendance_word, ")\\b).*(?:", .teaching_form, "\\w*(?:\\s*\\([^)]*\\))?,\\s*(?:\\w+\\s+){0,3}?", .teaching_form,
+  .attendance_word, ")\\b|.*\\b(?:krever|kreves|requires?)\\s+(?:minimum\\s+|minst\\s+|at least\\s+)?\\d+ ?(?:%|prosent)\\s+",
+  .attendance_word, ").*(?:", .teaching_form, "\\w*(?:\\s*\\([^)]*\\))?,\\s*(?:\\w+\\s+){0,3}?", .teaching_form,
   "|\\bi form av\\s+(?:\\w+\\s+){0,2}?", .teaching_form, "[^,.;]{0,60}?\\bmed (?:obligatorisk|pliktig)))(?:",
   ".*\\b(?:(?:obligatorisk\\w*|pliktig\\w*|mandatory|compulsory|krav|kreves|krevs|required)",
   "(?:\\s+(?:om|til|derfor|minimum|minst|min\\.|full|obligatorisk\\w*|mandatory|compulsory|\\d+ ?(?:%|prosent)|at least))*",
@@ -1200,14 +1217,20 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 # is not added again: a requirement the page states under the teaching and
 # again in the exam description (aho: "Det er krav om tilstedeværelse på
 # delgjennomganger og presentasjoner.", "Oppmøte: Kurset er praksisbasert
-# ..."; 2026-11-22).
+# ..."; 2026-11-22). Lines and sentences are compared by their letters and
+# digits, so a sentence the section has with another comma is not added
+# again either (ntnu: "Av den grunn vil flere undervisningsøkter som
+# inneholder dette, ha obligatorisk oppmøte." moved from the teaching
+# methods; 2026-11-29).
 .append_section <- function(out, section, text) {
   j <- which(out$section == section)
   if (length(j) == 1 && nzchar(text)) {
-    had <- stringr::str_squish(stringr::str_split_1(out$raw_text[j], "\n"))
+    key <- function(x) stringr::str_squish(gsub("[^\\p{L}\\p{N} ]+", "", tolower(x), perl = TRUE))
+    had <- stringr::str_split_1(out$raw_text[j], "\n")
+    had <- key(c(had, unlist(lapply(had, stringr::str_split_1, .sentence_end))))
     lines <- stringr::str_split_1(text, "\n")
     sq <- stringr::str_squish(lines)
-    dup <- nchar(sq) >= 20 & (sq %in% had | sub("^[^:]{1,30}:\\s*", "", sq) %in% had)
+    dup <- nchar(sq) >= 20 & (key(sq) %in% had | key(sub("^[^:]{1,30}:\\s*", "", sq)) %in% had)
     if (any(dup)) text <- trimws(gsub("\n{3,}", "\n\n", paste(lines[!dup], collapse = "\n")))
   }
   if (!nzchar(text)) return(out)
@@ -1376,7 +1399,14 @@ extract_sections <- function(config, html, extracted_text, course_id) {
          list(from = "course_content", to = ".drop", rx = function(s) .uit_admission_sentence(s)),
          list(from = "learning_outcomes", to = ".drop", rx = .uit_placement_regex)),
     lapply(c("course_content", "teaching_methods"), function(from)
-      list(from = from, to = ".drop", rx = .uit_capacity_regex))),
+      list(from = from, to = ".drop", rx = .uit_capacity_regex)),
+    # the FoU thesis's group size under "Om emnet" (2026-11-29, 29 plans):
+    # "FoU-oppgaven skal normalt skrives i gruppe på inntil tre personer. Det
+    # kan søkes om å få skrive individuell oppgave." is assessment design
+    list(list(from = "course_content", to = "assessment", rx = function(s) {
+      g <- grepl("^\\W*FoU-oppgaven skal normalt skrives i gruppe på inntil \\w+ personer\\W*$", s, perl = TRUE)
+      g | (c(FALSE, utils::head(g, -1)) & grepl("^\\W*Det kan søkes om å få skrive individuell oppgave\\W*$", s, perl = TRUE))
+    }))),
   fhs = list(.builds_on_move),
   nmh = list(.builds_on_move),
   # nhh: how long approved coursework counts, a stock sentence under
@@ -1649,7 +1679,7 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 )
 
 # The examiner arrangement stated alone: "Intern og ekstern sensor
-# (benyttes).", "Interne sensorar.", "Intern sensur med minst to sensorar.",
+# (benyttes).", "Intern og ekstern sensur." (usn, 2026-11-29), "Interne sensorar.", "Intern sensur med minst to sensorar.",
 # "Sensureres av faglærer og én ekstern sensor.", "Sensur gjennomføres av to
 # sensorer, hvorav en ekstern.", "Vurdering av bacheloroppgåva blir gjort av
 # ein intern og ein ekstern sensor.", "Eksamenskommisjonen består av ...",
@@ -1660,7 +1690,7 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 # as its subject ("Muntlig eksamen vurderes av to sensorer.") stays.
 .examiner_sentence_regex <- paste0(
   "(?i)^(?!.*(?:karakter|vurderingsuttrykk|bestått|\\bA ?[-–] ?F\\b|\\bgrade))\\W*(?:",
-  "(?:intern\\w*|ekstern\\w*)(?: og (?:intern|ekstern))? sensor\\w*(?: og (?:intern|ekstern) sensor\\w*)?",
+  "(?:intern\\w*|ekstern\\w*)(?: og (?:intern|ekstern))? (?:sensor\\w*|sensur)(?: og (?:intern|ekstern) sensor\\w*)?",
   "(?: (?:benyttes|brukes|nyttast))?|",
   "det (?:benyttes|brukes|nyttast) (?:både )?(?:ekstern og intern|intern og ekstern|to) sensor\\w*|",
   "(?:intern|ekstern) sensur med [^.]*|",
@@ -1783,7 +1813,72 @@ extract_sections <- function(config, html, extracted_text, course_id) {
                "(?![^.]*\\b(?:within|to complete|ha(?:ve|s) \\d))[^.%]*|",
                "Re-take is offered (?:for [^.]{0,40}?)?the semester after the course was (?:offered|provided) ",
                "for students with valid compulsory activities\\b[^.]*)\\W*$"),
-  ntnu = .workload_sentence_regex, uit = .workload_sentence_regex,
+  # ntnu (2026-11-29): the stock appeal rules ("Studenten kan framsette klage
+  # på sensur når sluttkarakteren for emnet er kunngjort.", "Forutsatt at
+  # studenten har gjennomført alle delene i emnet, kan studenten velge å
+  # framsette klagen i enkeltdeler.", "En student kan ikke klage på
+  # vurderingsresultat i praksis.", "Studenten kan derimot klage på formelle
+  # feil i vurderingsprosessen.", "Det er anledning til å klage på
+  # delvurderinger i emnet (gjelder ikke muntlig/praktisk eksamen).", "Ved
+  # klage blir alle delvurderingene sensurert på nytt."); "Delvurderinger kan
+  # tas opp eller forbedres enkeltvis." and "For å bestå emnet, må alle deler
+  # være bestått." say the parts are separate assessments and stay, as does
+  # "Emnet består av flere delvurderinger, og studenten(e) kan klage først
+  # når ..."; the stock resit pointer is in .logistics_blocks
+  ntnu = c(.workload_sentence_regex, paste0(
+    "(?i)^\\W*(?:Studenten kan f(?:r|ra)[ae]msette klage på sensur når sluttkarakteren for emnet er kunngjort|",
+    "Forutsatt at studenten har gjennomført (?:alle|begge) delene i emnet, kan studenten velge å f(?:r|ra)[ae]msette klagen\\b[^.]*|",
+    "(?:En student|Studenten) kan ikke klage på vurderingsresultat\\w* i praksis|",
+    "Studenten kan (?:derimot )?klage på formelle feil i vurderingsprosessen|",
+    "Det er (?:anledning|høve) (?:til )?å klage på (?:delvurdering\\w*|de enkelte vurderingsenhetene)(?: i emnet)?",
+    "(?:\\s*\\(gjeld\\w* ikk?j?e [^)]*\\))?|",
+    "Ved klage blir alle delvurderingene sensurert på nytt|Det kan ikke klages på sensuren i muntlig eksamen|",
+    "Ved klage på karakter følges normale regler for klage på sensur ved eksamen|",
+    "Som ved vanlig eksamen har du adgang til å be om begrunnelse og klage)\\W*$")),
+  # uit (2026-11-29): the stock resit and postponement rules and deadlines,
+  # also in nynorsk and after the label "Kontinuasjonseksamen:" ("Ved
+  # karakter(en) F/ikke bestått tilbys kontinuasjonseksamen i begynnelsen av
+  # påfølgende semester.", "Ved karakteren F/ikkje bestått kan ein ta
+  # kontinuasjonseksamen i byrjinga av påfølgjande semester.", "Ved
+  # karakteren F/ikke bestått til ordinær eksamen, har studenten anledning til
+  # å kontinuere.", "Ved gyldig forfall tilbys utsatt eksamen i begynnelsen av
+  # påfølgende semester.", "Frist for oppmelding til kontinuasjonseksamen er
+  # 15. januar for eksamen i høstsemesteret ...", "Dato for
+  # kontinuasjonseksamen kunngjøres i Studentweben ...") and the thesis
+  # deadline ("Innleveringsfrist er 15. mai i vårsemesteret og 1. november i
+  # høstsemesteret."); the label left with nothing under it goes too
+  # (.logistics_labels). What the resit consists of stays ("Arbeidene kan
+  # fremlegges for ny sensur i bearbeidet eller supplert form.", "Ved
+  # kontinuasjonseksamen leverer en inn samme oppgave i revidert form.", "Ved
+  # karakteren F/ikke bestått på gruppeeksamen, er det individuell
+  # kontinuasjonseksamen."), and so does "Det tilbys ikke kontinuasjonseksamen."
+  uit = c(.workload_sentence_regex, paste0(
+    "(?i)^\\W*(?:Kontinuasjonseksamen\\s*:?\\s*)?(?:",
+    "Ved\\s*(?:karakter(?:en)?\\s+)?(?:F|[\"«]?ikke bestått[\"»]?)",
+    "(?:\\s*/\\s*(?:[\"«]?(?:ikke|ikkje) (?:bestått|greidd)[\"»]?|stryk)?)?\\s+(?:",
+    "(?:tilbys|blir det tilbydt|kan (?:en|ein|man) ta)\\s+kontinuasjonseksamen\\s+(?:enten .{0,60}? eller\\s+)?",
+    "(?:i (?:begynnelsen|byrjinga|begynninga) av\\s+)?(?:det\\s+)?(?:påfølgende|påfølgande|påfølgjande|neste)\\s+semester|",
+    "til ordinær eksamen,? har studente(?:n|ne) anledning til å kontinuere)|",
+    "Det tilbys kontinu(?:asjons|erings)eksamen ved karakteren (?:F|ikke bestått)|",
+    "Ved\\s*gyldig forfall (?:tilbys|blir det tilbydt) utsatt (?:eksamen|prøve) i (?:begynnelsen|byrjinga) av ",
+    "(?:det )?(?:påfølgende|påfølgande|påfølgjande) semester",
+    ")\\W*$"),
+    "(?i)^\\W*(?:Frist for (?:oppmelding|å melde seg opp)\\s*(?:til|i)?\\s*kontinuasjonseksamen.*\\b(?:januar|august)\\b|Dato for kontinuasjonseksamen\\S* kunngjøres\\b)",
+    "(?i)^\\W*(?:Innleveringsfrist|Frist for innlevering(?: av [\\p{L}-]+)?)\\s*(?:er|:)\\s*\\d{1,2}\\.\\s*\\p{L}+\\s+(?:i|for)\\s+(?:vår|høst|haust)"),
+  # usn (2026-11-29): the examiners stated alone ("Det benyttes gradert
+  # karakterskala på masteroppgaven, A-F. Intern og ekstern sensur." keeps
+  # its first sentence)
+  usn = .examiner_sentence_regex,
+  # nord (2026-11-29): the programme placement in prerequisites ("Emnet er en
+  # integrert del av Sørsamisk grunnskolelærerutdanning 1-7.", "Emnet inngår
+  # som valgemne i Nord universitets lærerutdanning, høst 3. studieår."),
+  # alone in its sentence: "Faget er en integrert del av Grunnskolelærerutdanning
+  # 1-7, og Norsk 1B (NOR1003) er en fortsettelse av Norsk 1A (NOR1002) ..."
+  # names a prior course and stays whole; so does "Praksis er en integrert del
+  # av faget." (teaching methods)
+  nord = paste0("(?i)^\\W*(?:(?:Emnet|Faget) er en integrert del av (?:studieprogrammet )?[\\p{L} -]{0,30}",
+                "grunnskolelærerutdanning 1[-–]7|Emnet inngår som valgemne i Nord universitets lærerutdanning,? ",
+                "høst(?:en)? \\d\\. studieår)\\W*$"),
   mf = c(paste0("(?i)^\\W*(?:For ikke å bruke (?:opp )?et eksamensforsøk|",
                 "[^.]*\\btrekk(?:e|er) sin (?:oppmelding|vurderingsmelding))"),
          "(?i)^\\W*(?:Sensurfristen\\b|Informasjon om innleveringsfrister\\b|Se eksamenssidene\\b)",
@@ -1889,7 +1984,21 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 # description may change ("OBS: det kan komme mindre endringer i
 # emnebeskrivelsen ..."); dmmh: the examiner row of the exam table
 # ("Sensorordning:\tIntern og ekstern", "Censor type:\tInternal"; 2026-11-21).
+# 2026-11-29: ntnu's stock resit pointer "Ny/utsatt eksamen blir gjennomført i
+# samsvar med gjeldende studieforskrift ved NTNU.", wherever it stands in a
+# line (after "Masteroppgave" or a list run together); uis's exam system
+# line "Eksamenssystem WISEflow" (or Inspera; "Eksamenssystem Papirbasert"
+# and "Eksamenssystem NOKUT-eksamen" say what the exam is and stay); usn's
+# notice "Endringer i emneplanen kan forekomme." (about the record) and its
+# pointer "Emnet skal gjennomføres i samsvar med emneplan i praksis." (also
+# "Emneplanen skal gjennomførast ...") on a line of its own.
 .logistics_blocks <- list(
+  ntnu = local({
+    x <- "Ny/utsatt eksamen blir gjennomført i samsvar med gjeldende studieforskrift ved NTNU\\.?"
+    paste0("(?m)^[ \t]*", x, "[ \t]*(?:\n|$)|[ \t]*", x)
+  }),
+  usn = c("(?m)^[ \t]*Endringer i emneplanen kan forekomme\\.?[ \t]*(?:\n|$)",
+          "(?m)^[ \t]*Emne(?:t|planen) skal gjennomfør(?:es|ast) i samsvar med emneplan(?:en)? (?:i|for) praksis\\.?[ \t]*(?:\n|$)"),
   dmmh = "(?m)^[ \t]*(?:Sensorordning|Censor type):[^\n]*(?:\n|$)",
   nmh = c("(?m)^[ \t]*Inngår i studieprogram[ \t]*(?:\n[ \t]*\\p{Lu}{2,}[\\p{Lu} ]* - [^\n]*)*(?:\n|$)",
           "(?m)^[ \t]*Emneansvarlig:[ \t]*(?:[Ff]agseksjon|[Ii]nstitutt|[Aa]vdeling)\\b[^\n]*(?:\n|$)",
@@ -1904,8 +2013,15 @@ extract_sections <- function(config, html, extracted_text, course_id) {
     "(?:[Tt]imeinnsats|[Aa]rbeidsinnsats(?:en er beregnet slik)?|[Aa]rbeidsbelastning|[Aa]rbeidsmengde?|",
     "Anslag over tidsforbruk)\\b",
     "(?:[^\n]*\\d[ \t]*(?:timer|t)(?:\\b|(?=\\p{Lu}))[^\n]*|[^\n]*(?=\n[^\n]*\\d[ \t]*(?:timer|t)(?:\\b|(?=\\p{Lu}))))",
-    "(?:\n[^\n]*\\d[ \t]*(?:timer|t)(?:\\b|(?=\\p{Lu}))[^\n]*)*(?:\n|$)"))
+    "(?:\n[^\n]*\\d[ \t]*(?:timer|t)(?:\\b|(?=\\p{Lu}))[^\n]*)*(?:\n|$)"),
+    "(?m)^[ \t]*Eksamenssystem[ \t]+(?:WISEflow|Inspera)[ \t]*(?:\n|$)")
 )
+
+# A label line that goes when all the text under it went with
+# .logistics_sentences (.strip_sentences(label =)): uit's "Kontinuasjonseksamen"
+# over its stock resit rules (2026-11-29); the label stays over text that
+# says what the resit consists of.
+.logistics_labels <- list(uit = "(?i)^\\s*Kontinuasjons\\w*(?:\\s*\\(§\\s*\\d+\\))?\\s*:?\\s*$")
 
 # Approval stamps, in any section (course_plan_spec.md: out of the sections):
 # oslomet's "Vedtatt i avdelingsstyret. Godkjent av rektor. Siste revisjon
@@ -2033,6 +2149,19 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   # pointers to another document
   "(?:se|sjå) (?:fag|program|studie)?plan(?:en)?(?: for [^.]{0,100})?",
   "se emnearkivet",
+  # usn's practice pointers under "Praksis" (2026-11-29): "Fremkommer av
+  # studieprogramplan.", "Framgår av studieprogramplanen.", "Følger
+  # utdanningens praksisplan.", "Praksis i kunst og håndverk følger
+  # utdanningens praksisplan.", "Se egen emneplan for praksis for en nærmere
+  # beskrivelse.", "Emnet er relatert til egen praksisplan.", "Emnet skal
+  # gjennomføres i samsvar med emneplan i praksis.", "Ikke relevant."
+  "(?:fremkommer|framkommer|fremgår|framgår) av (?:studie)?programplan(?:en)?",
+  "(?:praksis(?: i [^.]{0,60}?)?,? )?følger (?:utdanningens?|studiets|studiet sin) praksisplan",
+  "se egen emneplan for praksis(?: for en nærmere beskrivelse)?", "emnet er relatert til egen praksisplan",
+  "emne(?:t|planen) skal gjennomfør(?:es|ast) i samsvar med emneplan(?:en)? (?:i|for) praksis", "ikke relevant",
+  # nothing beyond admission (nord, 2026-11-29): "Det er forøvrig ingen
+  # formelle forkunnskapskrav bortsett fra generell studiekompetanse."
+  "(?:det er )?(?:forøvrig |for øvrig )?ingen formelle forkunnskapskrav(?: bortsett fra| utover) generell studiekompetanse",
   # dmmh (2026-11-21): "Se avsnittet «Arbeids-, lærings- og vurderingsformer»
   # i studieplanens generelle del.", "Se studieplanens generelle del."
   "se (?:avsnitt(?:et)? [«\"“][^»\"”]{1,80}[»\"”] i )?studieplanens generelle del",

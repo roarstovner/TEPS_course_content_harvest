@@ -85,7 +85,7 @@ not overlap; `practice` does (below). Where the line runs:
   is the form, parts and weights, duration, individual or group work, the
   grading scale, the exam language and the permitted aids, with their heading
   ("Hjelpemidler til eksamen" over "Ingen" says that no aids are permitted;
-  over only "-" it says nothing and goes). It also holds rules for the use of
+  over only "-" or "Ikke relevant" it says nothing and goes). It also holds rules for the use of
   AI and for plagiarism, and temporary changes to any of these (COVID). An
   exam tab or exam table on the page counts too, with its header row.
   Logistics stay out: when, where and how to register (dates, rooms, exam
@@ -217,7 +217,9 @@ plan" for offerings left without one.
   av praksis" (UiO). The sections audit of 2026-11-08 found 9 such wordings
   in 280 sampled plans (INN, MF, NIH, NMBU, OsloMet, Steiner, UiB, UiO); a
   sentence is moved by meaning only where its wording recurs over many plans
-  (user 2026-11-11). A recurring wording stays too when it shares its sentence
+  (user 2026-11-11), as UiT's "FoU-oppgaven skal normalt skrives i gruppe på
+  inntil tre personer. Det kan søkes om å få skrive individuell oppgave.",
+  which moves from course content to assessment (29 plans, 2026-11-29). A recurring wording stays too when it shares its sentence
   with the course's subject: LDH's placement courses open "Innhold" with
   "Emnet omfatter praksisforberedende studier ..., hvorav normalt 8 uker
   (240 timer) er tilstedeværelse i klinisk kontekst, der sykepleie tilpasses
@@ -231,11 +233,23 @@ plan" for offerings left without one.
   and their offerings have no plan (2026-11-11; a harvest of the English
   pages is not worth it for 10 plans).
 - (`assessment`) Assessment at UiT, NTNU, Nord and FHS keeps resit,
-  postponement and examiner rules ("Det er adgang til å kontinuere for
-  studenter med studierett, jf. ...", "Students who failed the exam must
-  re-sit both the written and the oral examination.", "Eksamen sensureres av
-  to sensorer."). Their wordings vary from course to course and often share a
+  postponement and examiner rules worded from course to course ("Det er
+  adgang til å kontinuere for studenter med studierett, jf. ...", "Students
+  who failed the exam must re-sit both the written and the oral
+  examination.", "Eksamen sensureres av to sensorer."). They often share a
   sentence with what the resit consists of ("Ved utsatt eksamen kan muntlig
   eksamen erstattes av skriftlig"), which is assessment design, so a rule for
   each wording would be needed to take them out without taking design
-  (sections audit of 2026-11-05).
+  (sections audit of 2026-11-05). The stock wordings are out since
+  2026-11-29: UiT's resit, postponement and registration sentences ("Ved
+  karakter F/ikke bestått tilbys kontinuasjonseksamen i begynnelsen av
+  påfølgende semester.", "Ved gyldig forfall tilbys utsatt eksamen ...",
+  "Frist for oppmelding til kontinuasjonseksamen er 15. januar ...") and
+  thesis deadline, NTNU's resit pointer ("Ny/utsatt eksamen blir gjennomført
+  i samsvar med gjeldende studieforskrift ved NTNU.") and appeal rules, and
+  USN's examiners stated alone ("Intern og ekstern sensur.").
+- (`assessment`) Nord states the assessment semester on the line of the
+  design ("Muntlig (MU): Tidspunkt: vårsemester. Individuell muntlig eksamen
+  inntil 30 minutter ...", "Teller 70/100 av karakteren vårsemester."; 19
+  wordings in 68 lines). It stays: in courses over two semesters it tells
+  the parts apart, and it shares its sentence or line with the design.

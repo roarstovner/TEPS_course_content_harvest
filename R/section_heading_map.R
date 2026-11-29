@@ -99,6 +99,8 @@ section_heading_patterns <- tibble::tribble(
   # nmbu: the AI category of the course (K1-K4), which says what aids the
   # exam allows; the spec puts AI rules in assessment design
   "om bruk av ki",                         "assessment",             TRUE,
+  # uis: the source-use and AI rules after the coursework (2026-11-29)
+  "kildehenvisning og ki",                 "assessment",             TRUE,
   "exam",                                  "assessment",             TRUE,   # himolde English pages
   "eksamensspråk",                         "assessment",             TRUE,   # uio, nla
   "language of examination",               "assessment",             TRUE,
@@ -339,7 +341,7 @@ section_heading_patterns$label <- section_heading_patterns$pattern %in% c(
   "language of examination", "permitted aids under examination", "assessment language",
   "undervisnings- og eksamensspråk", "language of instruction and examination",
   "fravær fra obligatorisk aktivitet", "praksisstudier", "omfang av praksisstudier",
-  "karakterskala", "om bruk av ki", "grading scale", "vurderingsuttrykk",
+  "karakterskala", "om bruk av ki", "kildehenvisning og ki", "grading scale", "vurderingsuttrykk",
   "permitted support material", "hjelpemiddelliste ved eksamen", "hjelpemiddeliste ved eksamen",
   "krav til forkunnskaper", "krav til forkunnskapar", "anbefalte forkunnskaper", "anbefalte forkunnskap",
   "anbefalt forkunnskap", "tilrådde forkunnskap", "tilrådd forkunnskap", "absolutte forkunnskap",

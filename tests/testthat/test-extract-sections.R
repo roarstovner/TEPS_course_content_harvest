@@ -996,7 +996,9 @@ test_that("practice: a Praksis line in teaching methods, oslomet's headings, no 
                  "For info om praksis se egen praksisplan.")) {
     s <- sections_of(sprintf("<main><h2>Praksis</h2><p>%s</p></main>", none), html_cfg())
     expect_false("practice" %in% names(s))
-    expect_equal(s[["teaching_methods"]], none)
+    # usn's pointers alone are placeholders and make no section (2026-11-29)
+    if (.is_placeholder_text(none)) expect_false("teaching_methods" %in% names(s))
+    else expect_equal(s[["teaching_methods"]], none)
   }
   # an amount with a pointer is practice
   s <- sections_of("<main><h2>Praksis</h2><p>Studenten har to uker praksis, se Plan for praksis.</p></main>", html_cfg())
@@ -2835,4 +2837,122 @@ test_that("a reading list that comes later or is elsewhere, or none, is a placeh
   out <- tibble::tibble(section = "reading_list",
     raw_text = "Pensumliste vil foreligge innen 15. juni.\nHansen, A. (2020). Didaktikk. Oslo: Forlag.")
   expect_equal(.clean_sections(out)$raw_text, "Hansen, A. (2020). Didaktikk. Oslo: Forlag.")
+})
+
+test_that("stock resit, appeal and exam-system lines leave uit, ntnu, uis and usn; the design stays (2026-11-29)", {
+  cl <- function(inst, text, section = "assessment")
+    .clean_sections(tibble::tibble(section = section, raw_text = text), inst)$raw_text
+  # uit: the stock resit, postponement and deadline sentences go, and the
+  # label over them; what the resit consists of stays under its label
+  expect_equal(cl("uit", paste(
+    "Skriftlig hjemmeeksamen, 5 dager. Karakterskala A-F.", "",
+    "Kontinuasjonseksamen",
+    paste("Ved karakter F/ikke bestått tilbys kontinuasjonseksamen i begynnelsen av påfølgende semester.",
+          "Ved gyldig forfall tilbys utsatt eksamen i begynnelsen av påfølgende semester.",
+          "Frist for oppmelding til kontinuasjonseksamen er 15. januar for eksamen i høstsemesteret og 15. august for eksamen i vårsemesteret."),
+    "Innleveringsfrist er 15. mai i vårsemesteret og 1. november i høstsemesteret.", sep = "\n")),
+    "Skriftlig hjemmeeksamen, 5 dager. Karakterskala A-F.")
+  expect_equal(cl("uit", paste(
+    "Mappe.", "Kontinuasjonseksamen:",
+    "Ved karakteren F/ikke bestått tilbys kontinuasjonseksamen i begynnelsen av påfølgende semester. Arbeidene kan fremlegges for ny sensur i bearbeidet eller supplert form.",
+    "Ved kontinuasjonseksamen leverer en inn samme oppgave i revidert form.",
+    "Ved karakteren F/ikke bestått på gruppeeksamen, er det individuell kontinuasjonseksamen.",
+    "Ved karakter F/ikkje bestått blir det tilbydt kontinuasjonseksamen i byrjinga av påfølgande semester.",
+    "Ved karakteren F/ikkje bestått kan ein ta kontinuasjonseksamen i byrjinga av påfølgjande semester.",
+    "Kontinuasjonseksamen: Ved karakteren F/ikke bestått til ordinær eksamen, har studenten anledning til å kontinuere.",
+    "Det tilbys ikke kontinuasjonseksamen.", sep = "\n")), paste(
+    "Mappe.", "Kontinuasjonseksamen:", "Arbeidene kan fremlegges for ny sensur i bearbeidet eller supplert form.",
+    "Ved kontinuasjonseksamen leverer en inn samme oppgave i revidert form.",
+    "Ved karakteren F/ikke bestått på gruppeeksamen, er det individuell kontinuasjonseksamen.",
+    "Det tilbys ikke kontinuasjonseksamen.", sep = "\n"))
+  # ntnu: the appeal rules and the resit pointer go; the parts as separate
+  # assessments stay
+  expect_equal(cl("ntnu", paste(
+    "Mappevurdering og muntlig eksamen.",
+    paste("Delvurderinger kan tas opp eller forbedres enkeltvis. For å bestå emnet, må alle deler være bestått.",
+          "Studenten kan framsette klage på sensur når sluttkarakteren for emnet er kunngjort.",
+          "Forutsatt at studenten har gjennomført alle delene i emnet, kan studenten velge å framsette klagen i enkeltdeler."),
+    "En student kan ikke klage på vurderingsresultat i praksis. Studenten kan derimot klage på formelle feil i vurderingsprosessen.",
+    "Det er anledning til å klage på delvurderinger i emnet (gjelder ikke muntlig/praktisk eksamen).  Ny/utsatt eksamen blir gjennomført i samsvar med gjeldende studieforskrift ved NTNU.",
+    "Masteroppgave Ny/utsatt eksamen blir gjennomført i samsvar med gjeldende studieforskrift ved NTNU.", sep = "\n")), paste(
+    "Mappevurdering og muntlig eksamen.",
+    "Delvurderinger kan tas opp eller forbedres enkeltvis. For å bestå emnet, må alle deler være bestått.",
+    "Masteroppgave", sep = "\n"))
+  # uis: the exam system line goes, unless it says what the exam is
+  expect_equal(cl("uis", "Hjemmeeksamen\n\nVekt 1/1\n\nKarakter Bokstavkarakterer\n\nEksamenssystem WISEflow"),
+               "Hjemmeeksamen\n\nVekt 1/1\n\nKarakter Bokstavkarakterer")
+  expect_equal(cl("uis", "Skoleeksamen\nEksamenssystem Papirbasert"), "Skoleeksamen\nEksamenssystem Papirbasert")
+  # usn: the examiners alone go, the scale before them stays; the notice on
+  # the record and the practice-plan pointer go from every section
+  expect_equal(cl("usn", "Det benyttes gradert karakterskala på masteroppgaven, A-F. Intern og ekstern sensur."),
+               "Det benyttes gradert karakterskala på masteroppgaven, A-F.")
+  expect_equal(cl("usn", paste("Emnet gir en innføring i engelskdidaktikk.",
+                               "Emnet skal gjennomføres i samsvar med emneplan i praksis.",
+                               "Endringer i emneplanen kan forekomme.", sep = "\n"), "course_content"),
+               "Emnet gir en innføring i engelskdidaktikk.")
+})
+
+test_that("usn's practice pointers and nord's placement and none-beyond-admission go (2026-11-29)", {
+  for (t in c("Fremkommer av studieprogramplan.", "Framgår av studieprogramplanen.", "Følger utdanningens praksisplan.",
+              "Praksis i kunst og håndverk følger utdanningens praksisplan.", "- Praksis følger utdanningens praksisplan",
+              "Se egen emneplan for praksis for en nærmere beskrivelse.", "Emnet er relatert til egen praksisplan.",
+              "Emneplanen skal gjennomføres i samsvar med emneplan i praksis.", "Ikke relevant.",
+              "Det er forøvrig ingen formelle forkunnskapskrav bortsett fra generell studiekompetanse."))
+    expect_true(.is_placeholder_text(t), label = t)
+  expect_false(.is_placeholder_text("Praksis i emnet følger studiets praksisplan, med tre uker i 5. semester."))
+  # the pointer after the teaching methods goes, and the practice section of only a pointer
+  out <- tibble::tibble(section = c("teaching_methods", "practice"), raw_text = c(
+    "Forelesninger og seminarer.\nIKT inngår.\n\nFremkommer av studieprogramplan.", "Fremkommer av studieprogramplan."))
+  res <- .clean_sections(out, "usn")
+  expect_equal(res$section, "teaching_methods")
+  expect_equal(res$raw_text, "Forelesninger og seminarer.\nIKT inngår.")
+  # nord: the placement sentence alone goes; with a prior course it stays whole
+  cl <- function(text, section = "prerequisites")
+    .clean_sections(tibble::tibble(section = section, raw_text = text), "nord")
+  expect_equal(nrow(cl("Emnet er en integrert del av Sørsamisk grunnskolelærerutdanning 1-7.")), 0)
+  expect_equal(nrow(cl(paste("Emnet inngår som valgemne i Nord universitets lærerutdanning, høst 3. studieår.",
+                             "Det er forøvrig ingen formelle forkunnskapskrav bortsett fra generell studiekompetanse."))), 0)
+  keep <- paste("Faget er en integrert del av Grunnskolelærerutdanning 1-7, og Norsk 1B (NOR1003) er en",
+                "fortsettelse av Norsk 1A (NOR1002) for 1-7.")
+  expect_equal(cl(keep)$raw_text, keep)
+  expect_equal(cl("Praksis er en integrert del av faget.", "teaching_methods")$raw_text, "Praksis er en integrert del av faget.")
+})
+
+test_that("uia's lab share, uit's FoU group size and a near-duplicate move as they should (2026-11-29)", {
+  # a list of teaching forms that is the subject of a share required moves
+  expect_match("Praktisk undervisning i form av lab, felt og prosjektarbeid krever minimum 80 % deltakelse.",
+               .attendance_sentence_regex, perl = TRUE)
+  expect_no_match("Forelesninger, teoriøvinger og laboratoriearbeid med obligatorisk tilstedeværelse.",
+                  .attendance_sentence_regex, perl = TRUE)
+  # uit: the FoU thesis's group size moves from course content to assessment
+  out <- tibble::tibble(section = c("course_content", "assessment"), raw_text = c(
+    "Emnet handler om skolen.\nFoU-oppgaven skal normalt skrives i gruppe på inntil tre personer. Det kan søkes om å få skrive individuell oppgave.",
+    "Hjemmeeksamen."))
+  res <- .move_sentences(out, "uit")
+  expect_equal(res$raw_text[res$section == "course_content"], "Emnet handler om skolen.")
+  expect_equal(res$raw_text[res$section == "assessment"], paste0(
+    "Hjemmeeksamen.\n\nFoU-oppgaven skal normalt skrives i gruppe på inntil tre personer. ",
+    "Det kan søkes om å få skrive individuell oppgave."))
+  alone <- tibble::tibble(section = "course_content", raw_text = "Det kan søkes om å få skrive individuell oppgave.")
+  expect_equal(.move_sentences(alone, "uit"), alone)
+  # a sentence the target has with another comma is not appended again
+  cw <- tibble::tibble(section = "coursework_requirements",
+                       raw_text = "Av den grunn vil flere undervisningsøkter som inneholder dette ha obligatorisk oppmøte.")
+  expect_equal(.append_section(cw, "coursework_requirements",
+                               "Av den grunn vil flere undervisningsøkter som inneholder dette, ha obligatorisk oppmøte."), cw)
+})
+
+test_that("uis: 'Kildehenvisning og KI' inside the coursework block opens assessment (2026-11-29)", {
+  b <- tibble::tibble(page_id = NA, role = c("heading", "text", "heading", "text"),
+                      text = c("Vilkår for å gå opp til eksamen/vurdering",
+                               paste("To oppgaver må godkjennes.", "", "Kildehenvisning og KI", "",
+                                     "Alle innleveringsoppgaver skal være resultat av studentens selvstendige arbeid.", sep = "\n"),
+                               "Eksamen / vurdering", "Hjemmeeksamen"),
+                      section = c("coursework_requirements", NA, "assessment", NA), keep = FALSE,
+                      tag = c("h2", "div", "h2", "div"), facts = FALSE)
+  s <- sectionize(.text_subheadings(b, "uis"))
+  s <- stats::setNames(s$raw_text, s$section)
+  expect_equal(s[["coursework_requirements"]], "To oppgaver må godkjennes.")
+  expect_match(s[["assessment"]], "Kildehenvisning og KI\n\nAlle innleveringsoppgaver skal være resultat")
+  expect_equal(match_heading_to_section("Kildehenvisning og KI"), "assessment")
 })

@@ -385,7 +385,10 @@ assessment after the arbeidskrav in one paragraph group, so "Sluttvurdering"
 (bold alone, before a line break, or opening a sentence, "Sluttvurdering i
 emnet er mappevurdering ...") and the exam table's header row
 (first cells "Vurderingsform", "Varighet" or "Form of assessment", "Duration") switch
-back to assessment, with the grading sentence after them (2026-11-26).
+back to assessment, with the grading sentence after them (2026-11-26). uis's
+line "Kildehenvisning og KI" inside the coursework block opens assessment
+with the source-use and AI rules under it; a rule that can match inside a
+block (`(?m)^`) splits the block at its line (2026-11-29).
 
 `.clean_sections()` removes `.drop` rows, strips page widgets, pointers and
 stock logistics sentences from assessment/coursework (`.section_noise`: uib
@@ -438,7 +441,18 @@ faglærer/seksjonsleder") and (2026-11-23) its stock resit rules ("Den
 delen som ikke er bestått må gjennomføres på nytt. Deretter gis det ny
 samlet vurdering.", "Studenten må gjennomføre hele eller deler av emnet på
 nytt."), but not "Ny innlevering av refleksjonsnotat, repertoarrapport og
-ny praktisk eksamen."; resit and
+ny praktisk eksamen."; uit's stock resit, postponement and registration
+sentences and thesis deadline ("Ved karakter F/ikke bestått tilbys
+kontinuasjonseksamen i begynnelsen av påfølgende semester.", "Ved gyldig
+forfall tilbys utsatt eksamen ...", "Innleveringsfrist er 15. mai i
+vårsemesteret og 1. november i høstsemesteret."), with the label
+"Kontinuasjonseksamen" when nothing is left under it (`.logistics_labels`),
+ntnu's appeal rules ("Studenten kan framsette klage på sensur når
+sluttkarakteren for emnet er kunngjort."; not "Delvurderinger kan tas opp
+eller forbedres enkeltvis."), usn's examiners stated alone ("Intern og
+ekstern sensur.") and nord's programme placement in prerequisites ("Emnet er
+en integrert del av Sørsamisk grunnskolelærerutdanning 1-7."; not when the
+sentence names a prior course; 2026-11-29); resit and
 appeal rules that say only who may resit or resubmit, when or how often
 ("For ikke å bruke et eksamensforsøk, må studenten aktivt trekke sin
 vurderingsmelding ...", mf; "Studenter som ... får vurderingen F, kan melde
@@ -450,7 +464,10 @@ hjemmeeksamen."); pointers to the exam pages and the exam system, hvl's
 til undervisning: ..."; and uis's workload budget, a header such as
 "Forventet timeinnsats (413 timer):" with the lines of hours under it, and
 dmmh's examiner row of the exam table, "Sensorordning:\tIntern og ekstern",
-`.logistics_blocks`), removes admission
+ntnu's "Ny/utsatt eksamen blir gjennomført i samsvar med gjeldende
+studieforskrift ved NTNU.", uis's "Eksamenssystem WISEflow" line, usn's
+"Endringer i emneplanen kan forekomme." and "Emnet skal gjennomføres i
+samsvar med emneplan i praksis." lines (2026-11-29), `.logistics_blocks`), removes admission
 and study-right sentences, pointers to the admission rules and "Ingen utover
 opptakskravet." from prerequisites, keeping a sentence that also names a
 prerequisite (`.strip_admission_lines()`), removes outgoing progression
@@ -510,7 +527,7 @@ some of these:
 | `anonymize_text()`: `.anon_*` handlers, then `.anon_generic()` | `R/anonymize.R` | `course_plan` and sections | personal data, boilerplate; a page that is not a plan (NA) |
 | `facts` (title and facts box, and lists and stock text in no section, out of the id text); `normalize_plan_text()` with `.drop_semester_values()` | `R/institution_config.R`, `R/blocks.R`, `R/normalize_plan_text.R`, `R/anonymize.R` | the plan id only | plan text that changes with the year, not with the plan |
 | `.drop` headings, unmapped headings, text before the first heading | `R/section_heading_map.R`, `R/extract_sections.R` | sections only | plan text about no section |
-| `.clean_sections()`: `.section_noise`, `.logistics_sentences`, placeholders, admission lines, outgoing progression rules, a section repeating an earlier one; `.drop_semester_values()` | `R/extract_sections.R`, `R/anonymize.R` | sections only | plan text about no section, placeholders |
+| `.clean_sections()`: `.section_noise`, `.logistics_sentences` (with `.logistics_labels`), `.logistics_blocks`, placeholders, admission lines, outgoing progression rules, a section repeating an earlier one; `.drop_semester_values()` | `R/extract_sections.R`, `R/anonymize.R` | sections only | plan text about no section, placeholders |
 | shell rule (`SHELL_MAX_NCHAR`) | `R/pipeline.R` | whether a page has a plan | pages that are not a plan |
 
 So a rule that keeps plan text out of the sections belongs on the section side,

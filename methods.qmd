@@ -3723,3 +3723,58 @@ Confirmed 2026-11-11 (user), after the sections audit of 2026-11-08 asked to
 read it: the Fagplan is not a course plan but a layer between the programme
 plan and the course plans, for the subject's progression over the study
 years.
+
+**Stock resit, appeal, examiner and pointer wordings leave the sections
+(UiT, NTNU, UiS, USN, Nord; UiA's lab attendance and UiT's FoU group size
+move).** After the coding project read 109 plans of the dev release
+(2026-11-29), the stock wordings that the spec puts in no section go from
+the sections at five institutions: UiT's resit, postponement, registration
+and thesis-deadline sentences ("Ved karakter F/ikke bestått tilbys
+kontinuasjonseksamen i begynnelsen av påfølgende semester.", "Ved gyldig
+forfall tilbys utsatt eksamen ...", "Frist for oppmelding til
+kontinuasjonseksamen er 15. januar ...", "Innleveringsfrist er 15. mai i
+vårsemesteret og 1. november i høstsemesteret.", also in nynorsk), with the
+label "Kontinuasjonseksamen" when nothing is left under it; NTNU's resit
+pointer ("Ny/utsatt eksamen blir gjennomført i samsvar med gjeldende
+studieforskrift ved NTNU.") and appeal rules ("Studenten kan framsette klage
+på sensur ...", "Det er anledning til å klage på delvurderinger i emnet
+..."); UiS's "Eksamenssystem WISEflow" line; USN's examiners stated alone
+("Intern og ekstern sensur.", "Vurderes av faglærer og sensor."), its
+notice "Endringer i emneplanen kan forekomme." and its practice-plan
+pointers ("Fremkommer av studieprogramplan.", "Følger utdanningens
+praksisplan.", "Emnet skal gjennomføres i samsvar med emneplan i praksis.",
+"Ikke relevant."); Nord's programme placement in prerequisites ("Emnet er en
+integrert del av Sørsamisk grunnskolelærerutdanning 1-7.") and "ingen
+formelle forkunnskapskrav bortsett fra generell studiekompetanse". UiS's
+source-use and AI rules under "Kildehenvisning og KI" move from coursework
+to assessment, UiA's "Praktisk undervisning i form av lab, felt og
+prosjektarbeid krever minimum 80 % deltakelse." from teaching methods to
+coursework requirements, and UiT's "FoU-oppgaven skal normalt skrives i
+gruppe på inntil tre personer. Det kan søkes om å få skrive individuell
+oppgave." from course content to assessment, a recurring wording (29 plans)
+that states group work, which the coders read from assessment only. A
+sentence the target section already has with other punctuation is not
+appended again. *Why:* by `course_plan_spec.md` resit and appeal rules, the
+examiner arrangement, exam systems, pointers and programme placement are in
+no section, and the coders found these wordings in the assessment they
+code. *Kept:* what the resit consists of ("Arbeidene kan fremlegges for ny
+sensur i bearbeidet eller supplert form.", "Ved karakteren F/ikke bestått på
+gruppeeksamen, er det individuell kontinuasjonseksamen."), the parts as
+separate assessments ("Delvurderinger kan tas opp eller forbedres
+enkeltvis.", "For å bestå emnet, må alle deler være bestått."), an exam
+system that says what the exam is ("Eksamenssystem Papirbasert"), a
+placement that names a prior course ("Faget er en integrert del av
+Grunnskolelærerutdanning 1-7, og Norsk 1B (NOR1003) er en fortsettelse av
+Norsk 1A (NOR1002) ..."), and Nord's assessment semester on the line of the
+design (a known deviation). *Rejected:* a rule for each resit or appeal
+wording that occurs in a few plans (the spec's known deviation stands for
+them); removing "Ikke relevant" only outside assessment (under "Hjelpemidler
+til eksamen" it says as little as "-", and both lines go). *Consequence*
+(counted by applying the rules to the plan sections of 2026-11-28, teacher-ed
+frame): UiT 1,254 assessment sections lose stock sentences; NTNU 473 lose
+appeal sentences (99 of them in teaching methods) and 151 the resit
+pointer; UiS 122 the exam-system line; USN 91 examiner sentences, 84 the
+notice, 306 plans a pointer (62 practice sections, of a pointer only, go);
+Nord 24 plans (9 prerequisites sections go); UiA 21 sentences move, UiT 29,
+and UiS's "Kildehenvisning og KI" in 25 plans.
+No other institution's sections change. *Since:* 2026-11-29.
