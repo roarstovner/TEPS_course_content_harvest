@@ -201,3 +201,10 @@ test_that("text kept without blocks is in NFC, without soft hyphens or zero-widt
                        extracted_text = "Emnet gir ma\u030aling og vur\u00adde\u200bring\u200e")
   expect_equal(extract_fulltext_from_raw(df, config), "Emnet gir m\u00e5ling og vurdering")
 })
+
+test_that("C1 control characters are read as Windows-1252", {
+  expect_equal(clean_chars("Innlevering av 2\u00963 fagtekster\n\u0095 punkt \u0092sitat\u0094"),
+               "Innlevering av 2–3 fagtekster\n• punkt ’sitat”")
+  expect_equal(clean_chars("1839&#150;1940 &#X97; \u008a, \u0081"), "1839–1940 — Š, ")
+  expect_equal(clean_chars("Book\u0098The\u009c dragon, JuÌ\u0088rgen"), "BookThe dragon, Jürgen")
+})

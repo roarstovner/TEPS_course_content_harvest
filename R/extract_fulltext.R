@@ -15,8 +15,29 @@
 .invisible_chars <- paste0("[\\x{00AD}\\x{200B}\\x{200E}\\x{200F}\\x{FEFF}]|",
                            "&(?:shy|ZeroWidthSpace|lrm|rlm|#(?:173|8203|8206|8207|65279)|",
                            "#x0*(?:ad|200b|200e|200f|feff));")
+
+# C1 control characters (U+0080-U+009F) are Windows-1252 characters read as
+# Latin-1 (2026-11-29: 370 teacher-ed plans at ntnu, uit and usn, mostly
+# "•" and "–", so "2–3 fagtekster" read "23 fagtekster"). Literal, as most
+# are, or as &#128;-&#159;, which libxml2 decodes literally where HTML5 reads
+# Windows-1252: they become the Windows-1252 character, and the five
+# positions it leaves undefined go. Two other uses come first: a pair
+# U+0098 ... U+009C marks the non-sorting words of a library record
+# (usn reading lists, "\u0098The\u009c dragon") and goes, and "Ì" (U+00CC)
+# before one is a UTF-8 combining mark read as Latin-1 ("JuÌ\u0088rgen" is
+# "Ju" + U+0308, so NFC makes "Jürgen"). Before NFC, in clean_chars().
+.c1 <- intToUtf8(0x80:0x9f, multiple = TRUE)
+.c1_to <- strsplit("€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ", "")[[1]]
+.c1_to[c(2, 14, 16, 17, 30)] <- ""
+.fix_c1 <- function(x) {
+  x <- stringi::stri_replace_all_regex(x, "\u0098([^\u0098\u009c]*)\u009c", "$1")
+  stringi::stri_replace_all_fixed(
+    x, c(paste0("\u00cc", .c1), paste0("&#", 128:159, ";"), sprintf("&#x%x;", 128:159), .c1),
+    c(intToUtf8(0x300:0x31f, multiple = TRUE), rep(.c1_to, 3)), vectorize_all = FALSE,
+    opts_fixed = stringi::stri_opts_fixed(case_insensitive = TRUE))
+}
 clean_chars <- function(x) {
-  stringi::stri_replace_all_regex(stringi::stri_trans_nfc(x), .invisible_chars, "",
+  stringi::stri_replace_all_regex(stringi::stri_trans_nfc(.fix_c1(x)), .invisible_chars, "",
                                   opts_regex = stringi::stri_opts_regex(case_insensitive = TRUE))
 }
 

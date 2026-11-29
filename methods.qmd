@@ -1319,6 +1319,28 @@ HIDID112 (2024; 2025–2026) that differed only by them merge. Seven HiOF plans'
 angle bracket U+2329 becomes U+3008, its canonical form. A second combining
 ring after an "å" in the source (9 times) stays. *Since:* 2026-11-19.
 
+**Control characters U+0080–U+009F are read as Windows-1252.** Before NFC,
+`clean_chars()` turns each C1 control character, literal or as an HTML
+entity (`&#150;`), into the Windows-1252 character at that byte (U+0096
+becomes "–", U+0095 "•", U+0092 "’"), as HTML5 does with such entities;
+the five bytes Windows-1252 leaves undefined go. Two other uses are read
+first: a pair U+0098 … U+009C, which marks the non-sorting words of a
+library record in USN reading lists ("The" in "The dragon & the knight"),
+goes; and "Ì" before a C1 character, a UTF-8 combining accent read as
+Latin-1 (USN "JuÌ\u0088rgen"), becomes that accent, so "Jürgen". *Why:* the
+source pages hold Windows-1252 characters stored or decoded as Latin-1,
+mostly literal in the HTML, a few as entities, which libxml2 decodes
+literally; they are invisible, so "Innlevering av 2–3 fagtekster" read "23
+fagtekster" (NTNU MGLU1501-A, 2017). 370 of 17,177 teacher-ed plans held
+them (2026-11-29: NTNU 207, UiT 151, USN 12): U+0095 2,993 times, U+0096
+491, U+0092 24, U+0094 20, others rarer. *Rejected:* removing them, which
+loses the dashes, bullets and quotation marks; reading U+0098 and U+009C as
+"˜" and "œ", which put marks in titles. *Consequence:* the text of these
+plans changes only in these characters; they get new plan ids, and plans
+that differed only by them merge (the build gives the count). A Leganto type
+label before such a title ("Book") is now removed like the others.
+*Since:* 2026-11-29.
+
 ## What the text holds
 
 ```{r}
