@@ -104,6 +104,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Study types (professions, disciplines) as facets and frames: DBH Studiumkode, NUS, subject (#565)
+- Browser: all-frame data sharded by study type, loaded on demand (#567)
 - Browser: full-harvest search (word-list index or local-file mode) (#570)
 - Sections: placeholder reading lists leave reading_list (UiT 'Pensumliste vil foreligge innen 15. juni', 'Det er ikke pensum knyttet til mastergradsoppgaven'; NTNU) (#643)
 - Hand-over workflow: harvest publishes immutable hand-overs in its own backed-up folder, coding pulls; release_data never writes into the coding repo (#642)
