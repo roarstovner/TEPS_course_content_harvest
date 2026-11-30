@@ -2291,9 +2291,9 @@ of 00-59 that follows only a chapter range without a colon (“Gen 1-11;
 **Seven canonical sections** are cut from each plan by its headings,
 mapped through one heading table (`R/section_heading_map.R`): course
 content (99 % of plans), learning outcomes (99 %), assessment (99 %),
-teaching methods (94 %), coursework requirements (93 %), prerequisites
+teaching methods (95 %), coursework requirements (93 %), prerequisites
 (54 %) and reading list (23 %), and an eighth that overlaps them,
-practice (18 %; below). Where a section is missing, the coders use the
+practice (19 %; below). Where a section is missing, the coders use the
 whole plan.
 
 **The section is the finest unit the harvest delivers; exam parts and
@@ -3819,16 +3819,41 @@ code). *Since:* 2026-10-07.
 
 **OsloMet teaching methods that only say “Se fagplanen.”** take the text
 of the subject’s Fagplan on the same page (“Fagets arbeids- og
-undervisningsformer”), marked “Se fagplanen. Fagplanen sier: …”: 114
+undervisningsformer”), marked “Se fagplanen. Fagplanen sier: …”: 163
 plans. *Why:* the emneplan delegates the teaching methods to the subject
-plan, which applies to the course. *Since:* 2026-10-06.
+plan, which applies to the course. *Since:* 2026-10-06. Since 2026-11-29
+also on pages that write the Fagplan’s part labels as plain paragraphs,
+not bold (most 2020 pages, some to 2025: 46 teacher-ed plans had no
+teaching methods, and their Fagplan parts on practice made no practice
+section): a configured label written so marks the page, and on it the
+Fagplan’s recurring part labels (the configured ones, the stop labels
+and a list of the others, such as “Forskningsforankring”, “Digital
+kompetanse”, “Utvikling av endringskompetanse”) end a part. The same
+rule cuts back the teaching methods of pages that mix bold and plain
+labels, which ran on through the Fagplan’s cross-subject themes
+(M1GKP2100 2020: 6,285 characters). A text the page gives under both
+practice labels goes in once. *Rejected:* ending a part at any short
+heading-shaped paragraph (cut the lists a part gives as paragraphs:
+M5GMU2100’s teaching methods lost its hours per subject, “Metodikk”,
+“Klassesang”, and its “Studietur” paragraph); filling from the course
+pages that only point to another course’s Fagplan (97 plans: the text is
+not on the page).
+
+**OsloMet’s pointer to the course that holds the Fagplan leaves the
+sections:** “Fagplanen tilhørende dette emnet er lagt på emne MGMU4100
+Musikk og musikkdidaktikk 1.” (and “som høyrer til dette emnet”, “lagt
+til emne”, “som tilhører masterprogram i grunnskolelærerutdanning”)
+opened course content in 167 teacher-ed plans; by the spec a pointer is
+in no section. `course_plan` keeps it. *Rejected:* reading the other
+course’s Fagplan into the plan (another page, another version). *Since:*
+2026-11-29.
 
 **OsloMet coursework requirements take the Fagplan’s rules for
 coursework and attendance:** when the page holds the subject’s Fagplan,
 its parts on coursework and attendance (“Arbeidskrav”, “Obligatorisk
 deltakelse”, “Faglig aktivitet med krav om deltakelse” and the like)
 join the course’s own coursework section after “Fagplanen sier:”, up to
-the label of the next part (exam forms, suitability, grading): 248
+the label of the next part (exam forms, suitability, grading): 250
 plans. *Why:* the Fagplan sets these rules for all its courses
 (deadlines, valid absence, resubmission, usually 80 % attendance with
 compensatory work), and the course’s section often points to it
