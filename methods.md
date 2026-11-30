@@ -13,7 +13,7 @@ release tag freezes this file with the data.
 
 Current data, the teacher-ed frame (below): 46 882 offerings (DBH course
 × year × semester) at 19 institutions, 31 001 of them with a plan, and
-17 177 unique plans from 18 institutions (none from Samas, below).
+17 172 unique plans from 18 institutions (none from Samas, below).
 
 ## Population and sampling frame
 
@@ -1194,7 +1194,7 @@ confirmed against the programme description. *Since:* 2026-10-19.
 
 **A plan is a unique anonymized text per institution and course code**
 (`plan_content_id`, a hash of the normalized text). Offerings with the
-same text share a plan: 31 001 offerings have 17 177 plans. *Why:*
+same text share a plan: 31 001 offerings have 17 172 plans. *Why:*
 consecutive years and both semesters mostly repeat the same text.
 *Consequence:* the id changes whenever cleaning changes the text, so
 coding is tied to a frozen release and carried to later releases with a
@@ -1365,6 +1365,28 @@ differed only by them merge. Seven HiOF plans’ angle bracket U+2329
 becomes U+3008, its canonical form. A second combining ring after an “å”
 in the source (9 times) stays. *Since:* 2026-11-19.
 
+**Control characters U+0080–U+009F are read as Windows-1252.** Before
+NFC, `clean_chars()` turns each C1 control character, literal or as an
+HTML entity (`&#150;`), into the Windows-1252 character at that byte
+(U+0096 becomes “–”, U+0095 “•”, U+0092 “’”), as HTML5 does with such
+entities; the five bytes Windows-1252 leaves undefined go. Two other
+uses are read first: a pair U+0098 … U+009C, which marks the non-sorting
+words of a library record in USN reading lists (“The” in “The dragon &
+the knight”), goes; and “Ì” before a C1 character, a UTF-8 combining
+accent read as Latin-1 (USN “JuÌ088rgen”), becomes that accent, so
+“Jürgen”. *Why:* the source pages hold Windows-1252 characters stored or
+decoded as Latin-1, mostly literal in the HTML, a few as entities, which
+libxml2 decodes literally; they are invisible, so “Innlevering av 2–3
+fagtekster” read “23 fagtekster” (NTNU MGLU1501-A, 2017). 370 of 17,177
+teacher-ed plans held them (2026-11-29: NTNU 207, UiT 151, USN 12):
+U+0095 2,993 times, U+0096 491, U+0092 24, U+0094 20, others rarer.
+*Rejected:* removing them, which loses the dashes, bullets and quotation
+marks; reading U+0098 and U+009C as “˜” and “œ”, which put marks in
+titles. *Consequence:* the text of these plans changes only in these
+characters; they get new plan ids, and plans that differed only by them
+merge (the build gives the count). A Leganto type label before such a
+title (“Book”) is now removed like the others. *Since:* 2026-11-29.
+
 ## What the text holds
 
 **The published text follows a written spec, `course_plan_spec.md`.**
@@ -1390,7 +1412,7 @@ removing every AI, plagiarism and COVID line from assessment (the rule
 since 2026-10-01), which also removed rules for the use of AI and the
 exam forms that replaced written exams during COVID; keeping the NTNU
 exam tab out of the sections, which leaves 743 NTNU plans without an
-assessment section. *Consequence:* the sections hold a median 83 % of a
+assessment section. *Consequence:* the sections hold a median 82 % of a
 plan’s text, and 45 plans have no section. The data do not yet follow
 the spec where its “Known deviations” says; each fix gets its own entry
 here, with numbers. *Since:* 2026-10-13.
@@ -2271,7 +2293,7 @@ mapped through one heading table (`R/section_heading_map.R`): course
 content (99 % of plans), learning outcomes (99 %), assessment (99 %),
 teaching methods (94 %), coursework requirements (93 %), prerequisites
 (54 %) and reading list (23 %), and an eighth that overlaps them,
-practice (19 %; below). Where a section is missing, the coders use the
+practice (18 %; below). Where a section is missing, the coders use the
 whole plan.
 
 **The section is the finest unit the harvest delivers; exam parts and
@@ -3829,3 +3851,60 @@ practicum plan into each course, or slicing it by year (fragile).
 audit of 2026-11-08 asked to read it: the Fagplan is not a course plan
 but a layer between the programme plan and the course plans, for the
 subject’s progression over the study years.
+
+**Stock resit, appeal, examiner and pointer wordings leave the sections
+(UiT, NTNU, UiS, USN, Nord; UiA’s lab attendance and UiT’s FoU group
+size move).** After the coding project read 109 plans of the dev release
+(2026-11-29), the stock wordings that the spec puts in no section go
+from the sections at five institutions: UiT’s resit, postponement,
+registration and thesis-deadline sentences (“Ved karakter F/ikke bestått
+tilbys kontinuasjonseksamen i begynnelsen av påfølgende semester.”, “Ved
+gyldig forfall tilbys utsatt eksamen …”, “Frist for oppmelding til
+kontinuasjonseksamen er 15. januar …”, “Innleveringsfrist er 15. mai i
+vårsemesteret og 1. november i høstsemesteret.”, also in nynorsk), with
+the label “Kontinuasjonseksamen” when nothing is left under it; NTNU’s
+resit pointer (“Ny/utsatt eksamen blir gjennomført i samsvar med
+gjeldende studieforskrift ved NTNU.”) and appeal rules (“Studenten kan
+framsette klage på sensur …”, “Det er anledning til å klage på
+delvurderinger i emnet …”); UiS’s “Eksamenssystem WISEflow” line; USN’s
+examiners stated alone (“Intern og ekstern sensur.”, “Vurderes av
+faglærer og sensor.”), its notice “Endringer i emneplanen kan
+forekomme.” and its practice-plan pointers (“Fremkommer av
+studieprogramplan.”, “Følger utdanningens praksisplan.”, “Emnet skal
+gjennomføres i samsvar med emneplan i praksis.”, “Ikke relevant.”);
+Nord’s programme placement in prerequisites (“Emnet er en integrert del
+av Sørsamisk grunnskolelærerutdanning 1-7.”) and “ingen formelle
+forkunnskapskrav bortsett fra generell studiekompetanse”. UiS’s
+source-use and AI rules under “Kildehenvisning og KI” move from
+coursework to assessment, UiA’s “Praktisk undervisning i form av lab,
+felt og prosjektarbeid krever minimum 80 % deltakelse.” from teaching
+methods to coursework requirements, and UiT’s “FoU-oppgaven skal normalt
+skrives i gruppe på inntil tre personer. Det kan søkes om å få skrive
+individuell oppgave.” from course content to assessment, a recurring
+wording (29 plans) that states group work, which the coders read from
+assessment only. A sentence the target section already has with other
+punctuation is not appended again. *Why:* by `course_plan_spec.md` resit
+and appeal rules, the examiner arrangement, exam systems, pointers and
+programme placement are in no section, and the coders found these
+wordings in the assessment they code. *Kept:* what the resit consists of
+(“Arbeidene kan fremlegges for ny sensur i bearbeidet eller supplert
+form.”, “Ved karakteren F/ikke bestått på gruppeeksamen, er det
+individuell kontinuasjonseksamen.”), the parts as separate assessments
+(“Delvurderinger kan tas opp eller forbedres enkeltvis.”, “For å bestå
+emnet, må alle deler være bestått.”), an exam system that says what the
+exam is (“Eksamenssystem Papirbasert”), a placement that names a prior
+course (“Faget er en integrert del av Grunnskolelærerutdanning 1-7, og
+Norsk 1B (NOR1003) er en fortsettelse av Norsk 1A (NOR1002) …”), and
+Nord’s assessment semester on the line of the design (a known
+deviation). *Rejected:* a rule for each resit or appeal wording that
+occurs in a few plans (the spec’s known deviation stands for them);
+removing “Ikke relevant” only outside assessment (under “Hjelpemidler
+til eksamen” it says as little as “-”, and both lines go). *Consequence*
+(counted by applying the rules to the plan sections of 2026-11-28,
+teacher-ed frame): UiT 1,254 assessment sections lose stock sentences;
+NTNU 473 lose appeal sentences (99 of them in teaching methods) and 151
+the resit pointer; UiS 122 the exam-system line; USN 91 examiner
+sentences, 84 the notice, 306 plans a pointer (62 practice sections, of
+a pointer only, go); Nord 24 plans (9 prerequisites sections go); UiA 21
+sentences move, UiT 29, and UiS’s “Kildehenvisning og KI” in 25 plans.
+No other institution’s sections change. *Since:* 2026-11-29.
