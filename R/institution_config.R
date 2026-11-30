@@ -106,10 +106,27 @@ institution_configs <- list(
       append = list(coursework_requirements = c(
         "Arbeidskrav", "Arbeidskrav og faglig aktivitet med krav om deltakelse",
         "Faglig aktivitet med krav om deltakelse", "Obligatorisk deltakelse",
-        "Deltaking i undervisning")),
+        "Deltaking i undervisning", "Krav om tilstedeværelse")),
       stop = paste0("^(Rettigheter og plikter ved eksamen|Vurderings-/eksamensformer|",
                     "Vurderingskriterier|Vurdering - vurderingskriterier|Skikkethetsvurdering|",
-                    "Vurderingsuttrykk|Samlet vurdering|Kvalitativ beskrivelse)")
+                    "Vurderingsuttrykk|Samlet vurdering|Kvalitativ beskrivelse)"),
+      # the other part labels of the Fagplan, which only end a part where
+      # the page writes its labels as plain paragraphs (2026-11-29): the
+      # programme's cross-subject themes, in Bokmål and Nynorsk, and the
+      # master's ("Utvikling av endringskompetanse"); not the items a part
+      # lists as paragraphs ("Metodikk", "Studietur")
+      ends = paste0("^(Innledning|Innleiing|Målgruppe|Opptakskrav|Læringsutbytte|Fagets innhold og oppbygging|",
+                    "Innhald og oppbygging av faget|Fagleg innhald og oppbygging|",
+                    "Klasseledelse og lærerrollen(?: sett fra faget)?|Klasseleiing og lærarrolla sett frå faget|",
+                    "Tilpass(?:et|a) opplæring|Vurdering [-–] kartleggingsverktøy og oppfølging|",
+                    "Grunnleggende ferdigheter|Grunnleggande ferdigheiter|Digital kompetanse|",
+                    "Lær[ea]rarbeid i det mangf[oa]ldige klasserommet|Overgangen mellom trinn.*|",
+                    "Estetiske arbeidsmåt[ea]r|Internasjonale perspektiv(?:er)?|Internasjonalisering|",
+                    "Forsk(?:n)?ingsforankring|Psykososialt læringsmiljø|Begynn[ea]ropplæring|",
+                    "Samiske forhold og rett(?:igheter|ar)|B[æe]rekraftig utvikling|Yrkesretting|Skikkavurdering|",
+                    "Rettar og plikter ved eksamen|Vurdering|Progresjonskrav|Det mangfoldige klasserommet|",
+                    "Forsknings- og utviklingsarbeid relatert til skolen|Utvikling av endringskompetanse|",
+                    "Læringsledelse og dypere forståelse av elevmangfold)$")
     )
   ),
 

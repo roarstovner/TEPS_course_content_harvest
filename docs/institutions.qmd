@@ -132,6 +132,20 @@ plans of 2019-2022 keep the 2018-2019 line in the introduction, beside the
 right year from 2020; LENG116's and LNOR176's PDFs of autumn 2015, headed
 "2015 HØST" and different from 2014's, keep 2014-2015; checked 2026-11-09).
 
+**OsloMet.** A course page may hold the subject's Fagplan as an accordion
+of its own ("Fagplan", before the course's parts), and sections that only
+say "Se fagplanen." take its parts (`section_pointer` in the config;
+`docs/sections.md`). Most 2020 pages and some later ones write the
+Fagplan's part labels as plain `<p>` paragraphs, not bold: there the parts
+end at the labels the config lists (`sections`, `append`, `add`, `stop`,
+`ends`), not at any short paragraph, since parts list their items as
+paragraphs. A new recurring part label belongs in `ends`. The other courses
+of a subject point to the course whose page holds the Fagplan ("Fagplanen
+tilhørende dette emnet er lagt på emne MGMU4100 ..."): they have no Fagplan
+to read, and the pointer leaves the sections. Practicum courses (M1GP, M5GP)
+hold the programme's practicum plan as their Fagplan and get no sections
+from it (`methods.md`).
+
 **UiO.** UiO publishes only the latest version of each course plan: the base
 URL always returns the current plan and older versions cannot be reached.
 Semester URLs (`/h24/`, `/v25/`) hold logistics only (teachers, timetable, exam

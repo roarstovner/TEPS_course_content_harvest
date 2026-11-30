@@ -35,7 +35,7 @@ the gitignored `CLAUDE.local.md`.
     from `data/variables.csv`, `data/codes.csv` (value labels) and
     `data/study_types.csv`, which also make the release's `datapackage.json`.
   - `docs/institutions.qmd`: institution-specific notes (NIH, NMBU, NORD,
-    NTNU, UiO, UiB, HiOF, HVL, USN, UiT, Samas).
+    NTNU, OsloMet, UiO, UiB, HiOF, HVL, USN, UiT, Samas).
   - `docs/reference.qmd`: function reference, file organization.
   - `docs/troubleshooting.qmd`.
 - `data/data_notes.qmd`: per-institution data quality notes; course-years

@@ -302,7 +302,12 @@ Other fields:
   their section, or make it, on a page with a section of its own text
   (oslomet: the Fagplan’s “Praksistilknytning” and “Praksisopplæring”
   make `practice`, not “Praksisopplæring er nærmere beskrevet i
-  programplanen.”).
+  programplanen.”). A block that writes a configured label as a plain
+  paragraph has its labels read from paragraphs: those configured, those
+  starting with a `stop` label and those matching `ends` (the block’s
+  other part labels, which only end a part) become sub-headings; other
+  short paragraphs, the items a part lists, stay text (oslomet’s 2020
+  Fagplans; 2026-11-29).
 
 ### Practice Overlay
 
@@ -449,7 +454,10 @@ assessment after the arbeidskrav in one paragraph group, so
 sentence, “Sluttvurdering i emnet er mappevurdering …”) and the exam
 table’s header row (first cells “Vurderingsform”, “Varighet” or “Form of
 assessment”, “Duration”) switch back to assessment, with the grading
-sentence after them (2026-11-26).
+sentence after them (2026-11-26). uis’s line “Kildehenvisning og KI”
+inside the coursework block opens assessment with the source-use and AI
+rules under it; a rule that can match inside a block (`(?m)^`) splits
+the block at its line (2026-11-29).
 
 `.clean_sections()` removes `.drop` rows, strips page widgets, pointers
 and stock logistics sentences from assessment/coursework
@@ -503,10 +511,22 @@ faglærer/seksjonsleder”) and (2026-11-23) its stock resit rules (“Den
 delen som ikke er bestått må gjennomføres på nytt. Deretter gis det ny
 samlet vurdering.”, “Studenten må gjennomføre hele eller deler av emnet
 på nytt.”), but not “Ny innlevering av refleksjonsnotat,
-repertoarrapport og ny praktisk eksamen.”; resit and appeal rules that
-say only who may resit or resubmit, when or how often (“For ikke å bruke
-et eksamensforsøk, må studenten aktivt trekke sin vurderingsmelding …”,
-mf; “Studenter som … får vurderingen F, kan melde seg opp til ny/utsatt
+repertoarrapport og ny praktisk eksamen.”; uit’s stock resit,
+postponement and registration sentences and thesis deadline (“Ved
+karakter F/ikke bestått tilbys kontinuasjonseksamen i begynnelsen av
+påfølgende semester.”, “Ved gyldig forfall tilbys utsatt eksamen …”,
+“Innleveringsfrist er 15. mai i vårsemesteret og 1. november i
+høstsemesteret.”), with the label “Kontinuasjonseksamen” when nothing is
+left under it (`.logistics_labels`), ntnu’s appeal rules (“Studenten kan
+framsette klage på sensur når sluttkarakteren for emnet er kunngjort.”;
+not “Delvurderinger kan tas opp eller forbedres enkeltvis.”), usn’s
+examiners stated alone (“Intern og ekstern sensur.”) and nord’s
+programme placement in prerequisites (“Emnet er en integrert del av
+Sørsamisk grunnskolelærerutdanning 1-7.”; not when the sentence names a
+prior course; 2026-11-29); resit and appeal rules that say only who may
+resit or resubmit, when or how often (“For ikke å bruke et
+eksamensforsøk, må studenten aktivt trekke sin vurderingsmelding …”, mf;
+“Studenter som … får vurderingen F, kan melde seg opp til ny/utsatt
 eksamen.”, oslomet; “The mark can be appealed.”, hiof), but not what the
 resit consists of (“Ved kontinuasjonseksamen bearbeides samme oppgave.”,
 “Utsatt eksamen er en individuell skriftlig hjemmeeksamen.”); pointers
@@ -514,21 +534,25 @@ to the exam pages and the exam system, hvl’s “Studieprogram: …” line,
 inn’s course-evaluation sentence, uio’s “Adgang til undervisning: …”;
 and uis’s workload budget, a header such as “Forventet timeinnsats (413
 timer):” with the lines of hours under it, and dmmh’s examiner row of
-the exam table, “Sensorordning:og ekstern”, `.logistics_blocks`),
-removes admission and study-right sentences, pointers to the admission
-rules and “Ingen utover opptakskravet.” from prerequisites, keeping a
-sentence that also names a prerequisite (`.strip_admission_lines()`),
-removes outgoing progression rules from every section, what passing this
-course permits later (“Emnet må være bestått for å kunne fortsette på
-Norsk 2.”, vid’s “Studenter kan, ved å gjennomføre dette emnet … gå
-videre til …”, barrattdue’s “Eksamen må være bestått for at studenten
-skal kunne fortsette PPU-studiet 2. år.”; “En må ha fulgt Kunst og
-håndverk 1 for å kunne fortsette på …” only when the course named is
-this one by its title, `.is_progression_sentence()`), drops
-placeholder-only rows (`.placeholder_phrases`: “Ingen”, “Se fagplanen.”,
-“-”, Leganto pointers, “Oppgis senere.”, “… ikke publisert ennå”, uit’s
-“Contact the department/faculty.”, “Se fagbeskrivelse med pensum” and
-its reading lists only on the learning platform or at the bookshop,
+the exam table, “Sensorordning:og ekstern”, ntnu’s “Ny/utsatt eksamen
+blir gjennomført i samsvar med gjeldende studieforskrift ved NTNU.”,
+uis’s “Eksamenssystem WISEflow” line, usn’s “Endringer i emneplanen kan
+forekomme.” and “Emnet skal gjennomføres i samsvar med emneplan i
+praksis.” lines (2026-11-29), `.logistics_blocks`), removes admission
+and study-right sentences, pointers to the admission rules and “Ingen
+utover opptakskravet.” from prerequisites, keeping a sentence that also
+names a prerequisite (`.strip_admission_lines()`), removes outgoing
+progression rules from every section, what passing this course permits
+later (“Emnet må være bestått for å kunne fortsette på Norsk 2.”, vid’s
+“Studenter kan, ved å gjennomføre dette emnet … gå videre til …”,
+barrattdue’s “Eksamen må være bestått for at studenten skal kunne
+fortsette PPU-studiet 2. år.”; “En må ha fulgt Kunst og håndverk 1 for å
+kunne fortsette på …” only when the course named is this one by its
+title, `.is_progression_sentence()`), drops placeholder-only rows
+(`.placeholder_phrases`: “Ingen”, “Se fagplanen.”, “-”, Leganto
+pointers, “Oppgis senere.”, “… ikke publisert ennå”, uit’s “Contact the
+department/faculty.”, “Se fagbeskrivelse med pensum” and its reading
+lists only on the learning platform or at the bookshop,
 “Pensumlitteratur oppgis i Fronter ved semesterstart eller fås ved
 henvendelse til …”, OsloMet’s “Se omtale av praksis i programplanen” and
 “Praksisopplæring er nærmere beskrevet i programplanen.”, UiB’s
@@ -629,8 +653,9 @@ first heading</td>
 </tr>
 <tr>
 <td><code>.clean_sections()</code>: <code>.section_noise</code>,
-<code>.logistics_sentences</code>, placeholders, admission lines,
-outgoing progression rules, a section repeating an earlier one;
+<code>.logistics_sentences</code> (with <code>.logistics_labels</code>),
+<code>.logistics_blocks</code>, placeholders, admission lines, outgoing
+progression rules, a section repeating an earlier one;
 <code>.drop_semester_values()</code></td>
 <td><code>R/extract_sections.R</code>, <code>R/anonymize.R</code></td>
 <td>sections only</td>

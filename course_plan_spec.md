@@ -125,7 +125,12 @@ not overlap; `practice` does (below). Where the line runs:
 - A part whose only text says that it is empty or elsewhere is not a section
   ("Ingen", "Ingen utover opptakskravet.", "-", "Se fagplanen.", a pointer to
   Leganto). A pointer to another
-  part of the same page takes that part's text (OsloMet "Se fagplanen.").
+  part of the same page takes that part's text (OsloMet "Se fagplanen."),
+  whether the page marks that part's label as a heading or writes it as a
+  plain paragraph; the part runs to the next part label, and the short
+  paragraphs it lists ("Metodikk", "Studietur") stay in it. A pointer to
+  another course's page ("Fagplanen tilhørende dette emnet er lagt på emne
+  MGMU4100 ...") is in no section.
 
 ## The plan id
 

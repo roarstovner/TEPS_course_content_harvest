@@ -341,6 +341,17 @@ page_sections <- function(blocks, text, cfg) {
 # The parts under the `add` sub-headings that say more than a pointer join
 # their section, or make it, on such a page too (oslomet: the subject's
 # "Praksistilknytning" and "Praksisopplæring" make practice).
+# A block that writes its labels as plain paragraphs, so that only those the
+# heading map knows ("Arbeidskrav") are sub-headings (oslomet's Fagplans of
+# 2020 and some later ones: "<p>Fagets arbeids- og undervisningsformer</p>",
+# "<p>Praksistilknytning</p>", "<p>Forskningsforankring</p>"; 2026-11-29),
+# has its parts found too: when a label of `sections`, `append` or `add` is
+# such a paragraph, the one-line paragraphs that are such a label, start
+# with a `stop` label or match `ends` (the block's other part labels:
+# "Forskningsforankring", "Digital kompetanse") are sub-headings of the
+# block. Other short paragraphs stay text: a part lists its items as
+# paragraphs ("Faste undervisningstimer ... fordelt på:", "Metodikk",
+# "Klassesang").
 .fill_pointer_sections <- function(out, blocks, pointer) {
   if (is.null(pointer) || nrow(out) == 0) return(out)
   heads <- which(blocks$role == "heading")
@@ -348,6 +359,13 @@ page_sections <- function(blocks, text, cfg) {
   if (is.na(start)) return(out)
   end <- c(heads[heads > start], nrow(blocks) + 1)[1]
   block <- blocks[seq.int(start + 1, length.out = end - start - 1), ]
+  sq <- stringr::str_squish(block$text)
+  plain <- block$role == "text" & block$tag == "p" & nzchar(sq) & !grepl("\n", trimws(block$text))
+  named <- sq %in% unlist(c(pointer$sections, pointer$append, pointer$add))
+  if (any(plain & named)) {
+    label <- named | Reduce(`|`, lapply(c(pointer$stop, pointer$ends), grepl, sq, perl = TRUE), FALSE)
+    block$role[plain & label] <- "sub"
+  }
   subs <- which(block$role == "sub")
   part <- function(names) {
     txt <- vapply(subs[stringr::str_squish(block$text[subs]) %in% names], function(from) {
@@ -375,7 +393,9 @@ page_sections <- function(blocks, text, cfg) {
   if (all(.is_placeholder_text(out$raw_text))) return(out)
   for (sec in names(pointer$add)) {
     txt <- vapply(pointer$add[[sec]], part, character(1))
-    txt <- txt[nzchar(txt) & !.is_placeholder_text(txt)]
+    # a text the page gives under two labels goes in once (oslomet's
+    # "Praksistilknytning" and "Praksisopplæring" of 2021)
+    txt <- unique(txt[nzchar(txt) & !.is_placeholder_text(txt)])
     if (length(txt)) out <- .append_section(out, sec, paste0(pointer$lead, "\n", paste(txt, collapse = "\n")))
   }
   out
@@ -1912,7 +1932,16 @@ extract_sections <- function(config, html, extracted_text, course_id) {
                      "Studenten får da tilbud om \\w+ timer? ytterligere veiledning|",
                      "Ny/utsatt eksamen har (?:samme|lik) form som ordinær eksamen\\W*$|",
                      "Siste frist (?:for innlevering )?vil fremgå av eksamensplanen|",
-                     "(?:Masteroppgaven skal leveres|Innlevering vil bli) i månedsskiftet)")),
+                     "(?:Masteroppgaven skal leveres|Innlevering vil bli) i månedsskiftet)"),
+              # the pointer to the course whose page holds the subject's
+              # Fagplan, at the start of course content (2026-11-29):
+              # "Fagplanen tilhørende dette emnet er lagt på emne MGMU4100
+              # Musikk og musikkdidaktikk 1.", "Fagplanen som høyrer til dette
+              # emnet er lagt på emne M1GNO1100 Norsk 1, emne 1.", "... er lagt
+              # til emne MGNA4100 ...", "Fagplanen som tilhører masterprogram i
+              # grunnskolelærerutdanning er lagt på emne MGEN4100 ..."
+              paste0("(?i)^\\W*Fagplanen (?:tilhørende|som (?:høyrer|hører|tilhører)) [^.]{0,80}?",
+                     "\\ber lagt (?:på|til) emne [A-ZÆØÅ0-9]+\\b")),
   uib = c(.examiner_sentence_regex,
           "(?i)^\\W*(?:Fristar\\b|Mal for oppgåva\\b|Oppgåver på \\d+ (?:stp|sp) (?:innleverast|leverast))",
           "(?i)^\\W*Sensor og (?:veileder|rettleiar) skal (?:være|vere) til stede"),

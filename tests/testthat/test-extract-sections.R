@@ -405,6 +405,51 @@ test_that("the Fagplan's practice parts make the practice section, pointers do n
   expect_false("practice" %in% names(sections_of(shell, cfg)))
 })
 
+test_that("a Fagplan with plain-paragraph labels gives its parts too (oslomet 2020)", {
+  html <- "<main><ul>
+    <li><h2>Fagplan</h2><div><p>Innledning</p><p>Faget handler om kart.</p>
+      <p>Praksistilknytning</p><p>Studentene prøver ut kart i praksis.</p>
+      <p>Forskningsforankring</p><p>Undervisningen er forskningsbasert.</p>
+      <p>Praksisopplæring</p><p>Studentene prøver ut kart i praksis.</p>
+      <p>Fagets arbeids- og undervisningsformer</p>
+      <p>Forelesninger og seminarer.</p>
+      <p>Faste undervisningstimer er fordelt på:</p><p>Metodikk</p><p>Klassesang</p>
+      <p>Studietur</p><p>Ekskursjoner.</p>
+      <p>Arbeidskrav</p><p>Gyldig fravær gir ikke fritak for arbeidskrav.</p>
+      <p>Faglig aktivitet med krav om deltakelse</p><p>Det stilles krav om 80 % tilstedeværelse.</p>
+      <p>Vurderings-/eksamensformer</p><p>Se emneplanene.</p></div></li>
+    <li><h2>Innhold</h2><div><p>Kart og klima.</p></div></li>
+    <li><h2>Arbeids- og undervisningsformer</h2><div><p>Se fagplanen.</p></div></li>
+    <li><h2>Arbeidskrav og obligatoriske aktiviteter</h2><div><p>To innleveringer.</p></div></li>
+    </ul></main>"
+  cfg <- c(html_cfg("p"), list(pointer = list(
+    heading = "Fagplan", lead = "Fagplanen sier:",
+    add = list(practice = c("Praksistilknytning", "Praksisopplæring")),
+    sections = c(teaching_methods = "Fagets arbeids- og undervisningsformer"),
+    append = list(coursework_requirements = c("Arbeidskrav", "Faglig aktivitet med krav om deltakelse")),
+    stop = "^Vurderings-/eksamensformer", ends = "^(Innledning|Forskningsforankring)$")))
+  s <- sections_of(html, cfg)
+  # each part runs to the next part label (configured, `stop` or `ends`);
+  # the short paragraphs a part lists stay in it; a text under two labels
+  # goes in once
+  expect_equal(s[["teaching_methods"]], paste0(
+    "Se fagplanen. Fagplanen sier:\nForelesninger og seminarer.\n",
+    "Faste undervisningstimer er fordelt på:\nMetodikk\nKlassesang\nStudietur\nEkskursjoner."))
+  expect_equal(s[["practice"]], "Fagplanen sier:\nStudentene prøver ut kart i praksis.")
+  expect_equal(s[["coursework_requirements"]],
+               paste0("To innleveringer.\n\nFagplanen sier:\nGyldig fravær gir ikke fritak for arbeidskrav.\n",
+                      "Det stilles krav om 80 % tilstedeværelse."))
+  expect_equal(s[["course_content"]], "Kart og klima.")
+  # with no configured label as a plain paragraph, plain paragraphs stay text
+  # (a bold page's "Obligatorisk deltakelse" inside its Arbeidskrav part)
+  bold <- sub("<p>Fagets arbeids- og undervisningsformer</p>",
+              "<p><strong>Fagets arbeids- og undervisningsformer</strong></p>", html, fixed = TRUE)
+  bold <- gsub("<p>(Praksis\\w+)</p>", "<p><strong>\\1</strong></p>", bold)
+  cfg$pointer$append$coursework_requirements <- "Arbeidskrav"
+  expect_match(sections_of(bold, cfg)[["coursework_requirements"]],
+               "arbeidskrav\\.\nFaglig aktivitet med krav om deltakelse\nDet stilles krav")
+})
+
 test_that("admission text is dropped and h3 prerequisites are kept (uio)", {
   html <- "<main>
     <h2>Opptak til emnet</h2>
@@ -1126,6 +1171,14 @@ test_that("examiner, resit, appeal and admin sentences leave the sections; the d
     "Siste frist for innlevering vil fremgå av eksamensplanen.")), paste(
     "Ved framstilling til ny/utsatt eksamen kan en bearbeidet versjon av oppgaven leveres.",
     "Kandidater som ikke består eller har gyldig fravær fra ordinær eksamen kan levere en omarbeidet versjon til ny/utsatt eksamen."))
+  # oslomet: the pointer to the course whose page holds the Fagplan goes (2026-11-29)
+  expect_equal(cl("oslomet", paste(
+    "Fagplanen tilhørende dette emnet er lagt på emne MGMU4100 Musikk og musikkdidaktikk 1.",
+    "Emnet handler om musikk."), "course_content"), "Emnet handler om musikk.")
+  expect_equal(cl("oslomet", paste0(
+    "Fagplanen som høyrer til dette emnet er lagt på emne M1GNO1100 Norsk 1, emne 1.\n",
+    "Emnet handlar om lesing."), "course_content"), "Emnet handlar om lesing.")
+  expect_equal(cl("oslomet", "Fagplanen bygger på rammeplanen.", "course_content"), "Fagplanen bygger på rammeplanen.")
   expect_equal(cl("vid", "Utsatt eksamen er tilsvarende ordinær eksamen.\nUtsatt eksamen er en individuell skriftlig hjemmeeksamen.\nVeileder er ikke sensor."),
                "Utsatt eksamen er en individuell skriftlig hjemmeeksamen.")
   expect_equal(cl("hiof", paste("Grades: A-F.", "In the case of a Fail, the group may improve the portfolio and resubmit it at a new exam.",

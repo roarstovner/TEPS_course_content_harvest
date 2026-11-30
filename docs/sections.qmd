@@ -247,7 +247,12 @@ Other fields:
   than a pointer join their section, or make it, on a page with a section of
   its own text (oslomet: the Fagplan's "Praksistilknytning" and
   "Praksisopplæring" make `practice`, not "Praksisopplæring er nærmere
-  beskrevet i programplanen.").
+  beskrevet i programplanen."). A block that writes a configured label as a
+  plain paragraph has its labels read from paragraphs: those configured,
+  those starting with a `stop` label and those matching `ends` (the block's
+  other part labels, which only end a part) become sub-headings; other short
+  paragraphs, the items a part lists, stay text (oslomet's 2020 Fagplans;
+  2026-11-29).
 
 ### Practice Overlay
 
