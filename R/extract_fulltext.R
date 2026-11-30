@@ -29,12 +29,18 @@
 .c1 <- intToUtf8(0x80:0x9f, multiple = TRUE)
 .c1_to <- strsplit("€\u0081‚ƒ„…†‡ˆ‰Š‹Œ\u008dŽ\u008f\u0090‘’“”•–—˜™š›œ\u009džŸ", "")[[1]]
 .c1_to[c(2, 14, 16, 17, 30)] <- ""
+# Only the strings that hold one are rewritten: the 128 replacements on every
+# page's whole HTML made the blocks step about 75 times slower (build of
+# 2026-11-29).
 .fix_c1 <- function(x) {
-  x <- stringi::stri_replace_all_regex(x, "\u0098([^\u0098\u009c]*)\u009c", "$1")
-  stringi::stri_replace_all_fixed(
-    x, c(paste0("\u00cc", .c1), paste0("&#", 128:159, ";"), sprintf("&#x%x;", 128:159), .c1),
+  i <- which(stringi::stri_detect_regex(x, "[\u0080-\u009f]|&#(?:1[2-5][0-9]|[xX]0*[89][0-9a-fA-F]);"))
+  if (!length(i)) return(x)
+  y <- stringi::stri_replace_all_regex(x[i], "\u0098([^\u0098\u009c]*)\u009c", "$1")
+  x[i] <- stringi::stri_replace_all_fixed(
+    y, c(paste0("\u00cc", .c1), paste0("&#", 128:159, ";"), sprintf("&#x%x;", 128:159), .c1),
     c(intToUtf8(0x300:0x31f, multiple = TRUE), rep(.c1_to, 3)), vectorize_all = FALSE,
     opts_fixed = stringi::stri_opts_fixed(case_insensitive = TRUE))
+  x
 }
 clean_chars <- function(x) {
   stringi::stri_replace_all_regex(stringi::stri_trans_nfc(.fix_c1(x)), .invisible_chars, "",
