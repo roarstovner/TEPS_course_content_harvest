@@ -104,6 +104,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Check: NTNU moved attendance sentence without context; OsloMet 'Se fagplanen.' to another course; HiØ empty headings; UiT FoU group sentence (#652)
+- UiA attendance '... krever minimum 80 % deltakelse.' stays in teaching_methods (#651)
+- Nord programme placement in prerequisites (#650)
+- UiS 'Kildehenvisning og KI' block lands in coursework_requirements (#649)
+- USN practice pointers and 'Endringer i emneplanen kan forekomme.' in teaching_methods (#648)
+- UiS 'Eksamenssystem WISEflow' and USN examiner sentence in assessment (#647)
+- UiT and NTNU stock resit/appeal sentences in assessment (#646)
+- C1 control characters U+0080-U+009F (Windows-1252 read as Latin-1) in extracted text: map to cp1252 (#645)
 - Study types (professions, disciplines) as facets and frames: DBH Studiumkode, NUS, subject (#565)
 - Browser: all-frame data sharded by study type, loaded on demand (#567)
 - Browser: full-harvest search (word-list index or local-file mode) (#570)
