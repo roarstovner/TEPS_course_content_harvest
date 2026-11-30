@@ -194,6 +194,8 @@ const D = {
   ],
   'st.bigLoad': ['Load anyway', 'Last likevel'],
   'st.bigUndo': ['Undo', 'Angre'],
+  'st.bigFirst': ['Or click a study type below to load only that one.', 'Eller klikk en studietype nedenfor for å laste bare den.'],
+  'st.bigPick': ['Pick study types yourself', 'Velg studietyper selv'],
   'st.uncAria': ['Institutions not harvested', 'Institusjoner som ikke er høstet'],
   'st.unc': [
     'Not harvested: institutions with courses of the ticked study types in DBH, with their courses in {y}',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyExample, decodeState, defaultState, encodeState } from './url.js'
+import { applyExample, decodeState, defaultState, encodeState, switchData } from './url.js'
 
 describe('URL state', () => {
   it('writes nothing for the defaults', () => {
@@ -36,7 +36,31 @@ describe('URL state', () => {
 
   it('falls back to the teacher-ed data for an unknown data set', () => {
     expect(decodeState('?data=xyz').data).toBe('te')
-    expect(encodeState({ ...defaultState(), data: 'all' })).toBe('data=all')
+    expect(encodeState({ ...defaultState(), data: 'all', st: null })).toBe('data=all')
+  })
+
+  it('tells an absent study type selection from an empty one in the sharded data', () => {
+    // absent: null (App ticks every shard); present and empty: none
+    expect(decodeState('data=all').st).toBeNull()
+    expect(decodeState('data=all&st=').st).toEqual([])
+    expect(decodeState('data=all&st=A,B').st).toEqual(['A', 'B'])
+    // the teacher-ed data: empty = all, either way
+    expect(decodeState('').st).toEqual([])
+    expect(decodeState('st=').st).toEqual([])
+    // an empty selection is written in the sharded data only
+    expect(encodeState({ ...defaultState(), data: 'all' })).toBe('data=all&st=')
+    expect(decodeState(encodeState({ ...defaultState(), data: 'all' })).st).toEqual([])
+    expect(encodeState({ ...defaultState(), st: [] })).toBe('')
+  })
+
+  it('links the other data set with an empty selection meaning all', () => {
+    const te = { ...defaultState(), q: 'ikt', course: 'uio|A' }
+    expect(encodeState(switchData(te, 'all'))).toBe('data=all&q=ikt')
+    expect(decodeState(encodeState(switchData(te, 'all'))).st).toBeNull()
+    expect(encodeState(switchData({ ...te, st: ['GLU1-7'] }, 'all'))).toBe('data=all&q=ikt&st=GLU1-7')
+    const all = { ...defaultState(), data: 'all', q: 'ikt' }
+    expect(encodeState(switchData(all, 'te'))).toBe('q=ikt')
+    expect(encodeState(switchData({ ...all, st: null }, 'te'))).toBe('q=ikt')
   })
 
   it('keeps the compared version on the versions tab only', () => {

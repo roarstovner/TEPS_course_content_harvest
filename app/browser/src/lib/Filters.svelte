@@ -6,7 +6,7 @@
   import CheckList from './CheckList.svelte'
   import { filterValues, valueLabel } from '../data/filters.js'
   import { getLang, local, NB_VALUES, other, t } from './i18n.js'
-  import { encodeState } from '../data/url.js'
+  import { encodeState, switchData } from '../data/url.js'
 
   let { state = $bindable(), meta, model, facets, sectionsReady, datasets = [], loaded = [], held = null, onaccept, onundo } = $props()
 
@@ -50,7 +50,7 @@
     <legend>{t('f.data')}</legend>
     <!-- a link, not a toggle: the page loads the other data set afresh, keeping the filters and query -->
     {#each datasets as d (d)}
-      <a href="?{encodeState({ ...state, data: d, course: null })}" aria-current={d === state.data ? 'true' : undefined} title={t(`f.data_${d}_title`)}>{t(`f.data_${d}`)}</a>
+      <a href="?{encodeState(switchData(state, d))}" aria-current={d === state.data ? 'true' : undefined} title={t(`f.data_${d}_title`)}>{t(`f.data_${d}`)}</a>
     {/each}
   </fieldset>
 {/if}

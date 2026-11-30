@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WARN_BYTES, mergeShard, planLoad, shardsFor } from './shards.js'
+import { WARN_BYTES, allTypes, clickTypes, mergeShard, planLoad, shardsFor } from './shards.js'
 import { buildModel } from './model.js'
 
 const course = (code) => ({ institution: 'x', course_code: code })
@@ -34,6 +34,18 @@ describe('shards', () => {
     // unsharded data never ask
     expect(codes(planLoad({}, ['A'], []))).toEqual([[''], []])
     expect(codes(planLoad({}, [], ['']))).toEqual([[], []])
+  })
+
+  it('ticks every shard on arrival and lets the first click pick only its types', () => {
+    expect(allTypes({ shards: [{ code: 'A' }, { code: 'B' }] })).toEqual(['A', 'B'])
+    expect(allTypes({})).toEqual([])
+    const all = ['A', 'B', 'C', 'D']
+    // held, nothing loaded: a type or group clicked replaces the selection, ticked or not
+    expect(clickTypes(all, ['B'], false, true)).toEqual(['B'])
+    expect(clickTypes(['A'], ['C', 'D'], true, true)).toEqual(['C', 'D'])
+    // otherwise a toggle
+    expect(clickTypes(all, ['B'], false, false)).toEqual(['A', 'C', 'D'])
+    expect(clickTypes(['A'], ['A', 'C'], true, false)).toEqual(['A', 'C'])
   })
 
   it('keeps the first copy of a course in several shards', () => {

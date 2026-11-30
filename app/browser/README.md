@@ -120,6 +120,16 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   needs the same memory (it only spares the site the files), and reading
   the shards anew for every query (0.4 GB) takes 10-25 s per query and per
   unticked word form.
+  Arriving at the all-courses data without a selection in the URL (the
+  link *All courses* from the teacher-ed data with no type ticked, a bare
+  `?data=all`) ticks every shard, held by the warning, so nothing is
+  downloaded until *Load anyway*; while held with nothing loaded, the
+  warning offers *Pick study types yourself* (clears the selection) and a
+  click on a type or group picks only it, which then loads as usual
+  (2026-11-30). Why: the label *All courses* promises everything, and the
+  empty tree meant "all" in the teacher-ed data but "none" here, so the same
+  boxes should mean the same in both; loading everything on one click would
+  crash a phone, and unticking 63 of 64 boxes to read one type is no choice.
 - **Search is loose by default and exact on request** (below), and every
   term shows the word forms it matched, so a query can be checked and
   reported.
@@ -242,7 +252,10 @@ after a search in the sections (all shards, 2026-11-29: 2.6 and 3.8 GB),
 with two buttons: *Load anyway* loads them
 and records the sum as accepted, so that a small addition later loads at
 once and the warning returns at the next 30 MB step; *Undo* unticks the
-types held. A selection restored from a link is held the same way.
+types held. With nothing loaded yet (every type ticked on arrival,
+Decisions), the second button is *Pick study types yourself*, which clears
+the selection, and a click on a type or a group replaces the selection with
+it (`clickTypes()`). A selection restored from a link is held the same way.
 Unsharded data (the teacher-ed frame) never ask.
 
 ## Query Syntax
@@ -333,7 +346,11 @@ such as "lese- og skrivevansker".
 - **Left:** filters, each a collapsible section: the data set (links to
   *Teacher education* and *All courses*, `data=all` in the URL, shown when
   the site has both: the page checks for the other `meta.json`; a link
-  reloads the page and keeps the filters and query), years, study type tree,
+  reloads the page and keeps the filters and query; with no type ticked it
+  writes no `st`, so the all-courses data arrive with every type ticked),
+  years, study type tree (`st` in the URL; empty means all in the
+  teacher-ed data and is not written; in the all-courses data an empty
+  selection is written as `st=`, and a URL without `st` ticks every type),
   institution, subject (DBH `subject_name`, its subject codes `subject_code`
   on hover; DBH's codes are per institution, so a name can have several),
   NUS field (the course's `nus_code` by its subject group, digits 2-3, under

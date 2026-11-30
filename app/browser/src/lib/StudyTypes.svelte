@@ -11,11 +11,13 @@
   // courses of the whole data (meta) and the size of its shard. A selection
   // past a size step (`held`, App.svelte) waits above the tree for "load
   // anyway" or "undo"; the preset "All study types" ticks every shard (the
-  // search over all courses, README "Decisions").
+  // search over all courses, README "Decisions"), as does arriving without a
+  // selection. While held with nothing loaded, a click picks only the type or
+  // group clicked ("undo" clears; shards.js clickTypes).
   import { untrack } from 'svelte'
   import { mb, num, pct } from './format.js'
   import { local, other, t as tr } from './i18n.js'
-  import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR } from '../data/shards.js'
+  import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR, clickTypes } from '../data/shards.js'
 
   let { types, selected = $bindable(), counts, uncovered, shards = null, loaded = [], held = null, onaccept, onundo } = $props()
   const shardOf = $derived(new Map((shards ?? []).map((x) => [x.code, x])))
@@ -41,7 +43,13 @@
   const searching = $derived(!!text.trim())
   const te = $derived(types.filter((t) => t.te_frame).map((t) => t.code))
 
-  const toggle = (codes, on) => (selected = on ? [...new Set([...selected, ...codes])] : selected.filter((c) => !codes.includes(c)))
+  // nothing loaded yet and a selection held: a click picks only what it is on
+  const first = $derived(!!held && !loaded.length)
+  const toggle = (codes, el) => {
+    selected = clickTypes(selected, codes, el.checked, first)
+    // a picked box that was ticked stays ticked (the browser has unticked it)
+    el.checked = codes.every((c) => selected.includes(c))
+  }
   const flip = (set, k) => {
     const s = new Set(set)
     s.has(k) ? s.delete(k) : s.add(k)
@@ -69,10 +77,10 @@
 {#if held}
   {@const codes = held.hold.map((x) => x.code).join(', ')}
   <div class="bigload" role="alert">
-    <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}</p>
+    <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}{#if first}{' '}{tr('st.bigFirst')}{/if}</p>
     <div class="presets">
       <button onclick={onaccept}>{tr('st.bigLoad')}</button>
-      <button onclick={onundo} title={codes}>{tr('st.bigUndo')}</button>
+      <button onclick={onundo} title={first ? undefined : codes}>{tr(first ? 'st.bigPick' : 'st.bigUndo')}</button>
     </div>
   </div>
 {/if}
@@ -97,7 +105,7 @@
               disabled={!g.items.length}
               checked={g.items.length > 0 && n === g.items.length}
               {@attach indeterminate(n > 0 && n < g.items.length)}
-              onchange={(e) => toggle(g.items.map((t) => t.code), e.currentTarget.checked)}
+              onchange={(e) => toggle(g.items.map((t) => t.code), e.currentTarget)}
             />
             <span>{g.label}</span>
             <small>{g.items.length}/{g.items.length + g.absent.length}</small>
@@ -110,7 +118,7 @@
               {@const sh = shardOf.get(t.code)}
               <li>
                 <label class="check" title="{other(t, 'name')} ({t.code})">
-                  <input type="checkbox" checked={selected.includes(t.code)} onchange={(e) => toggle([t.code], e.currentTarget.checked)} />
+                  <input type="checkbox" checked={selected.includes(t.code)} onchange={(e) => toggle([t.code], e.currentTarget)} />
                   <span>{local(t, 'name')}</span>
                   {#if sh && !loaded.includes(t.code)}
                     <small class="unloaded" title={tr('st.unloaded', { c: num(t.courses), mb: mb(sh.bytes) })}>{num(t.courses)}<br />{mb(sh.bytes)}</small>

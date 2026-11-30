@@ -6,7 +6,7 @@
   import { fetchCached, fetchMeta, readParquet } from './data/load.js'
   import { startWorker } from './data/client.js'
   import { addPlans, buildModel, filterView, pickVersion } from './data/model.js'
-  import { DATASETS, mergeShard, planLoad } from './data/shards.js'
+  import { DATASETS, allTypes, mergeShard, planLoad } from './data/shards.js'
   import { applyExample, decodeState, encodeState } from './data/url.js'
   import { versionId } from './data/keys.js'
   import Header from './lib/Header.svelte'
@@ -70,6 +70,8 @@
     )
     try {
       meta = await fetchMeta(base)
+      // no `st` in the URL of the sharded data: every type, held (README "Decisions")
+      if (s.st === null) s.st = allTypes(meta)
       worker = startWorker(onEvent)
       if (meta.shards) {
         // nothing loaded until a study type is ticked
@@ -244,6 +246,7 @@
   })
   function onPopState() {
     const d = decodeState(location.search)
+    if (d.st === null && meta) d.st = allTypes(meta)
     urlCourse = d.course
     Object.assign(s, d)
   }
@@ -390,7 +393,7 @@
         {loaded}
         {held}
         onaccept={() => (accepted = held.bytes)}
-        onundo={() => (s.st = s.st.filter((c) => !held.hold.some((x) => x.code === c)))}
+        onundo={() => (s.st = loaded.length ? s.st.filter((c) => !held.hold.some((x) => x.code === c)) : [])}
       />
     </aside>
     <main class="results" id="results" tabindex="-1" bind:this={resultsPane}>

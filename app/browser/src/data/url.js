@@ -21,7 +21,7 @@ export const defaultState = () => ({
   inst: [], // institutions; empty = all
   y0: null, // year range; null = open
   y1: null,
-  st: [], // study types; empty = all
+  st: [], // study types; empty = all (teacher-ed data), none loaded (sharded); null = not in the URL (decodeState)
   subj: [], // DBH subject names (repeated `subj`: names hold commas)
   nus: [], // NUS subject groups (digits 2-3 of the NUS code)
   lvl: [], // level codes
@@ -64,7 +64,10 @@ export function encodeState(s) {
   if (s.inst.length) p.set('inst', s.inst.join(','))
   if (s.y0 != null) p.set('from', String(s.y0))
   if (s.y1 != null) p.set('to', String(s.y1))
-  if (s.st.length) p.set('st', s.st.join(','))
+  // in the sharded data an empty selection is written (`st=`), so that it is
+  // not read back as absent, which ticks every type (decodeState)
+  if (s.st?.length) p.set('st', s.st.join(','))
+  else if (s.st && s.data === 'all') p.set('st', '')
   for (const v of s.subj) p.append('subj', v)
   for (const k of ['nus', 'lvl', 'cr', 'lang', 'sec']) if (s[k].length) p.set(k, s[k].join(','))
   if (s.view !== 'list') p.set('view', s.view)
@@ -97,6 +100,11 @@ export function encodeState(s) {
   return p.toString()
 }
 
+/** The state of a link to data set `d`: no course open, and in the sharded
+ *  data no `st` for an empty selection, so that it arrives with every type
+ *  ticked (an empty selection means all in the teacher-ed data). */
+export const switchData = (s, d) => ({ ...s, data: d, course: null, st: s.st?.length ? s.st : d === 'all' ? null : [] })
+
 /** The state after an example link of the user guide (`?q=...&view=...`):
  *  its query, scope, section searched, sections filter, view and view settings; the other
  *  filters and the open course are kept. */
@@ -125,7 +133,10 @@ export function decodeState(search) {
   s.inst = list(p.get('inst'))
   s.y0 = year(p.get('from'))
   s.y1 = year(p.get('to'))
-  s.st = list(p.get('st'))
+  // sharded data without `st` (a bare `?data=all`, the switch from the
+  // teacher-ed data with no type ticked): null, which App ticks every shard
+  // for once meta is in (README "Decisions": "Alle emner" promises all)
+  s.st = s.data === 'all' && !p.has('st') ? null : list(p.get('st'))
   s.subj = p.getAll('subj')
   for (const k of ['nus', 'lvl', 'cr', 'lang', 'sec']) s[k] = list(p.get(k))
   if (VIEWS.includes(p.get('view'))) s.view = p.get('view')

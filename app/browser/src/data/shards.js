@@ -53,6 +53,25 @@ export function planLoad(meta, st, loaded, accepted = 0) {
   return { load: warn ? [] : fresh, hold: warn ? fresh : [], bytes, more }
 }
 
+/** Every shard's study type: the selection on arriving at the sharded data
+ *  without `st` (url.js decodeState), held by the warning until accepted. */
+export const allTypes = (meta) => (meta.shards ?? []).map((x) => x.code)
+
+/**
+ * The selection after a click on the checkbox of a type or a group (`codes`,
+ * `on` its new state). While a selection is held and nothing is loaded (as
+ * on arrival, every type ticked), a click picks only those types, so that
+ * one click loads one type rather than unticking one of 64 (user 2026-11-30).
+ * @param {string[]} selected
+ * @param {string[]} codes
+ * @param {boolean} on
+ * @param {boolean} first held, nothing loaded
+ */
+export function clickTypes(selected, codes, on, first) {
+  if (first) return [...codes]
+  return on ? [...new Set([...selected, ...codes])] : selected.filter((c) => !codes.includes(c))
+}
+
 const programmeKey = (p) => `${p.institution}|${p.programme_code}`
 
 /**
