@@ -1337,7 +1337,12 @@ them (2026-11-29: NTNU 207, UiT 151, USN 12): U+0095 2,993 times, U+0096
 loses the dashes, bullets and quotation marks; reading U+0098 and U+009C as
 "˜" and "œ", which put marks in titles. *Consequence:* the text of these
 plans changes only in these characters; they get new plan ids, and plans
-that differed only by them merge (the build gives the count). A Leganto type
+that differed only by them merge: in the teacher-ed frame five pairs of
+versions of one course (NTNU IDRSA1010, MGLU1505-A; UiT ENG-3980,
+ENG-3981, SAM-3981; NTNU 2,198 → 2,196 plans, UiT 2,685 → 2,682), so the
+crosswalk from the earlier plan ids maps two ids to one there. The merged
+plan has the text, `source_course_id` and year of its earliest offering,
+as every plan does. A Leganto type
 label before such a title ("Book") is now removed like the others.
 *Since:* 2026-11-29.
 
