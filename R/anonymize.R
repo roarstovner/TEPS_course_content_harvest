@@ -486,12 +486,14 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
   "instituttleder", "instituttleiar", "veileder", "rettleiar",
   "timelærer", "timelærar", "kontaktperson", "sensor", "coordinator",
   "programkoordinator", "fagansvarlig", "fagkoordinator", "lecturer", "course owner", "foreleser",
-  "faglig ansvarlig", "kursansvarlig"
+  "faglig ansvarlig", "kursansvarlig", "modulansvarlig", "modulansvarleg"
 )
 # Lower-case particles inside a name: "Kari van der Berg", "Ola de Souza",
 # "Ali ibn Rashid" (a closed list; in .name_regex only between two
 # capitalised parts, so "de" or "du" in ordinary text is no name; 2026-11-24).
 .name_particle <- "(?:van|von|de|da|di|der|den|la|le|du|dos|das|del|bin|ibn|af|zu)"
+# A name in capitals, two words or more ("KARI NORDMANN-DAHL").
+.upper_name <- "\\p{Lu}{2,}(?:-\\p{Lu}{2,})*(?:[ \\t]+\\p{Lu}{2,}(?:-\\p{Lu}{2,})*)+"
 # A whole line that is only a capitalised name (particles like "van" allowed)
 # followed by "(Role)", optionally bulleted.
 .staff_line_regex <- paste0(
@@ -507,11 +509,14 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
 # Programme Committee" names no person. A part after a dash may stand
 # between role and colon: "Kursansvarlig - engelsk del: <name>" (hiof,
 # 2026-11-23); it could also take "Emneansvarlig - se Canvas: <Two Words>".
+# A name in capitals only after a colon and filling the line: "Emneansvarlig:
+# KARI NORDMANN" (uib art pages, 2026-12-01); also a line of two acronyms.
 .role_name_line_regex <- paste0(
   "(?m)^[ \\t]*(?i:", paste(.staff_roles, collapse = "|"), ")(?i:e|er|ar)?",
   "(?:[ \\t]+[-–][ \\t]+[\\p{L} ]{1,30}?(?=[ \\t]*:))?",
+  "(?:[ \\t]*:[ \\t]*", .upper_name, "[ \\t]*(?:\\n|$)|",
   "[ \\t]*(?::[ \\t]*\\n[ \\t]*|:[ \\t]*|[ \\t]+)",   # the next line only after a colon
-  "\\p{Lu}(?:['’]\\p{Lu})?\\p{Ll}+(?:[ \\t]+(?:", .name_particle, "[ \\t]+){0,2}\\p{Lu}[\\p{L}.'’-]*)+[^\\n]*(?:\\n|$)"
+  "\\p{Lu}(?:['’]\\p{Lu})?\\p{Ll}+(?:[ \\t]+(?:", .name_particle, "[ \\t]+){0,2}\\p{Lu}[\\p{L}.'’-]*)+[^\\n]*(?:\\n|$))"
 )
 # A signature line "17.03.20 Ola Nordmann, dekan": optional date stamp, a
 # capitalised name, then ", role" ending the line (usn approval stamps,
@@ -550,11 +555,21 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
 # capitalised roles after a capitalised word name staff ("Academic
 # Coordinator <name>", "Vice Dean <name>", uit, usn; 2026-11-04). A list
 # may close with ", and" ("<name>, <name>, and <name>", usn; 2026-11-25).
-.title_regex <- paste0("(?i:(?:(?:assistant|associate)[ \\t]+)?(?:professors?|prof\\.)|førsteamanuensis|(?:universitets|høgskole)lektor|dosent|",
+# Titles include "Professor II", "Førsteaman."/"Aman." (uit) and a doctor
+# after the first one ("Professor, dr. <name>", uib law; 2026-12-01).
+.title_regex <- paste0("(?i:(?:(?:assistant|associate)[ \\t]+)?(?:professors?|prof\\.)(?:[ \\t]+II)?|(?<!\\p{L})(?:første)?aman\\.|",
+                       "førsteamanuensis|(?:universitets|høgskole)lektor|dosent|",
                        "(?:head|director)[ \\t]+of[ \\t]+\\p{Ll}+)")
 .paren_role <- "(?:[ \\t]*\\(\\p{Ll}[^()\\n]{0,29}\\))?"
-.names_regex <- paste0("(?:", .title_regex, "[ \\t]+)?", .name_regex, .paren_role,
+.names_regex <- paste0("(?:", .title_regex, "(?:,?[ \\t]+(?i:dr\\.))?[ \\t]+)?", .name_regex, .paren_role,
                        "(?:(?:[ \\t]*(?:,(?:[ \\t]+(?:og|and|&))?|og|eller|and|&)[ \\t]+|[ \\t]*/[ \\t]*)(?:", .title_regex, "[ \\t]+)?", .name_regex, .paren_role, ")*")
+# A line that is only a name and its title, with a field after it: a staff
+# list ("<name>, professor in textile", "<name>, førsteamanuensis -
+# skulptur", "<name>, Associate Professor in Sculpture", uib art pages under
+# "... an exchange project ... with:"; 2026-12-01). An author in a reference
+# has a year or a title after the name, not a title of rank.
+.name_title_line_regex <- paste0("(?m)^[ \\t]*", .name_regex, "[ \\t]*,[ \\t]*", .title_regex,
+                                 "(?:(?:[ \\t]+(?i:in|i|of)[ \\t]+|[ \\t]*[-–][ \\t]*)[^\\n]*)?[ \\t]*(?:\\n|$)")
 # English staff labels (2026-11-16: uio PhD pages, uib, usn, uit, himolde,
 # nord): "Course leader: <name>", "Other lecturers: <name> (PRIO) and
 # <name>", "Course Leaders: <name>/<name>/<name>", "Module responsible and
@@ -585,10 +600,15 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
 # the colon the words are content ("Lærere og elever i skolen ...",
 # "Undervisere i nettstudier vil ..."). Names may be in capitals: "Lærere:
 # KARI NORDMANN, ..." (uib, 2026-11-23); two capitals' words would also take
-# a line of acronyms ("Lærere: UIB OG HVL").
-.upper_name <- "\\p{Lu}{2,}(?:-\\p{Lu}{2,})*(?:[ \\t]+\\p{Lu}{2,}(?:-\\p{Lu}{2,})*)+"
-.no_staff_label_line_regex <- paste0("(?m)^[ \\t]*(?i:(?:flere|andre)[ \\t]+)?(?i:lærere|undervisere)[ \\t]*:[ \\t]*",
-                                     "(?:", .names_regex, "|", .upper_name, ")[^\\n]*(?:\\n|$)")
+# a line of acronyms ("Lærere: UIB OG HVL"). Also singular and nynorsk
+# labels and guests ("Lærar: <name>", "Undervisar: <name> (emneansvarleg),
+# <name>", "Gjestelærere: <name>, professor i ...", uib art pages, aho;
+# 2026-12-01). In a flattened lecture schedule the next session follows the
+# name ("Lærer: <name> 27/1 Det store spranget ...", uit): only the label
+# and the name go there.
+.no_staff_label_line_regex <- paste0("(?m)^[ \\t]*(?i:(?:flere|andre)[ \\t]+)?",
+                                     "(?i:(?:gjeste)?(?:lærere?|lærar(?:ar)?)|undervis(?:ere?|ar(?:ar)?))[ \\t]*:[ \\t]*",
+                                     "(?:", .names_regex, "|", .upper_name, ")(?:[ \\t]+(?=\\d{1,2}/\\d)|[^\\n]*(?:\\n|$))")
 # "Led by" with up to two words between: "Seminaret blir leia av kunstnarane
 # <name> og <name> frå KMD", "ledes av Dr. <name>" (uib, ntnu, uit, nla;
 # 2026-11-24). The words stay, the names go. Not a group or a place: "ledes
@@ -649,15 +669,21 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
 # a bracket or a unit ("Professor Ola van der Dahl Senter for vitskapsteori
 # (SVT)", uib 2026-11-24), so a committee, a unit or a sentence under the
 # heading stays ("The Programme Committee for ...", "Institutt for ...", uib).
+# Also a teacher heading over names with their field ("Teachers:\n\n<name>
+# (kunst)\n\n<name>, Professor in Performance", "UNDERVISNINGSPERSONALE:\n
+# \nProfessor <name>", "Module leader:\n<name>, Professor – Text-based Art",
+# uib art pages) and a name before a dash and its institution
+# ("Emneansvarlig\n<name> - UiT", uib; 2026-12-01).
 .staff_unit <- "[ \\t]+(?:Senter|Institutt|Centre|Department) (?:for|of)[^\\n]*"
 .role_heading_name_line <- paste0(
   "[ \\t]*(?:[^\\n:]{1,60}:[ \\t]*)?(?!(?:The|Det|Den|De|Dei)[ \\t])", .names_regex,
-  "(?:[ \\t]*(?:[,.(][^\\n]*)?|", .staff_unit, ")(?:\\n|$)"
+  "(?:[ \\t]*(?:(?:[,.(]|[-–][ \\t])[^\\n]*)?|", .staff_unit, ")(?:\\n|$)"
 )
 .role_heading_name_regex <- paste0(
   "(?m)^(?:[ \\t]*(?i:(?:other|guest)[ \\t]+)?(?i:", paste(c(.staff_roles, "contact person", "course leader", "administrativt ansvarlig",
                                                        "administrative responsible", "(?:andre|flere) underviser",
-                                                       "undervisere er bl\\.a\\."), collapse = "|"),
+                                                       "undervisere er bl\\.a\\.", "teacher", "module leader", "lærer", "lærar",
+                                                       "underviser", "undervisar", "undervisningspersonale"), collapse = "|"),
   ")(?i:e|er|ar|s)?[ \\t]*:?[ \\t]*\\n(?:[ \\t]*\\n)*)+",
   .role_heading_name_line, "(?:(?:[ \\t]*\\n)*", .role_heading_name_line, ")*"
 )
@@ -903,7 +929,7 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
 # (uit history plans 2009, hiof, ntnu, usn; 2026-11-15): the brackets go,
 # the topic stays. A title before the name ("(Professor Torgeir Welo)") and a
 # second name ("(Stephen Ackroyd og Jan Moren)") go with it.
-.paren_lecturer <- paste0("[ \\t]*\\((?:", .title_regex, "[ \\t]+(?:II[ \\t]+)?)?", .name_regex,
+.paren_lecturer <- paste0("[ \\t]*\\((?:", .title_regex, "[ \\t]+)?", .name_regex,
                           "(?:[ \\t]+(?:og|and)[ \\t]+", .name_regex, ")?\\)")
 # In a session's line: after a weekday, a week number or a day/month date
 # opening the line, or under a line of only a weekday, its date and time
@@ -933,7 +959,7 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
 # (professor <name>), Industrimineraler (professor <name>)" in one line
 # (ntnu topic lists, 65 plans), "sent to the course coordinator (professor
 # <name>)" (uio; 2026-11-23). The title makes it a person, as in a list.
-.paren_titled_regex <- paste0("[ \\t]*\\(", .title_regex, "[ \\t]+(?:II[ \\t]+)?", .name_regex,
+.paren_titled_regex <- paste0("[ \\t]*\\(", .title_regex, "[ \\t]+", .name_regex,
                               "(?:[ \\t]*(?:,|og|and)[ \\t]+(?:", .title_regex, "[ \\t]+)?", .name_regex, ")*\\)")
 # A name in brackets after a role, with a place: "en invitert
 # gjesteforeleser (<name>, Roskilde)" (uit 2008; 2026-11-25). The role stays,
@@ -1056,6 +1082,8 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
     stringr::str_remove_all(.no_staff_label_line_regex) |>
     # Remove signature lines "17.03.20 Ola Nordmann, dekan"
     stringr::str_remove_all(.signature_line_regex) |>
+    # and "Kari Nordmann, professor in textile"
+    stringr::str_remove_all(.name_title_line_regex) |>
     # and "Ola Nordmann\nInstituttnestleder"
     stringr::str_remove_all(.name_role_lines_regex) |>
     # Keep the role, drop the name: "Godkjent av dekan Ola Nordmann"
@@ -1303,6 +1331,7 @@ anonymize_text <- function(institution, text, .progress = FALSE) {
   role_name_inline = .role_name_inline_regex,
   name_role_lines = .name_role_lines_regex,
   signature = .signature_line_regex,
+  name_title = .name_title_line_regex,
   .approver_patterns
 )
 

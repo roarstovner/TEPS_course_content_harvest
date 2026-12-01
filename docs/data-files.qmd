@@ -33,7 +33,8 @@ kept in one folder per stage, so the folder says what may be shared:
 pipeline checks this on every build: target `privacy_check` scans the files for
 e-mail addresses, phone numbers, "Name (Role)" lines, "Name, dekan"
 signatures, and role labels followed by a name ("faglærer Name",
-"Emneansvarlige er: Name (sosionom)", a role heading over a name line) and
+"Emneansvarlige er: Name (sosionom)", a role heading over a name line), a
+name with its title alone on a line ("Name, professor in textile") and
 warns, and `tests/testthat/test-anonymize.R` fails, on any hit.
 The repository is public. The plans are public pages too: anonymization
 improves the data but is not legally required, and correct sections matter

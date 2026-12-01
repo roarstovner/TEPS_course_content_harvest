@@ -79,11 +79,11 @@ first comes when coding starts)</td>
 `privacy_check` scans the files for e-mail addresses, phone numbers,
 “Name (Role)” lines, “Name, dekan” signatures, and role labels followed
 by a name (“faglærer Name”, “Emneansvarlige er: Name (sosionom)”, a role
-heading over a name line) and warns, and
-`tests/testthat/test-anonymize.R` fails, on any hit. The repository is
-public. The plans are public pages too: anonymization improves the data
-but is not legally required, and correct sections matter as much
-(`methods.md` “Anonymization”).
+heading over a name line), a name with its title alone on a line (“Name,
+professor in textile”) and warns, and `tests/testthat/test-anonymize.R`
+fails, on any hit. The repository is public. The plans are public pages
+too: anonymization improves the data but is not legally required, and
+correct sections matter as much (`methods.md` “Anonymization”).
 
 <table>
 <colgroup>

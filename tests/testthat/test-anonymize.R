@@ -1769,3 +1769,46 @@ test_that("'innspel frå <profession>', '<role>, Dr.', 'taught by' and '<role> (
             "Dean, Kenda Creasy (2004). Practicing Passion. Grand Rapids: Eerdmans.")
   expect_equal(an(rep("uit", length(keep)), keep), keep)
 })
+
+test_that("uib art pages: module and teacher labels, names in capitals and staff lists go; course text stays", {
+  an <- function(inst, x) anonymize_text(inst, x)
+  # nynorsk module label, singular and nynorsk teacher labels, guest teachers
+  expect_equal(an("uib", "Kunst\nModulansvarleg: Kari María Nordmann Dahl\nLærer: Prof. Ola Dahl-Berg\nMål og innhold"),
+               "Kunst\nMål og innhold")
+  expect_equal(an("uib", paste0("Tekst\nLærarar: Kari O’Dahl (emneansvarleg), Ola Berg, Per Lie\n",
+                                "Undervisar: Kari Nordmann (emneansvarleg), Ola Dahl (design)\n",
+                                "Gjestelærere: Ola Dahl, professor i musikkterapi, KMD + andre\nNeste")), "Tekst\nNeste")
+  # a name in capitals filling the line after a role and its colon
+  expect_equal(an("uib", "Emnebeskrivelse\nEmneansvarlig: KARI NORDMANN-DAHL\nNeste"), "Emnebeskrivelse\nNeste")
+  expect_equal(an("uib", "Emnebeskrivelse\nEmneansvarlig: PÄIVI NORDMANN\nNeste"), "Emnebeskrivelse\nNeste")
+  # a teacher heading over name lines with a field, capitalised or not
+  expect_equal(an("uib", "Form and Friction\n\nTeachers:\n\nKari Nordmann (kunst)\n\nOla Dahl, Professor in Performance\nMål og innhold"),
+               "Form and Friction\n\nMål og innhold")
+  expect_equal(an("uib", "Utflukt.\n\nUNDERVISNINGSPERSONALE:\n\nProfessor Kari Nordmann\n\nFørsteamanuensis Ola Dahl\n\nVurdering"),
+               "Utflukt.\n\nVurdering")
+  expect_equal(an("uib", "Module leader:\nKari Nordmann, Professor – Text-based Art\nMål og innhold"), "Mål og innhold")
+  # a name and its title alone on a line: a staff list
+  expect_equal(an("uib", paste0("An exchange project between Bergen and Poland, with:\n\nKari Nordmann, professor in textile\n\n",
+                                "Ola Dahl, associate professor in sculpture/installation\n\nKari Berg, førsteamanuensis - skulptur\n\nMål")),
+               "An exchange project between Bergen and Poland, with:\n\nMål")
+  # "Professor II", "Professor, dr." and a name before a dash and an institution
+  expect_equal(an("uib", "Emneansvarlig\nProfessor II Ola Dahl.\nAdministrativt ansvarlig"), "Administrativt ansvarlig")
+  expect_equal(an("uib", "Emneansvarlig\nCourse leader: Professor, dr. Ola Dahl, PhD /\nAdministrativt ansvarlig"),
+               "Administrativt ansvarlig")
+  expect_equal(an("uib", "Emneansvarlig\nKari Nordmann - UiT\n\nOla Dahl - NTNU\nAdministrativt ansvarlig"),
+               "Administrativt ansvarlig")
+  # uit: an abbreviated title; in a flattened schedule the next session stays
+  expect_equal(an("uit", "Kalkulator\n\nEmneansvarlig: Førsteaman. Kari Nordmann\n\nEksamen"), "Kalkulator\n\nEmneansvarlig:\n\nEksamen")
+  expect_equal(an("uit", "Litt: Acton 1996.\nLærer: Ola Dahl 27/1 Det store spranget fremover.\nNeste"),
+               "Litt: Acton 1996.\n27/1 Det store spranget fremover.\nNeste")
+  keep <- c("Lærer: TBA", "Undervisar:TBA", "Faglærer: Utleverte kompendier",
+            "Emneansvarlig: Fagseksjon for klaver, akkompagnement, gitar og akkordeon.",
+            "Emneansvarlig: CEMPE.", "Focus area: PAINTING / VIDEO / PHOTOGRAPHY",
+            "Inkludert HMS: KERAMIKK VERKSTED, GLASUR LAB",
+            "Studenten lærer: Grunnleggende Teknikker i maling.",
+            "Lærere og elever i skolen skal samarbeide.",
+            "Teachers: the major players in the education process",
+            "Rosalind Krauss, The Originality of the Avant-Garde. Cambridge: MIT Press, 1985.",
+            "Roman. Kari Nordmann skrev boka.")
+  expect_equal(an(rep("uib", length(keep)), keep), keep)
+})

@@ -2215,6 +2215,36 @@ A two-digit chapter of 10-23 with a verse of 00-59 that follows only a
 chapter range without a colon ("Gen 1-11; 12:10-19") still goes, a known
 gap. *Since:* 2026-11-26.
 
+**Module and teacher labels of UiB's art pages go with their names.** The
+staff labels read more forms: the module label "Modulansvarleg/-ansvarlig"
+as a role; the teacher labels "Lærer:", "Lærar:", "Lærarar:", "Undervisar:"
+and "Gjestelærere:" over a name list like "Lærere:" (the whole line; in a
+flattened lecture schedule, "Lærer: <name> 27/1 Det store spranget ...", UiT,
+only the label and the name, the session stays); a name in capitals filling
+the line after a role and its colon ("Emneansvarlig: <NAME>"); "Teachers",
+"Module leader", "Lærer/Lærar", "Undervisar" and "Undervisningspersonale" as
+headings over name lines, a name line that ends in " - <institution>"; a
+line that is only a name and a title of rank with its field ("<name>,
+professor in textile", "<name>, førsteamanuensis - skulptur"); and the
+titles "Professor II", "Førsteaman."/"Aman." and "Professor, dr." before a
+name after any staff label. *Why:* UiB's art, music and design (KMD) pages
+kept their staff in the module text (a professor's name in 15 UiB plans),
+and since 2026-12-01 "Utfyllende semesteromtale" goes to course content,
+so the names would reach the sections too. *Rejected:* "lærer" as a role
+anywhere in a line (it is also the verb: "Studenten lærer ..."); a name in
+capitals without a colon or with other words on the line (headings in
+capitals: "Focus area: PAINTING"); names in prose ("The course series is
+led by the artists <name> and <name>", "The primary professors leading the
+workshop are <name> and <name>"): "led by the artists" also names the
+artists a course is about, so these stay, a known gap with UiB's "Guest
+Professor <NAME> <Name>" and a course committee listed by institution
+("<name>/<name> (NTNU);"). *Consequence:* re-anonymizing every published
+plan text of the build of 2026-11-30 where one of the new forms could
+apply (600 distinct texts) changes 141: UiB 101, UiT 20, NTNU 16 (a topic
+followed by "(førsteaman. <name>)"), AHO 2, HiMolde 2 (a PhD course's
+guest lecturers, "<name>, Professor of ..., <university>"), each losing
+only staff names, their labels and titles. *Since:* 2026-12-01.
+
 ## Sections
 
 ```{r}
