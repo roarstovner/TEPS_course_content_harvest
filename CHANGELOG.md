@@ -7,6 +7,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 ## [Unreleased]
 
 ### Fixed
+- Sections: UiT coursework line 'Deltakelse på ... eksamensframlegg' assigned to assessment inside a coursework list (coding review dev-2026-12-01) (#659)
+- Sections: USN 'Praksis' label with bare value on next line ('Videregående skole') - value lands in teaching_methods and practice, label out (coding review dev-2026-12-01) (#658)
+- Sections: Nord nynorsk heading 'Læringsaktivitetar og undervisingsmetodar' not mapped to teaching_methods (coding review dev-2026-12-01) (#657)
 - Extraction: NFC-normalize text and remove soft hyphens (U+00AD) (#572)
 - Section extractor bugs from QA pre-pass: route arbeidskrav/vilkår gate
   headings to coursework_requirements instead of assessment, add missing
