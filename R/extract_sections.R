@@ -2355,26 +2355,33 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   "det er ingen praksis knyt(?:tet|t) til emnet\\.?)[ \\t]*(?:\\n|$)")
 
 # A line that only says the course has no practice ("Det er ingen veiledet
-# praksis i emnet.", "Det er ikkje knytt praksis til emnet.", hiof) or points
+# praksis i emnet.", "Det er ikkje knytt praksis til emnet.", "Det er ikke
+# veiledet praksis i 7. semester (høst). Se nærmere informasjon i programplan
+# for ... og Plan for praksis (1-7).", hiof; "Det inngår ingen praksis i
+# deltidskurset dette semesteret.", uis) or points
 # to the practice plan ("Se praksisplan for MGLU5.", "Her henvises til egen
 # praksisplan for grunnskolelærerutdanningen.", "Sjå relevante
 # læringsutbytteformuleringar og elles eigen praksisplan.", "For studenter i
 # årsstudiet: Se studieplan.", nla; "Se studieprogrambeskrivelse.", "Se
-# Kompetanseguiden og emnebeskrivelse for praksis 1. studieår", nord;
-# "Fremgår av studieprogramplan.", "Se egen emneplan for praksis for en
-# nærmere beskrivelse.", usn) makes
+# Kompetanseguiden og emnebeskrivelse for praksis 1. studieår", "Se egen
+# emneplan for GLU praksis", nord; "Fremgår av studieprogramplan.", "Se egen
+# emneplan for praksis for en nærmere beskrivelse.", "Krav om tilstedeværelse
+# i praksis fremgår av emneplanen for praksis.", usn) makes
 # no practice section; it stays in
 # teaching methods.
 .no_practice_regex <- local({
-  none <- paste0("(?:det er )?(?:ingen|ikke|ikkje)(?: knytt(?:et)?)? (?:veiled(?:et|a) )?praksis(?:studier|opplæring)?",
-                 "(?: (?:er )?(?:knytt(?:et)? )?(?:til|i) (?:dette )?(?:emnet|studiet))?|ingen krav til praksis")
+  none <- paste0("(?:det (?:er|inngår) |for årstudium inngår )?(?:ingen|ikke|ikkje)(?: knytt(?:et)?)? (?:veiled(?:et|a) |rettleidd )?",
+                 "praksis(?:studier|opplæring)?(?: (?:er )?(?:knytt(?:et)? )?(?:(?:til|i) (?:dette )?(?:emnet|studiet|deltidskurset ",
+                 "dette semesteret)|(?:(?:til|i) )?\\d+\\. ?semester(?: \\(\\w+\\))?))?|ingen krav til praksis")
   pointer <- paste0("(?:for (?:nærm\\w+ )?info(?:rmasjon)? om praksis\\w*,? )?(?:for )?(?:studen\\w+ (?:i|på|som) [^:.\\n]{0,80}?(?:[:,]| -) ?)?(?:",
-                    "(?:se|sjå|seg) (?:også )?(?:relevante læringsutbytteformuler\\w+ og ell?ers )?|",
+                    "(?:se|sjå|seg)[ \\u00a0](?:også |i )?(?:relevante læringsutbytteformuler\\w+ og ell?er?s )?|",
                     "(?:her |det )?henvises (?:ellers )?til |(?:studen\\w+ som [^.\\n]{0,80}?)?følg(?:er|jer) )",
-                    "(?:egen |eigen |eiga )?(?:plan )?(?:praksisplan(?:en)?|(?:emne)?plan for praksis\\w*|studieplan(?:en)?|",
-                    "studieprogrambeskrivelse\\w*|kompetanseguiden(?: (?:og|for) [^\\n]{0,80}?)?)",
+                    "(?:egen |eigen |eiga )?(?:plan )?(?:praksisplan(?:en)?|(?:emne)?plan(?:en)? (?:for|om) (?:glu )?praksis\\w*|studieplan(?:en)?|",
+                    "studieprogrambeskrivelse\\w*|\"?kompetansegui?den?\"?(?: (?:og|for) [^\\n]{0,80}?)?|",
+                    "emnebeskriv\\w+ for praksis(?: og kompetanseguiden)?)",
                     "(?: (?:for|foe|i) [^.\\n]{0,80})?(?: for en nærmere beskrivelse)?|",
-                    "(?:fremkommer|fremgår|framgår) av (?:studie)?programplan(?:en)?|",
+                    "(?:se|sjå) nærm(?:ere|are) informasjon i (?:programplan for [^.\\n]{0,80}? og )?plan for praksis(?: \\([^)\\n]{0,10}\\))?|",
+                    "(?:krav om tilstedeværelse i praksis )?(?:fremkommer|fremgår|framgår) av (?:(?:studie)?programplan(?:en)?|emneplanen for praksis)|",
                     "emneplanen skal gjennomføres i samsvar med emneplan i praksis")
   paste0("(?im)^[ \\t]*(?:(?:", none, "|", pointer, ")\\.?[ \\t]*)+(?:\\n|$)")
 })

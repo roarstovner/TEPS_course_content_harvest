@@ -1038,16 +1038,41 @@ test_that("practice: a Praksis line in teaching methods, oslomet's headings, no 
                  "For studenter i grunnskolelærerutdanningen: Se plan for praksisstudiet i grunnskolelærerutdanningen for trinn 5-10.",
                  "Se Kompetanseguiden og emnebeskrivelse for praksis 1. studieår", "Fremgår av studieprogramplan.",
                  "Se egen emneplan for praksis for en nærmere beskrivelse.", "Det er ingen praksisopplæring knyttet til emnet.",
-                 "For info om praksis se egen praksisplan.")) {
+                 "For info om praksis se egen praksisplan.",
+                 # 2026-12-01: semester-bound "no practice" lines, pointers to the
+                 # Plan for praksis, the Kompetanseguide or the emnebeskrivelse
+                 "Det er ikke veiledet praksis i 7. semester (høst). Se nærmere informasjon i programplan for Grunnskolelærerutdanning 1-7 og Plan for praksis (1-7).",
+                 "Det er ikke veiledet praksis knyttet til 7. semester. Se nærmere informasjon i programplan for Grunnskolelærerutdanning 5-10 og Plan for praksis (5-10).",
+                 "Det er ikkje rettleidd praksis i 10. semester. Sjå nærmare informasjon i programplan for Grunnskolelærarutdanning 5-10 og Plan for praksis (5-10).",
+                 "Det er ingen praksis i 7. semester. Se nærmere informasjon i Plan for praksis (5-10).",
+                 "Sjå relevante læringsutbytteformuleringar og elles eigen praksisplan foe MGLU 5-10.",
+                 "Sjå eigen praksisplan for MGLU 1-7.",
+                 "Se plan for praksisstudiet i grunnskolelærerutdanningen for trinn 5-10. For årstudium inngår ikke praksis.",
+                 "Se egen emneplan for GLU praksis", "Se emnebeskrivelse for praksis og Kompetanseguiden",
+                 "Se Kompetanseguide for praksis og emnebeskrivelse for praksis.",
+                 "Sjå \"Kompetanseguide for praksis\" og emnebeskriving for praksis.",
+                 "Se i Kompetanseguiden for nærmere beskrivelse av praksis.", "Det er ingen praksis 5.semester.",
+                 "Det inngår ingen praksis i deltidskurset dette semesteret.",
+                 "Krav om tilstedeværelse i praksis fremgår av emneplanen for praksis.")) {
     s <- sections_of(sprintf("<main><h2>Praksis</h2><p>%s</p></main>", none), html_cfg())
     expect_false("practice" %in% names(s))
     # usn's pointers alone are placeholders and make no section (2026-11-29)
     if (.is_placeholder_text(none)) expect_false("teaching_methods" %in% names(s))
     else expect_equal(s[["teaching_methods"]], none)
   }
+  # a no-break space after "Sjå" (nla, 2026-12-01)
+  expect_equal(stringr::str_remove_all("Sjå\u00a0eigen praksisplan for MGLU 1-7.", .no_practice_regex), "")
   # an amount with a pointer is practice
   s <- sections_of("<main><h2>Praksis</h2><p>Studenten har to uker praksis, se Plan for praksis.</p></main>", html_cfg())
   expect_equal(s[["practice"]], "Studenten har to uker praksis, se Plan for praksis.")
+  # a pointer or a "no practice" line with something more stays practice
+  for (t in c("Se praksisplan for MGLU5.Et arbeidskrav er tilknyttet praksis.", "Se praksisplan for MGLU5. Naturfaglig praksis.",
+              "Det er tre uker praksis i 6. semester. Se nærmere informasjon i programplan for Grunnskolelærerutdanning 1-7 og Plan for praksis (1-7).",
+              "Praksis er ein integrert del av KRLE-faget. Viktige tema er heim-skulesamarbeid. Sjå elles eigen praksisplan.",
+              "Se emnebeskrivelsen for praksis i tredjeåret. Det er mulig å gjennomføre praksis i utlandet i tredjeåret.")) {
+    s <- sections_of(sprintf("<main><h2>Praksis</h2><p>%s</p></main>", t), html_cfg())
+    expect_equal(s[["practice"]], t)
+  }
   # a label ("Praksisstudier: Ja") or a heading that only mentions praksis is not
   # practice, nor a Praksis line outside teaching methods (an exam row)
   html <- "<main><h2>Praksisstudier</h2><p>Ja</p><h2>Praksisrapport</h2><p>Rapport.</p>

@@ -2598,7 +2598,13 @@ not ending in ":", since the sentence rule alone dropped UiS's "Praksis" /
 "15 dager veiledet praksis" from 65 plans), USN's table of contents or a heading that only mentions practice; a practice part that only points to a
 practice plan ("se egen praksisplan", "Praksisopplæring er nærmere beskrevet
 i programplanen.") or says there is none ("Det er ingen veiledet praksis i
-emnet.", which stays in teaching methods) is no section; passed practice as a condition for the exam
+emnet.", which stays in teaching methods) is no section (since 2026-12-01
+also when the "none" is bound to a semester or a part-time course, "Det er
+ikke veiledet praksis i 7. semester. Se nærmere informasjon i programplan
+for ... og Plan for praksis (1-7).", and when it points to the
+Kompetanseguide, the emnebeskrivelse or emneplan for praksis, or nynorsk
+"elles eigen praksisplan": the rule had missed these wordings at HiOF, NLA,
+Nord, UiS and USN); passed practice as a condition for the exam
 stays in coursework requirements. All courses, not only teacher education.
 *Why:* practice is central to teacher education and other professional
 programmes, and a study of it should not have to find it inside teaching
