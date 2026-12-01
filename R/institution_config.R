@@ -609,8 +609,9 @@ institution_configs <- list(
                    "Current active course description \\(last updated|Course description for) (\\d{4})/"))[, 2], "Høst"),
     # "Adgangsregulering" mixes admission ("Emnet er kun åpent for studenter
     # på ...") with the courses the course requires ("Bestått 90 stp. i
-    # masterfaget og bestått FoU-oppgave."), which go to prerequisites
-    section_headings = c("adgangsregulering" = ".admission"),
+    # masterfaget og bestått FoU-oppgave."), which go to prerequisites; so
+    # does the English pages' "Access regulation" (2026-12-01)
+    section_headings = c("adgangsregulering" = ".admission", "access regulation" = ".admission"),
     # Arbeidskrav/obligatorisk deltakelse are lines inside the vurdering
     # accordion, not a heading of their own.
     section_inline_coursework = TRUE

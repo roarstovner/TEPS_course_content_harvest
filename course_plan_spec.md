@@ -232,7 +232,11 @@ plan" for offerings left without one.
   læringsformer", course content on most pages, lists the activities of the
   main-instrument and chamber-music courses ("Individuell undervisning med
   hovedinstrumentlærer", "Prosjektuke med fordypning i repertoar og
-  samspill").
+  samspill"). So does a whole field of mixed text: UiB's ph.d. field
+  "Utfyllende kursomtale", teaching methods, at times describes the content
+  ("GCP er ein internasjonal etikk og vitskapleg kvalitetsstandard ..."),
+  and KMD's "Utfyllende semesteromtale", course content, at times says how
+  the module is taught (2026-12-01).
 - (no plan) UiB's English page is not read: 10 of 17,441 UiB plans say only
   "Informasjonen fins ikkje på norsk." (courses described only in English),
   and their offerings have no plan (2026-11-11; a harvest of the English

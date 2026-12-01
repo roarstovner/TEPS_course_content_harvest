@@ -2265,7 +2265,7 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   # nettsidene.", "For informasjon om mål og innhald i emnet - sjå dei
   # engelske nettsidene."; a page of them has no plan (course_plan_spec.md)
   "t?informasjonen fins ikkje på norsk", "(?:for informasjon om [^.]{0,60}? [-–] )?sjå dei engelske nettsidene",
-  "sjå den engelske sida vår[^.]*", "se informasjon på https?://\\S+", "denne finn du ved å velja språk[^.]*",
+  "sjå den engelske (?:sida vår|kursomtalen)[^.]*", "se informasjon på https?://\\S+", "denne finn du ved å velja språk[^.]*",
   "you can read about this (?:course|topic) on our english website",
   "this course will be taught in english, please see the english version of the course description",
   "to find information about the course you have to change language to english[^.]*",
@@ -2364,6 +2364,10 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   # "Pensum.", "Litteraturliste", nih; "Pensumliste", "Pensumlitteratur",
   # ntnu; "Pensum", uit; "Litteraturliste", uib; "Reading list", hivolda)
   "pensum(?:liste|litteratur)?", "litteraturliste", "reading list",
+  # uib (KMD) before the semester's module is described (2026-12-01):
+  # "Utfyllande semesteromtale for komande semester vil bli publisert så
+  # snart som råd er.", also "for våren 2026"
+  "utfyllande semesteromtale for [^.]{0,30}?vil bli publisert så snart som råd er",
   # nhh's page template left unfilled (the test course TEST "Testemne",
   # 2026-11-26): its page is then a shell, with no plan
   "læringsutbytte på bokmål", "tekst om hva du lærer"

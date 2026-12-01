@@ -22,6 +22,10 @@ section_heading_patterns <- tibble::tribble(
   "vilkår for å framstille seg til eksamen", "coursework_requirements", FALSE,
   "faglige krav for å kunne avlegge eksamen", "coursework_requirements", FALSE,
   "obligatorisk læringsaktivitet",         "coursework_requirements", FALSE,
+  # the plural, before teaching_methods' "læringsaktiviteter" (hvl's
+  # "Obligatoriske læringsaktivitetar", "Deltaking i obligatoriske
+  # læringsaktivitetar"; 2026-12-01)
+  "obligatoriske læringsaktivitet",        "coursework_requirements", FALSE,
   "obligatorisk undervisningsaktivitet",   "coursework_requirements", FALSE,
   "obligatoriske aktiviteter",             "coursework_requirements", FALSE,
   "obligatoriske aktivitetar",             "coursework_requirements", FALSE,  # usn nynorsk
@@ -251,11 +255,14 @@ section_heading_patterns <- tibble::tribble(
   "undervisningsform",                     "teaching_methods",       TRUE,   # uit 2008-2011
   "undervisningsopplegg",                  "teaching_methods",       FALSE,
   "læringsaktiviteter",                    "teaching_methods",       FALSE,
-  # usn nynorsk; exact, since hvl's "Obligatoriske læringsaktivitetar i
-  # dette emnet:" and the like are coursework
+  # usn nynorsk; exact, so that only the bare heading is teaching
   "læringsaktivitetar",                    "teaching_methods",       TRUE,
   "læringsformer",                         "teaching_methods",       FALSE,
   "undervisingsformer",                    "teaching_methods",       FALSE,
+  # uib's ph.d. courses: the field after "Kursinnhold" holds the organisation
+  # and teaching (seminars, lectures, hours), at times a description of the
+  # content; the pages have no other teaching heading (2026-12-01)
+  "utfyllende kursomtale",                 "teaching_methods",       TRUE,
   # Whole phrases too, so <p> sub-headings (exact match only) are caught (mf).
   "arbeidsform og organisering",           "teaching_methods",       FALSE,
   "arbeidsformer",                         "teaching_methods",       TRUE,   # uis PDFs
@@ -324,6 +331,7 @@ section_heading_patterns <- tibble::tribble(
   "introduction",                          "course_content",         TRUE,   # nla English pages
   "om emnet",                              "course_content",         TRUE,   # uit
   "utfyllende informasjon om emnet",       "course_content",         TRUE,   # fhs: topics, organisation
+  "utfyllende semesteromtale",             "course_content",         TRUE,   # uib (KMD): the semester's module and theme
   "hovedtemaer",                           "course_content",         TRUE,   # vid: list of topics
   "about the course",                      "course_content",         TRUE,
   "course content",                        "course_content",         FALSE,

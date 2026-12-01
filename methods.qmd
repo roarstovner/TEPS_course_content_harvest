@@ -2803,6 +2803,11 @@ Nord pages with the block, 1,054 gain prerequisite text (524 plans; in about
 as credits stay, as elsewhere ("For opptak stilles det krav om 30
 studiepoeng ... i pedagogikk."). `course_plan` and the plan ids do not
 change. *Since:* 2026-11-05.
+Nord's English pages name the block "Access regulation" (195 pages) and are
+read the same way since 2026-12-01: 12 pages (5 courses) gain or extend
+prerequisites ("SPO1311 Game Lab 2", "Students must have passed the course
+BIO5036 ..."), and the admission text ("Only for students accepted at the
+Bachelor program Film and TV production") stays out as before.
 
 **PHS: attendance and feedback on coursework go to coursework requirements,
 the workload out of the sections, the portfolio's final assessment to
@@ -3558,6 +3563,33 @@ levere ny oppgave til angitt frist.", Steiner). *Why:* the sections audit of
 2026-11-08 found them at each; they are extraneous text that does not hide
 the design. *Rejected:* a rule per wording (user 2026-11-11: not crucial,
 and the code should stay short). *Since:* 2026-11-11.
+
+**UiB: "Utfyllende kursomtale" is teaching methods, "Utfyllende
+semesteromtale" course content.** Two UiB fields were in no section. The
+ph.d. courses' "Utfyllende kursomtale" (366 pages), after "Kursinnhold",
+mostly says how the course is run (seminars, lectures, hours, attendance;
+about 60% of its pages), at times describes the content (about 30%: "GCP er
+ein internasjonal etikk og vitskapleg kvalitetsstandard ...", a
+meta-analysis course's "Objectives" and "Content"); these pages have no
+other teaching heading. KMD's "Utfyllende semesteromtale" (274 pages, from
+2022) describes the module taught that semester (its theme, focus area and
+work), next to the course's own "Mål og innhold". *Why:* found among
+the unmapped headings with plan text while fixing the section errors the
+coding project's quality check of the 2026-12-01 hand-over reported.
+*Rejected:* course content for both, as FHS's
+"Utfyllende informasjon om emnet" (the ph.d. pages would keep no teaching
+methods while their content text is already under "Kursinnhold"); leaving
+them in no section (loses the teaching methods of the ph.d. courses and the
+module descriptions); a sentence rule per wording. *Consequence:* of 557
+pages (70 courses), 313 gain teaching methods and 17 longer, 203 longer
+course content, 83 gain coursework requirements (the attendance lines,
+"Participation in lectures (requirement 80 % attendance)", move there as
+from any teaching text); a content description in the ph.d. field is
+teaching methods, and a teaching sentence in the module text course content,
+known deviations of the kind below. The notice "Utfyllande semesteromtale
+for komande semester vil bli publisert så snart som råd er." (36 pages) and
+"Sjå den engelske kursomtalen." are placeholders. `course_plan` and the plan
+ids do not change. *Since:* 2026-12-01.
 
 **A mixed paragraph under a mapped heading stays with its heading, a known
 deviation from the spec.** The spec files text by meaning, whatever the

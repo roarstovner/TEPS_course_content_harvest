@@ -194,48 +194,49 @@ Fields for the `html` reader:
   and sub-headings, and the text reader’s heading lines (PDF plans, the
   html reader’s text fallback; since 2026-11-20: ldh’s study-plan PDFs,
   “Emnets læringsutbytte”, “Vurderings-/eksamensform og
-  vurderingsuttrykk”). nord’s “Adgangsregulering” mixes admission with
-  the courses the course requires; it maps to `.admission`, of which
-  only the sentences naming a prior course, credits or a passed part
-  that are not admission join prerequisites
-  (`.admission_prerequisites()`), after the page’s own and without those
-  it already says, and so does a sentence that joins a degree in a named
-  subject to the admission (“Bachelorgrad i musikk og Opptak til
-  Praktisk-pedagogisk utdanning”, barrattdue; since 2026-11-23), whole;
-  so do aho’s access field, “Generell adgangsinformasjon for emnet”
-  (“Admission requirements”; since 2026-11-22), whose course codes (“61
-  110”, “70 111 GK1 Introduksjon til design”) under “Gjennomført:” count
-  as prior courses, and whose label “Recommended previous knowledge”
-  keeps the lines after it whole (but a link), with the label (since
-  2026-11-26). A prerequisite label line (“Krav til forkunnskaper”) or a
-  field’s label (“Krav til forkunnskaper: BSY-100”, ldh, barrattdue)
-  stays before what is kept (since 2026-11-26). So do uia’s admission
-  field for single-course students, “Opptakskrav hvis tilbudt som
-  enkeltemne” (“om tilbydd”, “Admission Requirement if given as a
-  free-standing course”), and nih’s “Hvem kan ta dette emnet?”
-  (“Admission to the course”), which the map drops (“BE-110 … or
-  equivalent in addition to Higher Education entrance qualifications.”,
-  “Enkeltemnesøkere må ha fullført 60 studiepoeng friluftslivsfag …”;
-  since 2026-11-25); there a degree or a completed teacher education the
-  applicants hold, with no course code or credits in a subject
-  (“Opptakskrav er bachelorgrad …”, “For enkeltemnestudenter: fullført
-  lærerutdanning …, samt ordinære forkunnskapskrav.”), is admission, and
-  a bare lead-in of up to six words left last (“I tillegg:”,
-  “Recommended prerequisites:”) goes. uit’s “Undervisnings- og
-  eksamensspråk” (“Language of instruction and examination”) maps to
-  `.exam_language`, of which the label with the exam-language sentences
-  and bare values (“Norsk”) joins assessment after the page’s own
-  (`.exam_language_text()`); the teaching language alone goes. fhs’s
-  “Opptakskrav” holds required courses (prerequisites, where the map
-  drops it as admission), “Målgruppe” who may take the course (`.drop`),
-  and the Etterretningsskolen’s “Emnets oppbygning” (or “oppbygging”)
-  and “Arbeidsformer og læringsaktiviteter” (teaching_methods; the map
-  has the latter only as a substring pattern, which a `<p>` does not
-  match). nmh’s English pages: “Overview” (course_content) and
-  “Structure” (its “Organisering”, teaching_methods), too generic for
-  the map. fjellhaug’s attendance headings, “Oppmøte og fravær” and
-  “Attendance and absence” (the attendance requirement and the absence
-  limit), are coursework requirements (2026-11-26).
+  vurderingsuttrykk”). nord’s “Adgangsregulering” (on the English pages
+  “Access regulation”, since 2026-12-01) mixes admission with the
+  courses the course requires; it maps to `.admission`, of which only
+  the sentences naming a prior course, credits or a passed part that are
+  not admission join prerequisites (`.admission_prerequisites()`), after
+  the page’s own and without those it already says, and so does a
+  sentence that joins a degree in a named subject to the admission
+  (“Bachelorgrad i musikk og Opptak til Praktisk-pedagogisk utdanning”,
+  barrattdue; since 2026-11-23), whole; so do aho’s access field,
+  “Generell adgangsinformasjon for emnet” (“Admission requirements”;
+  since 2026-11-22), whose course codes (“61 110”, “70 111 GK1
+  Introduksjon til design”) under “Gjennomført:” count as prior courses,
+  and whose label “Recommended previous knowledge” keeps the lines after
+  it whole (but a link), with the label (since 2026-11-26). A
+  prerequisite label line (“Krav til forkunnskaper”) or a field’s label
+  (“Krav til forkunnskaper: BSY-100”, ldh, barrattdue) stays before what
+  is kept (since 2026-11-26). So do uia’s admission field for
+  single-course students, “Opptakskrav hvis tilbudt som enkeltemne” (“om
+  tilbydd”, “Admission Requirement if given as a free-standing course”),
+  and nih’s “Hvem kan ta dette emnet?” (“Admission to the course”),
+  which the map drops (“BE-110 … or equivalent in addition to Higher
+  Education entrance qualifications.”, “Enkeltemnesøkere må ha fullført
+  60 studiepoeng friluftslivsfag …”; since 2026-11-25); there a degree
+  or a completed teacher education the applicants hold, with no course
+  code or credits in a subject (“Opptakskrav er bachelorgrad …”, “For
+  enkeltemnestudenter: fullført lærerutdanning …, samt ordinære
+  forkunnskapskrav.”), is admission, and a bare lead-in of up to six
+  words left last (“I tillegg:”, “Recommended prerequisites:”) goes.
+  uit’s “Undervisnings- og eksamensspråk” (“Language of instruction and
+  examination”) maps to `.exam_language`, of which the label with the
+  exam-language sentences and bare values (“Norsk”) joins assessment
+  after the page’s own (`.exam_language_text()`); the teaching language
+  alone goes. fhs’s “Opptakskrav” holds required courses (prerequisites,
+  where the map drops it as admission), “Målgruppe” who may take the
+  course (`.drop`), and the Etterretningsskolen’s “Emnets oppbygning”
+  (or “oppbygging”) and “Arbeidsformer og læringsaktiviteter”
+  (teaching_methods; the map has the latter only as a substring pattern,
+  which a `<p>` does not match). nmh’s English pages: “Overview”
+  (course_content) and “Structure” (its “Organisering”,
+  teaching_methods), too generic for the map. fjellhaug’s attendance
+  headings, “Oppmøte og fravær” and “Attendance and absence” (the
+  attendance requirement and the absence limit), are coursework
+  requirements (2026-11-26).
 
 Other fields:
 

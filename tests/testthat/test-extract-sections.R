@@ -224,13 +224,32 @@ test_that("nynorsk headings of Nord and USN are mapped like their bokmål ones (
   expect_equal(match_heading_to_section("Omtale av emnet"), "course_content")
   expect_equal(match_heading_to_section("Læringsaktivitetar"), "teaching_methods")
   expect_equal(match_heading_to_section("Obligatoriske aktivitetar"), "coursework_requirements")
-  # the exact "Læringsaktivitetar" takes no coursework heading (hvl)
-  expect_true(is.na(match_heading_to_section("Obligatoriske læringsaktivitetar i dette emnet:")))
+  # the plural of the coursework heading is coursework, not teaching (hvl)
+  for (h in c("Obligatoriske læringsaktivitetar i dette emnet:", "Obligatoriske læringsaktiviteter",
+              "Deltaking i obligatoriske læringsaktivitetar", "Obligatorisk læringsaktivitet"))
+    expect_equal(match_heading_to_section(h), "coursework_requirements")
+  expect_equal(match_heading_to_section("Obligatoriske læringsaktiviteter", word_start = TRUE), "coursework_requirements")
+  expect_equal(match_heading_to_section("Læringsaktiviteter"), "teaching_methods")
   # nord: the OD paragraph under the teaching methods moves to coursework
   s <- sections_of("<main><h2>Læringsaktivitetar og undervisingsmetodar</h2><p>Førelesingar og gruppearbeid.</p>
     <p>Obligatorisk deltaking (OD) tyder at du må delta på minst 80 % av undervisninga.</p></main>", html_cfg())
   expect_equal(s[["teaching_methods"]], "Førelesingar og gruppearbeid.")
   expect_equal(s[["coursework_requirements"]], "Obligatorisk deltaking (OD) tyder at du må delta på minst 80 % av undervisninga.")
+})
+
+test_that("uib: Utfyllende kursomtale is teaching, Utfyllende semesteromtale content (2026-12-01)", {
+  expect_equal(match_heading_to_section("Utfyllende kursomtale"), "teaching_methods")
+  expect_equal(match_heading_to_section("Utfyllende semesteromtale"), "course_content")
+  s <- sections_of("<main><h2>Kursinnhold</h2><p>Kvalitative metodar.</p><h2>Utfyllende kursomtale</h2>
+    <p>Undervisning: 15 timar seminar fordelt på 3 samlingar</p></main>", html_cfg())
+  expect_equal(s[["course_content"]], "Kvalitative metodar.")
+  expect_equal(s[["teaching_methods"]], "Undervisning: 15 timar seminar fordelt på 3 samlingar")
+  # the module text not yet published, and the pointer to the English page,
+  # are placeholders
+  for (t in c("Utfyllande semesteromtale for komande semester vil bli publisert så snart som råd er.",
+              "Utfyllande semesteromtale for våren 2026 vil bli publisert så snart som råd er.",
+              "Sjå den engelske kursomtalen."))
+    expect_true(.is_placeholder_text(t))
 })
 
 test_that("the grading scale (uib) and the AI category (nmbu) are assessment lines", {
@@ -2083,6 +2102,12 @@ test_that("nord: Adgangsregulering gives its prerequisites, not its admission te
   expect_equal(out$section, "prerequisites")
   expect_match(out$raw_text, "^Kurset bygger på Matematikk 1, 2 og 3\\n\\nBestått 90 stp\\.")
   expect_equal(get_institution_config("nord")$section_headings[["adgangsregulering"]], ".admission")
+  # the English pages' heading likewise (2026-12-01)
+  cfg <- utils::modifyList(html_cfg(), list(sub_map = get_institution_config("nord")$section_headings))
+  s <- sections_of("<main><h2>Access regulation</h2><p>Only for students accepted at the Bachelor program Film and TV production</p>
+    <h2>Prerequisites</h2><p>Basic knowledge of film editing.</p></main>", cfg)
+  expect_equal(names(s), "prerequisites")
+  expect_equal(s[["prerequisites"]], "Basic knowledge of film editing.")
 })
 
 test_that("uia, nih: the admission field gives its prerequisites, not its admission text", {
