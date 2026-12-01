@@ -104,6 +104,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- methods.md C1 entry: name the 5 teacher-ed plans that merged (coding note 2026-12-01) (#656)
+- Practice section: pointer-alone and no-practice lines still in (coding review 2026-11-30) (#655)
 - Coding project's review of dev-2026-11-28 (2026-11-29): fixes for the next release (#644)
 - clean_chars(): .fix_c1 makes the blocks step ~75x slower (128 fixed replacements on every page's whole HTML) (#654)
 - OsloMet: Fagplan teaching methods as a plain paragraph (46 plans without teaching_methods); pointer 'Fagplanen tilhørende dette emnet er lagt på emne ...' in course_content (136) (#653)
