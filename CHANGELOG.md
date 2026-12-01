@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Sections: unmapped/mis-mapped headings found in the 2026-12-01 review: hvl 'Obligatoriske læringsaktiviteter' -> teaching_methods via substring; nord English 'Access regulation' (195 pages); uib 'Utfyllende kursomtale' (366) / 'Utfyllende semesteromtale' (274) (#660)
 - methods.md C1 entry: name the 5 teacher-ed plans that merged (coding note 2026-12-01) (#656)
 - Practice section: pointer-alone and no-practice lines still in (coding review 2026-11-30) (#655)
 - Coding project's review of dev-2026-11-28 (2026-11-29): fixes for the next release (#644)
