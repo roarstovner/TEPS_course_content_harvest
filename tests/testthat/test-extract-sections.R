@@ -219,6 +219,20 @@ text_sections <- function(txt, text_header = NULL) {
   page_sections(page_blocks(NA, txt, cfg), txt, cfg)
 }
 
+test_that("nynorsk headings of Nord and USN are mapped like their bokmål ones (2026-12-01)", {
+  expect_equal(match_heading_to_section("Læringsaktivitetar og undervisingsmetodar"), "teaching_methods")
+  expect_equal(match_heading_to_section("Omtale av emnet"), "course_content")
+  expect_equal(match_heading_to_section("Læringsaktivitetar"), "teaching_methods")
+  expect_equal(match_heading_to_section("Obligatoriske aktivitetar"), "coursework_requirements")
+  # the exact "Læringsaktivitetar" takes no coursework heading (hvl)
+  expect_true(is.na(match_heading_to_section("Obligatoriske læringsaktivitetar i dette emnet:")))
+  # nord: the OD paragraph under the teaching methods moves to coursework
+  s <- sections_of("<main><h2>Læringsaktivitetar og undervisingsmetodar</h2><p>Førelesingar og gruppearbeid.</p>
+    <p>Obligatorisk deltaking (OD) tyder at du må delta på minst 80 % av undervisninga.</p></main>", html_cfg())
+  expect_equal(s[["teaching_methods"]], "Førelesingar og gruppearbeid.")
+  expect_equal(s[["coursework_requirements"]], "Obligatorisk deltaking (OD) tyder at du må delta på minst 80 % av undervisninga.")
+})
+
 test_that("the grading scale (uib) and the AI category (nmbu) are assessment lines", {
   for (h in c("Karakterskala", "Om bruk av KI")) {
     expect_equal(match_heading_to_section(h), "assessment")
@@ -1073,6 +1087,21 @@ test_that("practice: a Praksis line in teaching methods, oslomet's headings, no 
     s <- sections_of(sprintf("<main><h2>Praksis</h2><p>%s</p></main>", t), html_cfg())
     expect_equal(s[["practice"]], t)
   }
+  # a practice heading over a bare value is no practice; the value keeps its
+  # label in teaching methods (usn, 2026-12-01). A length of time is practice.
+  for (v in c("Videregående skole", "Videregående skole.", "1.-7. trinn", "Trinn 1-13")) {
+    s <- sections_of(sprintf("<main><h2>Undervisningsformer</h2><p>Forelesninger.</p><h2>Praksis</h2><p>%s</p>
+      <h2>Arbeidskrav</h2><p>To innleveringer.</p></main>", v), html_cfg())
+    expect_false("practice" %in% names(s))
+    expect_equal(s[["teaching_methods"]], paste0("Forelesninger.\n\nPraksis: ", v))
+  }
+  s <- text_sections("Innhold\nAlgebra.\n\nPraksis\nVideregående skole\n\nArbeidskrav\nTo innleveringer.")
+  expect_false("practice" %in% s$section)
+  expect_equal(s$raw_text[s$section == "teaching_methods"], "Praksis: Videregående skole")
+  for (v in c("20 dager", "3 veker.", "Naturfaglig praksis.")) {
+    s <- sections_of(sprintf("<main><h2>Praksis</h2><p>%s</p></main>", v), html_cfg())
+    expect_equal(s[["practice"]], v)
+  }
   # a label ("Praksisstudier: Ja") or a heading that only mentions praksis is not
   # practice, nor a Praksis line outside teaching methods (an exam row)
   html <- "<main><h2>Praksisstudier</h2><p>Ja</p><h2>Praksisrapport</h2><p>Rapport.</p>
@@ -1313,6 +1342,15 @@ test_that("a gate label takes the paragraph it names along", {
     "Følgende arbeidskrav må være godkjent før man kan framstille seg for eksamen:",
     "70 % deltakelse på all undervisning", "25 minutters framlegg", sep = "\n"))
   expect_match(s[["assessment"]], "^\\s*Eksamen består av:\n\nIndividuell muntlig eksamen\\.$")
+  # ... a participation item that names an exam stays in the list (uit, 2026-12-01)
+  items <- c("Utstillingsdeltakelse", "Deltakelse på medstudenters fagteoretiske/fagdidaktiske eksamensframlegg",
+             "Deltaking på medstudentar sine eksamensframlegg", "70 % deltakelse på undervisning")
+  s <- split("Følgende arbeidskrav må være gjennomført og godkjent før man kan framstille seg til eksamen:",
+             paste(items, collapse = "\n"), "", "Eksamen består av:", "", "Muntlig eksamen i gruppe.")
+  expect_equal(s[["coursework_requirements"]], paste(
+    "Følgende arbeidskrav må være gjennomført og godkjent før man kan framstille seg til eksamen:",
+    paste(items, collapse = "\n"), sep = "\n"))
+  expect_match(s[["assessment"]], "^\\s*Eksamen består av:\n\nMuntlig eksamen i gruppe\\.$")
   # nord: a label without a colon takes a body paragraph, not another label
   s <- split("Sammensatt vurdering.", "", "Obligatorisk deltakelse (OD)", "",
              "Det kreves 80 prosent deltakelse. Teller 0/100.", "", "Eksamen", "",

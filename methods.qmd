@@ -2594,7 +2594,11 @@ was in (mostly teaching methods). OsloMet's "Praksistilknytning" and
 "Praksisopplæring", parts of the subject's Fagplan that reached no section,
 go to practice only, after the lead "Fagplanen sier:", on pages with
 sections of their own. Exact headings only: not a label with a bare value
-("Praksisstudier: Ja"), NTNU's exam rows, NTNU's learning-forms list (a
+("Praksisstudier: Ja"; since 2026-12-01 also a "Praksis" heading over a
+value of at most three words with no length of time, USN's "Videregående
+skole" or "1.-7. trinn", which was the whole practice section of 10 pages and
+now stays in teaching methods as one line "Praksis: Videregående skole"),
+NTNU's exam rows, NTNU's learning-forms list (a
 "Praksis" line followed by other learning forms, "Utfyllende informasjon:"
 or "Obligatoriske arbeidskrav:"; a practice line opens the copy only before
 a sentence, since 2026-11-12: it took the list and coursework of 14 NTNU

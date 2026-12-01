@@ -24,6 +24,7 @@ section_heading_patterns <- tibble::tribble(
   "obligatorisk læringsaktivitet",         "coursework_requirements", FALSE,
   "obligatorisk undervisningsaktivitet",   "coursework_requirements", FALSE,
   "obligatoriske aktiviteter",             "coursework_requirements", FALSE,
+  "obligatoriske aktivitetar",             "coursework_requirements", FALSE,  # usn nynorsk
   "compulsory activity",                   "coursework_requirements", TRUE,   # usn English pages
   "fravær fra obligatorisk aktivitet",     "coursework_requirements", FALSE,  # uio label
   "obligatorisk aktivitet",                "coursework_requirements", FALSE,
@@ -243,12 +244,16 @@ section_heading_patterns <- tibble::tribble(
   "undervisnings- og læringsformer",       "teaching_methods",       FALSE,
   "læringsformer og aktiviteter",          "teaching_methods",       FALSE,
   "læringsaktiviteter og undervisningsmetoder", "teaching_methods",  FALSE,
+  "læringsaktivitetar og undervisingsmetodar", "teaching_methods",   FALSE,  # nord nynorsk
   "undervisningsformer",                   "teaching_methods",       FALSE,
   "forms of teaching and learning",        "teaching_methods",       TRUE,   # himolde English pages
   "organisering",                          "teaching_methods",       TRUE,   # nmh
   "undervisningsform",                     "teaching_methods",       TRUE,   # uit 2008-2011
   "undervisningsopplegg",                  "teaching_methods",       FALSE,
   "læringsaktiviteter",                    "teaching_methods",       FALSE,
+  # usn nynorsk; exact, since hvl's "Obligatoriske læringsaktivitetar i
+  # dette emnet:" and the like are coursework
+  "læringsaktivitetar",                    "teaching_methods",       TRUE,
   "læringsformer",                         "teaching_methods",       FALSE,
   "undervisingsformer",                    "teaching_methods",       FALSE,
   # Whole phrases too, so <p> sub-headings (exact match only) are caught (mf).
@@ -307,6 +312,7 @@ section_heading_patterns <- tibble::tribble(
   "detaljert emnebeskrivelse",             "course_content",         FALSE,  # usn, under "Annet"
   "emnebeskrivelse",                       "course_content",         FALSE,
   "kort om emnet",                         "course_content",         FALSE,
+  "omtale av emnet",                       "course_content",         FALSE,  # nord nynorsk
   "om dette emnet",                        "course_content",         FALSE,
   "om studiet",                            "course_content",         FALSE,
   "faginnhold",                            "course_content",         FALSE,

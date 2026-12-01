@@ -253,8 +253,10 @@ Other fields:
   heading (“OBLIGATORISKE ARBEIDSKRAV”, ntnu; fhs’s “Obligatorisk
   arbeidskrav:”; aho’s “Compulsory work requirements:”, also misspelt
   “Compulasory”) takes the lines under it up to the next heading, gate
-  heading or the first line about the exam. A colon-ended gate line
-  takes the paragraph under it up to a label (“Midtveisvurdering:” after
+  heading or the first line about the exam (not a list item that opens
+  with participation, uit’s “Deltakelse på medstudenters
+  eksamensframlegg”, 2026-12-01). A colon-ended gate line takes the
+  paragraph under it up to a label (“Midtveisvurdering:” after
   “Arbeidskrav som må godkjennes for å starte i praksis:” over “- PL1”,
   dmmh), and lines of coursework codes after a gate, across blank lines,
   follow it (dmmh: “PEK1: K1-DR1 og K1-DR2”, “F-TF1 er ekvivalent med AK
@@ -331,15 +333,19 @@ praksis”; `.opens_sentence()`), not with a label or list item: ntnu’s
 learning-forms list (“Praksis”, “Veiledning”, “Utfyllende informasjon:”,
 “Obligatoriske arbeidskrav:”) is not practice text. Labels
 (“Praksisstudier”, “Omfang av praksisstudier”) and headings that only
-mention practice are not practice headings. Practice is not touched by
-the sentence moves; `.clean_sections()` removes the praksis pointers
-(`.praksis_pointer_regex`) from it as from teaching methods, so a
-practice part that only points to a practice plan is no section; from
-practice alone go lines that say the course has none or only point to
-the practice plan (“Det er ingen veiledet praksis i emnet.”, “Se
-praksisplan for MGLU5.”, “Studenter som tar emnet som en del av … følger
-egen praksisplan.”, `.no_practice_regex`), which stay in teaching
-methods.
+mention practice are not practice headings. A practice heading over a
+bare value (one line of at most three words, not about practice and with
+no length of time: usn’s “Praksis” over “Videregående skole” or “1.-7.
+trinn”; `.bare_value()`, 2026-12-01) is a label: no practice, and the
+value stays in its section as one line “Praksis: Videregående skole”.
+Practice is not touched by the sentence moves; `.clean_sections()`
+removes the praksis pointers (`.praksis_pointer_regex`) from it as from
+teaching methods, so a practice part that only points to a practice plan
+is no section; from practice alone go lines that say the course has none
+or only point to the practice plan (“Det er ingen veiledet praksis i
+emnet.”, “Se praksisplan for MGLU5.”, “Studenter som tar emnet som en
+del av … følger egen praksisplan.”, `.no_practice_regex`), which stay in
+teaching methods.
 
 ### Heading Map and Cleanup
 

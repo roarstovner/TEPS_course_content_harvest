@@ -43,6 +43,8 @@
 #' it opens with a sentence or a line with a count or three words (uis's
 #' "15 dager veiledet praksis"), not a label or list item (not in ntnu's
 #' learning-forms list "Praksis", "Veiledning", "Obligatoriske arbeidskrav:").
+#' A practice heading over a bare value (.bare_value()) is a label instead:
+#' no practice, and "Praksis: Videregående skole" a line of its section.
 #'
 #' @param blocks Block table from page_blocks().
 #' @return Tibble `section`, `raw_text`.
@@ -78,7 +80,16 @@ sectionize <- function(blocks) {
     practice <- practices[i]
     if (role %in% c("heading", "start", "end") ||
         (role == "sub" && (practice || identical(over, "sub") || !is.na(section)))) {
-      flush_practice(if (practice && (role == "heading" || (role == "sub" && !is.na(parent)))) role else NA_character_)
+      # a practice heading over a bare value ("Praksis" / "Videregående
+      # skole", usn) is no practice: the value stays in the section with its
+      # label, as one line "Praksis: Videregående skole"
+      under <- if (role == "heading" && practice) i + seq_len(match(TRUE, c(blocks$role[-seq_len(i)] != "text", TRUE)) - 1)
+      bare <- length(under) == 1 && .bare_value(blocks$text[under])
+      if (bare) {
+        text <- paste0(sub("[:：]\\s*$", "", trimws(text)), ": ", trimws(blocks$text[under]))
+        blocks$text[under] <- ""
+      }
+      flush_practice(if (practice && !bare && (role == "heading" || (role == "sub" && !is.na(parent)))) role else NA_character_)
     } else if (role == "text" && is.na(over) && practice &&
                (identical(current, "teaching_methods") ||
                   grepl(.component_prefix, stringr::str_squish(text), perl = TRUE)) &&
@@ -95,7 +106,7 @@ sectionize <- function(blocks) {
       # stays as content, as it does as a sub-heading
       labelled <- .is_label_heading(text) || (identical(section, "learning_outcomes") &&
         grepl(.lo_group_label, tolower(sub("[:：]\\s*$", "", trimws(text))), perl = TRUE))
-      if (labelled) chunks <- text
+      if (labelled || bare) chunks <- text
     } else if (role == "start") {
       flush()
       outer <- c(list(c(parent, current)), outer)
@@ -149,6 +160,17 @@ sectionize <- function(blocks) {
     (grepl("[.!?]", l) && !.is_label(l) ||
        grepl("\\d\\s+\\p{L}|\\p{L}+\\s+\\p{L}+\\s+\\p{L}", l, perl = TRUE) &&
          !grepl("\\p{Ll}\\p{Lu}", l, perl = TRUE))
+}
+
+# The whole text under a practice heading is a bare value, which is not
+# practice (course_plan_spec.md): one line of at most three words, not about
+# practice, with no length of time ("20 dager", "3 veker.") and no
+# placeholder (usn's "Videregående skole", "1.-7. trinn", "Trinn 1-13";
+# 2026-12-01).
+.bare_value <- function(x) {
+  v <- trimws(x)
+  !grepl("\n", v) && nzchar(v) && lengths(strsplit(v, "\\s+")) <= 3 && !.is_placeholder_text(v) &&
+    !grepl("(?i)praksis|(?<!\\p{L})(?:dag|uke|vek|time|day|week)", v, perl = TRUE)
 }
 
 # The text under a label heading says nothing: none, a dash or a pointer.
@@ -1168,11 +1190,13 @@ extract_sections <- function(config, html, extracted_text, course_id) {
   # about the exam (in its first words) or the thesis ("Masteroppgaven skrives
   # normalt i monografiform.", which ntnu writes after the arbeidskrav rules
   # without a blank line) that does not speak of the gate; no gate label
-  # takes a line about the exam ("Eksamen og vurdering")
+  # takes a line about the exam ("Eksamen og vurdering"); a line that opens
+  # with participation speaks of the gate ("Deltakelse på medstudenters
+  # eksamensframlegg" in uit's list of arbeidskrav, 2026-12-01)
   item <- grepl("^\\s*(?:[-•*o]\\s|\\d+[.)])", lines)
   talk <- grepl(paste0("(?i)arbeidskrav|obligatori|godkjen|kompensatorisk|øving(?!s)|",
                        "fravær|oppmøte|tilstedeværelse|coursework|compulsory|mandatory|",
-                       "approved|attendance|absence"), orig, perl = TRUE)
+                       "approved|attendance|absence|^\\W*(?:\\d+\\s*%\\s*)?delta(?:[gk]else|king)\\b"), orig, perl = TRUE)
   exam <- !gate & !talk & !blank & !grepl("^\\s*[-•*o]\\s", lines) & grepl(paste0(
     "(*UCP)(?i)^\\W*(?:(?:master|bachelor)oppg[aå]v|(?:\\w+\\W+){0,5}(?:\\w*e(?:ks|x)am|",
     "(?<!\\w)(?:(?:del)?vurdering|evaluering|karakter|assessment|evaluation|grad(?:e|ing))(?:en|er|ene)?\\b))"),
