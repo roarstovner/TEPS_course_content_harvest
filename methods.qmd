@@ -2243,7 +2243,10 @@ plan text of the build of 2026-11-30 where one of the new forms could
 apply (600 distinct texts) changes 141: UiB 101, UiT 20, NTNU 16 (a topic
 followed by "(førsteaman. <name>)"), AHO 2, HiMolde 2 (a PhD course's
 guest lecturers, "<name>, Professor of ..., <university>"), each losing
-only staff names, their labels and titles. *Since:* 2026-12-01.
+only staff names, their labels and titles. In the build of 2026-12-02,
+two versions of a course that differed only in these names became one
+plan at UiB (19,003 → 19,001 plans) and at UiT (38,526 → 38,524), in the
+all-courses frame only. *Since:* 2026-12-01.
 
 ## Sections
 

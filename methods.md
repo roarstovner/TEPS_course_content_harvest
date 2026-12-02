@@ -1384,8 +1384,13 @@ U+0095 2,993 times, U+0096 491, U+0092 24, U+0094 20, others rarer.
 marks; reading U+0098 and U+009C as “˜” and “œ”, which put marks in
 titles. *Consequence:* the text of these plans changes only in these
 characters; they get new plan ids, and plans that differed only by them
-merge (the build gives the count). A Leganto type label before such a
-title (“Book”) is now removed like the others. *Since:* 2026-11-29.
+merge: in the teacher-ed frame five pairs of versions of one course
+(NTNU IDRSA1010, MGLU1505-A; UiT ENG-3980, ENG-3981, SAM-3981; NTNU
+2,198 → 2,196 plans, UiT 2,685 → 2,682), so the crosswalk from the
+earlier plan ids maps two ids to one there. The merged plan has the
+text, `source_course_id` and year of its earliest offering, as every
+plan does. A Leganto type label before such a title (“Book”) is now
+removed like the others. *Since:* 2026-11-29.
 
 ## What the text holds
 
@@ -2286,14 +2291,49 @@ their plans get a new plan id. A two-digit chapter of 10-23 with a verse
 of 00-59 that follows only a chapter range without a colon (“Gen 1-11;
 12:10-19”) still goes, a known gap. *Since:* 2026-11-26.
 
+**Module and teacher labels of UiB’s art pages go with their names.**
+The staff labels read more forms: the module label
+“Modulansvarleg/-ansvarlig” as a role; the teacher labels “Lærer:”,
+“Lærar:”, “Lærarar:”, “Undervisar:” and “Gjestelærere:” over a name list
+like “Lærere:” (the whole line; in a flattened lecture schedule, “Lærer:
+<name> 27/1 Det store spranget …”, UiT, only the label and the name, the
+session stays); a name in capitals filling the line after a role and its
+colon (“Emneansvarlig: <NAME>”); “Teachers”, “Module leader”,
+“Lærer/Lærar”, “Undervisar” and “Undervisningspersonale” as headings
+over name lines, a name line that ends in ” - <institution>“; a line
+that is only a name and a title of rank with its field (”<name>,
+professor in textile”, “<name>, førsteamanuensis - skulptur”); and the
+titles “Professor II”, “Førsteaman.”/“Aman.” and “Professor, dr.” before
+a name after any staff label. *Why:* UiB’s art, music and design (KMD)
+pages kept their staff in the module text (a professor’s name in 15 UiB
+plans), and since 2026-12-01 “Utfyllende semesteromtale” goes to course
+content, so the names would reach the sections too. *Rejected:* “lærer”
+as a role anywhere in a line (it is also the verb: “Studenten lærer …”);
+a name in capitals without a colon or with other words on the line
+(headings in capitals: “Focus area: PAINTING”); names in prose (“The
+course series is led by the artists <name> and <name>”, “The primary
+professors leading the workshop are <name> and <name>”): “led by the
+artists” also names the artists a course is about, so these stay, a
+known gap with UiB’s “Guest Professor <NAME> <Name>” and a course
+committee listed by institution (“<name>/<name> (NTNU);”).
+*Consequence:* re-anonymizing every published plan text of the build of
+2026-11-30 where one of the new forms could apply (600 distinct texts)
+changes 141: UiB 101, UiT 20, NTNU 16 (a topic followed by “(førsteaman.
+<name>)”), AHO 2, HiMolde 2 (a PhD course’s guest lecturers, “<name>,
+Professor of …, <university>”), each losing only staff names, their
+labels and titles. In the build of 2026-12-02, two versions of a course
+that differed only in these names became one plan at UiB (19,003 →
+19,001 plans) and at UiT (38,526 → 38,524), in the all-courses frame
+only. *Since:* 2026-12-01.
+
 ## Sections
 
 **Seven canonical sections** are cut from each plan by its headings,
 mapped through one heading table (`R/section_heading_map.R`): course
 content (99 % of plans), learning outcomes (99 %), assessment (99 %),
-teaching methods (95 %), coursework requirements (93 %), prerequisites
+teaching methods (95 %), coursework requirements (94 %), prerequisites
 (54 %) and reading list (23 %), and an eighth that overlaps them,
-practice (19 %; below). Where a section is missing, the coders use the
+practice (17 %; below). Where a section is missing, the coders use the
 whole plan.
 
 **The section is the finest unit the harvest delivers; exam parts and
@@ -2668,7 +2708,11 @@ section it was in (mostly teaching methods). OsloMet’s
 “Praksistilknytning” and “Praksisopplæring”, parts of the subject’s
 Fagplan that reached no section, go to practice only, after the lead
 “Fagplanen sier:”, on pages with sections of their own. Exact headings
-only: not a label with a bare value (“Praksisstudier: Ja”), NTNU’s exam
+only: not a label with a bare value (“Praksisstudier: Ja”; since
+2026-12-01 also a “Praksis” heading over a value of at most three words
+with no length of time, USN’s “Videregående skole” or “1.-7. trinn”,
+which was the whole practice section of 10 pages and now stays in
+teaching methods as one line “Praksis: Videregående skole”), NTNU’s exam
 rows, NTNU’s learning-forms list (a “Praksis” line followed by other
 learning forms, “Utfyllende informasjon:” or “Obligatoriske
 arbeidskrav:”; a practice line opens the copy only before a sentence,
@@ -2680,23 +2724,29 @@ contents or a heading that only mentions practice; a practice part that
 only points to a practice plan (“se egen praksisplan”, “Praksisopplæring
 er nærmere beskrevet i programplanen.”) or says there is none (“Det er
 ingen veiledet praksis i emnet.”, which stays in teaching methods) is no
-section; passed practice as a condition for the exam stays in coursework
-requirements. All courses, not only teacher education. *Why:* practice
-is central to teacher education and other professional programmes, and a
-study of it should not have to find it inside teaching methods; an
-investigation of 2026-11-08 found a practice heading in 40 % of the
-2,653 teacher-education courses of 2025 (25 % with a substantive block;
-12 % of all courses), stable over 2023-2025: HiOF 99 %, NLA 83 %, UiT 70
-% (mostly a pointer), INN 67 %, UiA 60 %, USN 58 % (often a pointer),
-Nord 44 %, OsloMet 24 %. *Rejected:* a flag `has_practice_section` (it
-says that a plan has practice text, not what it says); nothing (practice
-text stays findable only by reading teaching methods); moving the text
-out of teaching methods (the codebook counts practicum as a teaching
-method, and the teaching methods of every plan with practice would
-change meaning). *Consequence:* sections overlap: section lengths summed
-per plan, or shares of a plan’s text in its sections, count practice
-text twice, so such sums leave practice out. No other section changes:
-the copy reads the same blocks. `course_plan` and the plan ids do not
+section (since 2026-12-01 also when the “none” is bound to a semester or
+a part-time course, “Det er ikke veiledet praksis i 7. semester. Se
+nærmere informasjon i programplan for … og Plan for praksis (1-7).”, and
+when it points to the Kompetanseguide, the emnebeskrivelse or emneplan
+for praksis, or nynorsk “elles eigen praksisplan”: the rule had missed
+these wordings at HiOF, NLA, Nord, UiS and USN); passed practice as a
+condition for the exam stays in coursework requirements. All courses,
+not only teacher education. *Why:* practice is central to teacher
+education and other professional programmes, and a study of it should
+not have to find it inside teaching methods; an investigation of
+2026-11-08 found a practice heading in 40 % of the 2,653
+teacher-education courses of 2025 (25 % with a substantive block; 12 %
+of all courses), stable over 2023-2025: HiOF 99 %, NLA 83 %, UiT 70 %
+(mostly a pointer), INN 67 %, UiA 60 %, USN 58 % (often a pointer), Nord
+44 %, OsloMet 24 %. *Rejected:* a flag `has_practice_section` (it says
+that a plan has practice text, not what it says); nothing (practice text
+stays findable only by reading teaching methods); moving the text out of
+teaching methods (the codebook counts practicum as a teaching method,
+and the teaching methods of every plan with practice would change
+meaning). *Consequence:* sections overlap: section lengths summed per
+plan, or shares of a plan’s text in its sections, count practice text
+twice, so such sums leave practice out. No other section changes: the
+copy reads the same blocks. `course_plan` and the plan ids do not
 change. *Since:* 2026-11-11 (user decision).
 
 **VID: topics join course content, practicum facts join teaching
@@ -2878,7 +2928,12 @@ with the block, 1,054 gain prerequisite text (524 plans; in about 231
 the page’s own prerequisites were empty). Some admission rules written
 as credits stay, as elsewhere (“For opptak stilles det krav om 30
 studiepoeng … i pedagogikk.”). `course_plan` and the plan ids do not
-change. *Since:* 2026-11-05.
+change. *Since:* 2026-11-05. Nord’s English pages name the block “Access
+regulation” (195 pages) and are read the same way since 2026-12-01: 12
+pages (5 courses) gain or extend prerequisites (“SPO1311 Game Lab 2”,
+“Students must have passed the course BIO5036 …”), and the admission
+text (“Only for students accepted at the Bachelor program Film and TV
+production”) stays out as before.
 
 **PHS: attendance and feedback on coursework go to coursework
 requirements, the workload out of the sections, the portfolio’s final
@@ -3663,6 +3718,34 @@ ny oppgave til angitt frist.”, Steiner). *Why:* the sections audit of
 2026-11-08 found them at each; they are extraneous text that does not
 hide the design. *Rejected:* a rule per wording (user 2026-11-11: not
 crucial, and the code should stay short). *Since:* 2026-11-11.
+
+**UiB: “Utfyllende kursomtale” is teaching methods, “Utfyllende
+semesteromtale” course content.** Two UiB fields were in no section. The
+ph.d. courses’ “Utfyllende kursomtale” (366 pages), after “Kursinnhold”,
+mostly says how the course is run (seminars, lectures, hours,
+attendance; about 60% of its pages), at times describes the content
+(about 30%: “GCP er ein internasjonal etikk og vitskapleg
+kvalitetsstandard …”, a meta-analysis course’s “Objectives” and
+“Content”); these pages have no other teaching heading. KMD’s
+“Utfyllende semesteromtale” (274 pages, from 2022) describes the module
+taught that semester (its theme, focus area and work), next to the
+course’s own “Mål og innhold”. *Why:* found among the unmapped headings
+with plan text while fixing the section errors the coding project’s
+quality check of the 2026-12-01 hand-over reported. *Rejected:* course
+content for both, as FHS’s “Utfyllende informasjon om emnet” (the ph.d.
+pages would keep no teaching methods while their content text is already
+under “Kursinnhold”); leaving them in no section (loses the teaching
+methods of the ph.d. courses and the module descriptions); a sentence
+rule per wording. *Consequence:* of 557 pages (70 courses), 313 gain
+teaching methods and 17 longer, 203 longer course content, 83 gain
+coursework requirements (the attendance lines, “Participation in
+lectures (requirement 80 % attendance)”, move there as from any teaching
+text); a content description in the ph.d. field is teaching methods, and
+a teaching sentence in the module text course content, known deviations
+of the kind below. The notice “Utfyllande semesteromtale for komande
+semester vil bli publisert så snart som råd er.” (36 pages) and “Sjå den
+engelske kursomtalen.” are placeholders. `course_plan` and the plan ids
+do not change. *Since:* 2026-12-01.
 
 **A mixed paragraph under a mapped heading stays with its heading, a
 known deviation from the spec.** The spec files text by meaning,
