@@ -2386,7 +2386,9 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 # praksis i emnet.", "Det er ikkje knytt praksis til emnet.", "Det er ikke
 # veiledet praksis i 7. semester (høst). Se nærmere informasjon i programplan
 # for ... og Plan for praksis (1-7).", hiof; "Det inngår ingen praksis i
-# deltidskurset dette semesteret.", uis) or points
+# deltidskurset dette semesteret.", uis; "Ingen praksis ut over obligatorisk
+# praksis knyttet til 3. studieår i utdanningen", nord: the programme's
+# practice, in plans of its own) or points
 # to the practice plan ("Se praksisplan for MGLU5.", "Her henvises til egen
 # praksisplan for grunnskolelærerutdanningen.", "Sjå relevante
 # læringsutbytteformuleringar og elles eigen praksisplan.", "For studenter i
@@ -2400,7 +2402,8 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 .no_practice_regex <- local({
   none <- paste0("(?:det (?:er|inngår) |for årstudium inngår )?(?:ingen|ikke|ikkje)(?: knytt(?:et)?)? (?:veiled(?:et|a) |rettleidd )?",
                  "praksis(?:studier|opplæring)?(?: (?:er )?(?:knytt(?:et)? )?(?:(?:til|i) (?:dette )?(?:emnet|studiet|deltidskurset ",
-                 "dette semesteret)|(?:(?:til|i) )?\\d+\\. ?semester(?: \\(\\w+\\))?))?|ingen krav til praksis")
+                 "dette semesteret)|(?:(?:til|i) )?\\d+\\. ?semester(?: \\(\\w+\\))?|",
+                 "ut ?over obligatorisk praksis knytt(?:et)? til \\d+\\. studieår(?: i utdanningen)?))?|ingen krav til praksis")
   pointer <- paste0("(?:for (?:nærm\\w+ )?info(?:rmasjon)? om praksis\\w*,? )?(?:for )?(?:studen\\w+ (?:i|på|som) [^:.\\n]{0,80}?(?:[:,]| -) ?)?(?:",
                     "(?:se|sjå|seg)[ \\u00a0](?:også |i )?(?:relevante læringsutbytteformuler\\w+ og ell?er?s )?|",
                     "(?:her |det )?henvises (?:ellers )?til |(?:studen\\w+ som [^.\\n]{0,80}?)?følg(?:er|jer) )",

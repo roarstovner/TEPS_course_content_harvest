@@ -1086,7 +1086,9 @@ test_that("practice: a Praksis line in teaching methods, oslomet's headings, no 
                  "Sjå \"Kompetanseguide for praksis\" og emnebeskriving for praksis.",
                  "Se i Kompetanseguiden for nærmere beskrivelse av praksis.", "Det er ingen praksis 5.semester.",
                  "Det inngår ingen praksis i deltidskurset dette semesteret.",
-                 "Krav om tilstedeværelse i praksis fremgår av emneplanen for praksis.")) {
+                 "Krav om tilstedeværelse i praksis fremgår av emneplanen for praksis.",
+                 # 2026-12-05: the programme's practice, not the course's (nord)
+                 "Ingen praksis ut over obligatorisk praksis knyttet til 3. studieår i utdanningen")) {
     s <- sections_of(sprintf("<main><h2>Praksis</h2><p>%s</p></main>", none), html_cfg())
     expect_false("practice" %in% names(s))
     # usn's pointers alone are placeholders and make no section (2026-11-29)

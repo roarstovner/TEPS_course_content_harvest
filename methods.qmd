@@ -2646,7 +2646,12 @@ ikke veiledet praksis i 7. semester. Se nærmere informasjon i programplan
 for ... og Plan for praksis (1-7).", and when it points to the
 Kompetanseguide, the emnebeskrivelse or emneplan for praksis, or nynorsk
 "elles eigen praksisplan": the rule had missed these wordings at HiOF, NLA,
-Nord, UiS and USN); passed practice as a condition for the exam
+Nord, UiS and USN; since 2026-12-05 also when the "none" excepts the
+programme's compulsory practice, which has plans of its own, Nord's "Ingen
+praksis ut over obligatorisk praksis knyttet til 3. studieår i utdanningen",
+the whole practice part of 15 plans of the research-project courses PED2002
+and PED2003, 2019-2026, left in on 2026-12-01 because it names practice);
+passed practice as a condition for the exam
 stays in coursework requirements. All courses, not only teacher education.
 *Why:* practice is central to teacher education and other professional
 programmes, and a study of it should not have to find it inside teaching
