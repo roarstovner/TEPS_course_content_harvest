@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Practice: Nord 'Ingen praksis ut over obligatorisk praksis knyttet til 3. studieår' is a none-line (PED2002/PED2003, 15 plans) (#662)
 - Current-year plan coverage: gaps that are not site limits (#585)
 - Anonymizer: UiB KMD module text keeps staff names ('Emneansvarlig: DAVID RYCH', 'Modulansvarleg: Luz María Sánchez Cardona', 'Teachers: Herbert Wiegand ...') (#661)
 - Sections: unmapped/mis-mapped headings found in the 2026-12-01 review: hvl 'Obligatoriske læringsaktiviteter' -> teaching_methods via substring; nord English 'Access regulation' (195 pages); uib 'Utfyllende kursomtale' (366) / 'Utfyllende semesteromtale' (274) (#660)
