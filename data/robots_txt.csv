@@ -19,7 +19,7 @@ uis,www6.uis.no,2026-10-16,200,,/,/ansatt/,"The PDF archive of course plans (/St
 usn,www.usn.no,2026-10-16,200,5,,,"Disallows search, tag URLs and about 2,860 single files under /getfile.php/; blocks SemrushBot"
 uit,uit.no,2026-10-16,200,,,,"Disallows /Content/, staff pages and print views; none under /utdanning/"
 nmbu,www.nmbu.no,2026-10-16,200,,,,Allows everything
-samas,samas.no,2026-10-16,200,,,,Drupal defaults; Crawl-delay 10 only for Scrapy. Not harvested (strategy noop)
+samas,samas.no,2026-12-07,200,,,,Drupal defaults; Crawl-delay 10 only for Scrapy. Not harvested (strategy noop)
 steiner,www.steinerhoyskolen.no,2026-10-16,200,,/dokumenter/,,"The five subject PDFs (/dokumenter/laerer-bachelor-*), which the harvests up to 2026-10 fetched; also disallows /publikasjoner/"
 steiner,cdn.prod.website-files.com,2026-11-15,403,,,,"No robots.txt (S3 AccessDenied, as for a missing key): nothing disallowed (RFC 9309, 4xx). Webflow's file CDN, where Steiner's subject PDFs are since 2026-11 (the wrapper pages under /dokumenter/ link there)"
 kristiania,www.kristiania.no,2026-10-16,200,,,,Disallows /episerver
@@ -45,4 +45,18 @@ nski,drive.google.com,2026-11-20,200,1,/,/file /fileview /document,"Disallows ev
 nski,drive.usercontent.google.com,2026-11-20,200,,/,,"Disallows everything: Google Drive file downloads, where NSKI's study plan PDFs would be fetched from"
 nski,docs.google.com,2026-11-20,200,1,/,/document,"Disallows everything but listed paths (/document, /spreadsheet, /presentation, /forms and others); Crawl-delay 1. A Google Doc linked from NSKI's Bachelor i regi page (the admission test, not a plan); its /export redirects to doc-*-docstext.googleusercontent.com"
 barrattdue,barrattdue.no,2026-11-20,200,,,,Yoast (WordPress) default: nothing disallowed; names /sitemap_index.xml
+hlt,hlt.no,2026-12-07,200,,/wp-content/,,"WordPress: disallows /wp-admin/, /wp-content/ and /wp-includes/. HLT's course catalogues (one PDF per year, 2021/22-2026/27) are under /wp-content/uploads/"
+ansgar,ansgarhoyskole.no,2026-12-07,200,,,,"Disallows /admin/ and /er/ (allowing /er/functions/)"
+ansgar,ansgarskolenno-my.sharepoint.com,2026-12-07,200,,/,,"Disallows everything: Ansgar's study-plan PDFs from 2021/22 on are SharePoint sharing links on this host (those up to 2020/21 are under ansgarhoyskole.no/file/)"
+noroff,www.noroff.no,2026-12-07,200,,,,"Joomla defaults (/administrator/, /cache/, /components/, /modules/, /plugins/ and others)"
+hfy,hfy.no,2026-12-07,200,10,,,"Disallows /actions/; Crawl-delay 10; blocks AI and SEO crawlers by name (GPTBot, ClaudeBot, CCBot, AhrefsBot and others)"
+hgut,hgut.no,2026-12-07,200,,,,"Yoast (WordPress) default: nothing disallowed; names /sitemap_index.xml"
+krus,www.krus.no,2026-12-07,200,,/*.pdf?properties=*,,"Sitevision defaults: print views, bookmark and session query parameters, PDF property views"
+nbi,barnebokinstituttet.no,2026-12-07,200,,,,"Yoast (WordPress) default: nothing disallowed; names /sitemap_index.xml"
+nhfh,nhfh.no,2026-12-07,200,,,,"Yoast (WordPress) default: nothing disallowed; names /sitemap_index.xml"
+hfdk,www.hfdk.no,2026-12-07,200,,,,"Names /sitemap.xml only: nothing disallowed"
+bas,bas.org,2026-12-07,200,,,,"WordPress: disallows /wp-admin/; names /sitemap_index.xml"
+gestalt,gestalt.no,2026-12-07,200,,,,"Disallows /404; names /sitemap.xml"
+skrivekunst,www.skrivekunst.no,2026-12-07,200,,,,"WordPress: disallows /wp-admin/ and /wp-content/uploads/wpforms/; names /wp-sitemap.xml"
+hfy,s3-gustav.imgix.net,2026-12-07,200,,,,"Allows everything: the imgix CDN that serves HfY's study-plan PDFs"
 ,web.archive.org,2026-10-16,404,,,,"No robots.txt: nothing disallowed. The Wayback Machine (R/wayback.R), not used by the harvest"
