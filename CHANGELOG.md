@@ -107,6 +107,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Skrivekunstakademiet (1410): one course (#677)
+- LIMPI (1412): website not found (#676)
+- Norsk Gestaltinstitutt (1405): programme plan PDF only (#675)
+- Høyskolen for dansekunst (8254): one 2016 programme PDF (#674)
+- Bergen Arkitekthøgskole (8243): programme plan only (#673)
+- Norges Høyskole for Helsefag (1406): no course plans found (#672)
+- Norsk barnebokinstitutt (1401): programme plans without DBH codes (#671)
+- KRUS (1302): no public course plans (#670)
+- Høgskulen for grøn utvikling (8247): no course plans under DBH codes (#669)
+- Noroff (1409): no public course plans found (#668)
+- Ansgar høyskole (8232): harvest the PDFs up to 2020/21; ask for the SharePoint-hosted plans 2021/22-2025/26 (#666)
+- HLT – Høyskolen for ledelse og teologi (8248): ask permission for the course-catalogue PDFs under /wp-content/ (#665)
 - Practice: Nord 'Ingen praksis ut over obligatorisk praksis knyttet til 3. studieår' is a none-line (PED2002/PED2003, 15 plans) (#662)
 - Current-year plan coverage: gaps that are not site limits (#585)
 - Anonymizer: UiB KMD module text keeps staff names ('Emneansvarlig: DAVID RYCH', 'Modulansvarleg: Luz María Sánchez Cardona', 'Teachers: Herbert Wiegand ...') (#661)
