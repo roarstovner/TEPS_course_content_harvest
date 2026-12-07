@@ -468,11 +468,12 @@ harvest_noop <- function(df, config) {
 # --- Strategy: cohort_plans ---
 # A plan per programme cohort: HTML course pages of some cohorts, and the
 # programme study plans as PDFs, each split by course heading; an offering
-# takes the plan of the cohort that has the course in its semester.
-# Used by: ldh
+# takes the plan of the cohort that has the course in its semester. The
+# config's `plan_index` gives the index (cohort_plan_match()).
+# Used by: ldh, hfy (the study plans in force only)
 
 harvest_cohort_plans <- function(df, config) {
-  index <- ldh_plan_index()
+  index <- config$plan_index(config)
   m <- cohort_plan_match(df$course_code, semester_term(df$year, df$semester_name), index)
   df$url <- index$url[m]
   pdf <- !is.na(m) & !is.na(index$text[m])
@@ -610,5 +611,64 @@ ldh_pdf_courses <- function(pdf, url) {
                    start = as.integer(start), k1 = if (length(k)) as.integer(min(k)) else NA_integer_,
                    k2 = if (length(k)) as.integer(max(k)) else NA_integer_, url = url, text = text)
   }))
+  out[!duplicated(out$code), ]
+}
+
+# HfY: the courses of the study plans (PDFs on the imgix CDN) linked from each
+# programme page, the links on /studieprogram to /bachelor-... or /master-...
+# Only the plans in force are on the site, so an entry holds every term
+# (start 0, k1 NA; the harvest asks only for the latest DBH year,
+# plan_years = "current"). The PDFs' bytes are attribute `pdfs`, by URL.
+# Checked 2026-12-07: two programmes, four PDFs.
+hfy_plan_index <- function(delay = 10, root = "https://hfy.no") {
+  links <- function(page, keep) {
+    polite_pause(delay)
+    href <- xml2::url_absolute(rvest::html_attr(rvest::html_elements(site_html(page), "a[href]"), "href"), page)
+    unique(href[grepl(keep, href, perl = TRUE)])
+  }
+  programmes <- links(paste0(root, "/studieprogram"), paste0("^", root, "/(bachelor|master)-[^/#?]+$"))
+  urls <- unique(unlist(lapply(programmes, links, keep = "(?i)\\.pdf$")))
+  pdfs <- list()
+  out <- dplyr::bind_rows(lapply(urls, function(url) {
+    polite_pause()
+    bytes <- tryCatch(httr2::resp_body_raw(site_perform(site_request(url))), error = function(e) NULL)
+    courses <- if (!is.null(bytes)) hfy_pdf_courses(bytes, url)
+    if (!NROW(courses)) return(NULL)
+    pdfs[[url]] <<- bytes
+    courses
+  }))
+  message("HfY: ", nrow(out), " courses in ", length(pdfs), " of ", length(urls), " study plans of ",
+          length(programmes), " programmes")
+  if (!nrow(out)) stop("no course plan found at ", root)
+  structure(out, pdfs = pdfs)
+}
+
+# HfY: the courses of a study plan (a PDF's bytes, or its pages' text), each
+# from its heading, "BPL1001 – Realfaglige redskap (10 studiepoeng)" or
+# "11.1 Emneplan ITB1000 Realfaglige redskap" (not a line of the table of
+# contents, which ends in a page number), to the next heading or the end of
+# the plan (the courses come last). Without the page numbers, a page's first
+# or last line that holds only a number, and the heading's section number.
+# A code that a plan has twice keeps the first.
+hfy_pdf_courses <- function(pdf, url) {
+  pages <- if (is.character(pdf)) pdf else tryCatch(pdftools::pdf_text(pdf), error = function(e) character())
+  pages <- vapply(strsplit(pages, "\n"), function(l) {
+    full <- which(nzchar(trimws(l)))
+    edge <- full[c(1, length(full))]
+    paste(l[!(seq_along(l) %in% edge & grepl("^\\s*\\d{1,3}\\s*$", l))], collapse = "\n")
+  }, character(1))
+  lines <- unlist(strsplit(paste(pages, collapse = "\n"), "\n"))
+  m <- stringr::str_match(lines, "^\\s*(?:\\d+(?:\\.\\d+)+\\s+Emneplan\\s+([A-Z]{3}\\d{4})\\b|([A-Z]{3}\\d{4})\\s+[–-]\\s+\\S)")
+  head <- which(!is.na(m[, 1]) & !grepl("\\s\\d{1,3}\\s*$", lines))
+  if (!length(head)) return(tibble::tibble(code = character(), start = integer(), k1 = integer(),
+                                           k2 = integer(), url = character(), text = character()))
+  end <- c(head[-1] - 1L, length(lines))
+  text <- vapply(seq_along(head), function(j) {
+    sec <- sub("\\s+$", "", lines[head[j]:end[j]])
+    sec[1] <- sub("^\\s*\\d+(?:\\.\\d+)+\\s+", "", sec[1])
+    stringr::str_trim(stringr::str_replace_all(paste(sec, collapse = "\n"), "\\n{3,}", "\n\n"))
+  }, character(1))
+  out <- tibble::tibble(code = dplyr::coalesce(m[head, 2], m[head, 3]), start = 0L, k1 = NA_integer_,
+                        k2 = NA_integer_, url = url, text = text)
   out[!duplicated(out$code), ]
 }

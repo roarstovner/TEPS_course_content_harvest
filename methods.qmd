@@ -459,6 +459,22 @@ second-year course the plan of the cohort that takes it a year later);
 leaving the PDFs out, which would leave every master's course without a
 plan. *Since:* 2026-11-20.
 
+**Høyskolen for yrkesfag (DBH code 1413) joins the frame, with the plans in
+force only.** Configured on 2026-12-07 as `hfy`, after a probe of the DBH
+institutions not yet harvested (user decision 2026-12-07). *Why:* it adds a
+vocational college's two bachelor programmes (construction-site management;
+technical building installations), whose course plans are public, written
+out under their DBH codes in the programmes' study plans (PDFs), as LDH's.
+*Consequence:* the site shows only the study plans in force, so HfY is
+harvested once in every academic year as the other current-plan sites, and
+its offerings before 2026/27 (DBH has HfY from 2020) have no plan; every
+offering of a code takes the plan its code has in the PDFs (LDH's strategy
+with an index of its own, without cohorts). In the PDFs of 2026-12-07, 23 of
+DBH's 30 codes of 2026 have a plan (none for BPL2003-BPL2008 and ITB4001,
+which no PDF names). Its pilot and full harvest wait for the pilot audits
+(below). *Rejected:* none; the site has no earlier versions. *Since:*
+2026-12-07.
+
 **Samas is excluded:** its website's course codes do not match DBH, and the
 teacher education courses are described only in programme PDFs (decided 2026-02).
 

@@ -65,6 +65,11 @@
 #          JSON, vid_plan_html()). Its `selector` and `facts` name elements
 #          of that HTML.
 #
+# plan_index: function(config) giving the plans of the strategy "cohort_plans"
+#          (harvest_cohort_plans()): a row per course and cohort, with the
+#          plan's text where it came from a PDF. ldh_plan_index(),
+#          hfy_plan_index().
+#
 # robots_permission: the institution's permission to harvest paths its
 #                robots.txt disallows for all user agents, recorded as
 #                "granted YYYY-MM-DD by <who> (<what>)". Without one, the
@@ -1127,6 +1132,7 @@ institution_configs <- list(
     # split by course heading; an offering takes the cohort that has the
     # course in its semester (harvest_cohort_plans(), ldh_plan_index())
     strategy = "cohort_plans",
+    plan_index = function(config) ldh_plan_index(),
     # A course page: the title, the cohort ("Gjelder BIS25"; the anonymizer
     # drops it, .anon_ldh(), 2026-11-21), the facts box and the plan; not the
     # breadcrumb, the facts box's copy in the sidebar and the publication dates
@@ -1158,6 +1164,27 @@ institution_configs <- list(
                          "krav til forkunnskaper" = ".admission"),
     section_text_header = paste0("^\\s*(?:Engelsk (?:emne)?navn|Studiepoeng|Semester|Undervisningsspråk|",
                                  "Krav til forkunnskaper|Emnekode og emnenavn|Studieprogrammet emnet|inngår i)\\b")
+  ),
+
+  hfy = list(
+    code = "1413",
+    # the courses of the study plans in force (PDFs on s3-gustav.imgix.net)
+    # linked from the programme pages, split by course heading
+    # (hfy_plan_index(), hfy_pdf_courses()); the offerings of the latest DBH
+    # year take their code's plan
+    strategy = "cohort_plans",
+    plan_index = function(config) hfy_plan_index(config$request_delay),
+    plan_years = "current",
+    request_delay = 10,   # hfy.no's robots.txt: Crawl-delay 10
+    section_strategy = "text",
+    # the plans' headings the heading map has only as parts of a longer one
+    section_headings = c("eksamen og vurdering" = "assessment", "hjelpemidler til vurdering/eksamen" = "assessment",
+                         "arbeidskrav for emnet" = "coursework_requirements", "litteraturliste" = "reading_list"),
+    # after the heading, the metadata lines: "Studieprogram: ...",
+    # "Undervisningsspråk: ..." (byggeplassledelse) or a table of code, name,
+    # programme, credits and language (bygningsinstallasjoner)
+    section_text_header = paste0("^(?:Studieprogram(?:met emnet inngår i)?|Undervisningsspråk|Emnekode|",
+                                 "Emnenavn|Studiepoeng)(?:\\s*:|\\s{2,})")
   ),
 
   samas = list(

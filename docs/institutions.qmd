@@ -485,6 +485,20 @@ course in its term (`cohort_plan_match()`; the rule is in
 `data/data_notes.md`, LDH). The course pages are fetched as pages; a PDF's
 course is stored as its text, with the PDF's bytes on its first row.
 
+**HfY.** Høyskolen for yrkesfag shows only the plans in force, in its two
+programmes' study plans: PDFs on `s3-gustav.imgix.net` linked from each
+programme page (`https://hfy.no/bachelor-i-byggeplassledelse`, found on
+`/studieprogram`; checked 2026-12-07). They write each course out under a
+heading line, "BPL1001 – Realfaglige redskap (10 studiepoeng)" followed by
+"Studieprogram:" and "Undervisningsspråk:", or "11.1 Emneplan ITB1000
+Realfaglige redskap" followed by a table of code, name, programme, credits
+and language; the courses come last in each PDF. It uses LDH's strategy with
+its own index (`plan_index`): `hfy_plan_index()` reads the programme pages
+and every linked PDF, each harvest anew, and `hfy_pdf_courses()` splits a PDF
+(a course runs to the next heading or the end, without the page numbers and
+the table of contents' lines); every offering of a code takes its plan.
+hfy.no asks a Crawl-delay of 10 seconds; the PDFs' host none.
+
 **USN.** The URL holds a version number that metadata cannot give:
 `https://www.usn.no/studier/studie-og-emneplaner/#/emne/{CODE}_{VERSION}_{YEAR}_{SEMESTER}`.
 Each version (1, 2, 3, …) is a revision valid for a range of years, and an

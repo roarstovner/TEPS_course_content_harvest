@@ -354,10 +354,13 @@ study-plan PDFs split into courses), `json_extract` (NLA: the plan in
 the page’s JSON), `shadow_dom` (USN) and `noop` (Samas: nothing to
 fetch). A site like one of them needs a strategy function of its own in
 `R/harvest_strategies.R`, modelled on it, and a case in the `switch()`
-of `harvest_institution()` (`R/harvest.R`). Years published only as
-PDFs, next to HTML pages for later years, are left out until such a
-function exists: set the oldest year to the first HTML year and note the
-rest in `data/data_notes.qmd`.
+of `harvest_institution()` (`R/harvest.R`). Study-plan PDFs that write
+each course out under its code need only an index for `cohort_plans`,
+the config’s `plan_index` (HfY: `hfy_plan_index()`, the PDFs linked from
+the programme pages, and `hfy_pdf_courses()`, which splits one). Years
+published only as PDFs, next to HTML pages for later years, are left out
+until such a function exists: set the oldest year to the first HTML year
+and note the rest in `data/data_notes.qmd`.
 
 **A missing plan comes as a normal page.** A site that answers a year
 without a plan with a page that says so (NTNU: “Det finnes ingen

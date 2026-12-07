@@ -75,7 +75,7 @@ that no heading on the page names</td>
 </tr>
 <tr>
 <td><code>text</code></td>
-<td>usn, steiner (+ the fallback, e.g. uis PDF plans)</td>
+<td>usn, steiner, hfy (+ the fallback, e.g. uis PDF plans)</td>
 <td>Heading-shaped lines in <code>extracted_text</code>; skips the title
 and facts box and a table of contents (“Innholdsfortegnelse”, usn), and
 a line repeating one of its entries is a heading, so an unmapped one

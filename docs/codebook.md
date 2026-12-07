@@ -1009,6 +1009,12 @@ teaching_methods).</td>
 <td style="text-align: left;">DBH code 8234</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>hfy</code></td>
+<td style="text-align: left;">Høyskolen for yrkesfag</td>
+<td style="text-align: left;">project</td>
+<td style="text-align: left;">DBH code 1413</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>himolde</code></td>
 <td style="text-align: left;">Høgskolen i Molde, vitenskapelig høgskole
 i logistikk</td>

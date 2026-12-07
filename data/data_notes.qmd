@@ -311,6 +311,16 @@ Figures are in the tables above; the notes say why.
 
 ---
 
+### HfY (Høyskolen for yrkesfag)
+
+- Added 2026-12-07 (all-courses frame); its pilot and full harvest wait. Only the plans in force are published (`plan_years = "current"`; see "Year coverage"): no plan for offerings before the academic year of the first harvest (2026/27; DBH has HfY from 2020)
+- The course plans are in the programmes' study plans, PDFs on `s3-gustav.imgix.net` linked from the programme pages (`/bachelor-i-byggeplassledelse`, `/bachelor-i-ledelse-av-tekniske-og-baerekraftige-bygningsinstallasjoner`, found on `/studieprogram`). Each PDF is split by course heading ("BPL1001 – Realfaglige redskap (10 studiepoeng)", "11.1 Emneplan ITB1000 Realfaglige redskap"; `hfy_pdf_courses()`), and an offering takes its code's plan (`strategy = "cohort_plans"`, `hfy_plan_index()`). The split text is the raw data; a run keeps each PDF's bytes on the first row its text joined to (`pdf`), as LDH's. Byggeplassledelse has three PDFs (the general part, without course plans; the fagskole part, BPL1001-BPL2002; the innfasing part, BPL2009-BPL3002), bygningsinstallasjoner one (the whole plan, linked as "2024")
+- In the PDFs of 2026-12-07, 23 of DBH's 30 codes of 2026 have a plan; none for BPL2003-BPL2008, which the plan in force does not have (its courses after BPL2002 are BPL2009, BPL3001 and BPL3002; DBH registers BPL2003-BPL2008 in spring 2026), and ITB4001, which no PDF names
+- A course is read as text after its metadata lines ("Studieprogram:", "Undervisningsspråk:"; ITB's table of code, name, programme, credits and language; `section_text_header`). Its headings "Eksamen og vurdering", "Hjelpemidler til vurdering/eksamen", "Arbeidskrav for emnet" and "Litteraturliste" are mapped in the config (`section_headings`); on the 23 plans of 2026-12-07 each has course content, learning outcomes and assessment, 22 coursework requirements (BPL3001 has none) and 22 a reading list. No staff names in the plans read
+- robots.txt (hfy.no, read 2026-12-07) asks a Crawl-delay of 10 seconds (`request_delay = 10`) and disallows `/actions/`, which the harvest does not request; s3-gustav.imgix.net disallows nothing
+
+---
+
 ### HiOF (Ostfold University College)
 
 - A plan sits in a faculty or department folder that DBH does not give, and a course no longer taught moves to `historiske-emner/` (`docs/institutions.md`); since 2026-10-21 `resolve_urls_hiof_batch()` reads the folder listings of the harvested years, where before only the teacher-education folders were built (11 of the 2026-10-17 pilot's 100 course-years had a page; 50 after the re-harvest of 2026-10-21). The selector lists fallbacks for the old and new page layouts
