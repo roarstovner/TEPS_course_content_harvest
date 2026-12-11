@@ -8,6 +8,7 @@
   import { share } from '../data/trend.js'
   import { num, pct } from './format.js'
   import { t as tr } from './i18n.js'
+  import Segmented from './Segmented.svelte'
 
   let { model, s = $bindable(), meta, worker, plansReady, planSections, onpick } = $props()
 
@@ -138,46 +139,55 @@
 </script>
 
 <div class="trend terms">
-  <div class="trendbar">
+  <div class="viewhead">
+    <h2>{tr('view.terms')}</h2>
     <label
       >{tr('tl.list')} <select value={name} onchange={(e) => (s.tl = e.currentTarget.value)} disabled={!names.length}>
         {#each names as n (n)}<option value={n}>{n}</option>{/each}
       </select></label
     >
-    {#if list}<input class="lname" value={name} aria-label={tr('tl.name')} onchange={(e) => rename(e.currentTarget.value)} />{/if}
-    <button class="link" onclick={newList}>{tr('tl.new')}</button>
-    <button class="link" onclick={() => fileInput.click()}>{tr('tl.import')}</button>
+    {#if list}<input class="lname" value={name} aria-label={tr('tl.name')} title={tr('tl.name')} onchange={(e) => rename(e.currentTarget.value)} />{/if}
+    <button class="dlbutton" onclick={newList}>{tr('tl.new')}</button>
+    <button class="dlbutton" title={tr('tl.yamlTitle')} onclick={() => fileInput.click()}>{tr('tl.import')}</button>
     <input type="file" accept=".yaml,.yml,text/yaml" hidden bind:this={fileInput} onchange={(e) => (e.currentTarget.files[0] && importFile(e.currentTarget.files[0]), (e.currentTarget.value = ''))} />
     {#if list}
-      <button class="link" onclick={exportYaml}>{tr('tl.exportYaml')}</button>
-      <button class="link" onclick={remove}>{tr('tl.delete')}</button>
+      <button class="dlbutton" title={tr('tl.yamlTitle')} onclick={exportYaml}>{tr('tl.exportYaml')}</button>
+      <button class="dlbutton" onclick={remove}>{tr('tl.delete')}</button>
     {/if}
   </div>
-  <p class="note sub">{tr('tl.scope')}</p>
-  <p class="note sub">
-    {tr('tl.intro1')} <code>dybdelæring OR "deep learning"</code>{tr('tl.intro2')}{#if !stored}<strong class="fail">{tr('sc.notStored')}</strong
-      >{/if}{tr('tl.intro3')} <code>LK20_terms.yaml</code>.
+  <p class="def">
+    {s.tval === 'count' ? tr('tl.defCount') : tr('tl.defShare')}{#if matrix}{' '}{tr('tl.darkest', { v: s.tval === 'count' ? num(top) : pct(top, 1) })}{/if}
+    {tr('tl.stored')}{#if !stored}{' '}<strong class="fail">{tr('sc.notStored')}</strong>{/if}
   </p>
+  <p class="scope">{tr('tl.scope')}</p>
   {#if error}<p class="fail" role="alert">{error}</p>{/if}
 
   {#if !list}
     <p class="hint">{tr('tl.none')}</p>
   {:else}
     {#if terms.length}
-      <h3>{tr('tl.head')}</h3>
       <div class="trendbar">
-        <span class="note">{tr('tl.rows')}</span>
-        <label><input type="radio" bind:group={s.trows} value="all" /> {tr('tl.term')}</label>
-        <label><input type="radio" bind:group={s.trows} value="inst" /> {tr('tl.termInst')}</label>
-        <span class="note">{tr('tl.cells')}</span>
-        <label><input type="radio" bind:group={s.tval} value="share" /> {tr('tl.share')}</label>
-        <label><input type="radio" bind:group={s.tval} value="count" /> {tr('tl.cy')}</label>
+        <Segmented
+          label={tr('tl.rows')}
+          name="trows"
+          options={[
+            ['all', tr('tl.term')],
+            ['inst', tr('tl.termInst')],
+          ]}
+          bind:value={s.trows}
+        />
+        <Segmented
+          label={tr('tl.cells')}
+          name="tval"
+          options={[
+            ['share', tr('tl.share')],
+            ['count', tr('tl.cy')],
+          ]}
+          bind:value={s.tval}
+        />
         {#if running || !ready}<span class="note">{tr('tl.running', { n: terms.length })}</span>{/if}
         <button class="dlbutton" onclick={exportCsv} disabled={!matrix}>{tr('sc.export')}</button>
       </div>
-      <p class="note sub">
-        {tr('tl.heatIntro')} {#if s.tval === 'count'}{num(top)}{:else}{pct(top, 1)}{/if}. {tr('tl.click')}
-      </p>
       {#if matrix}
         <div class="heatwrap">
           <table class="heat">
@@ -204,7 +214,7 @@
                           <button
                             class="cell"
                             style:--p={shade(v)}
-                            title={tip}
+                            title="{tip}. {tr('x.list')}"
                             aria-label={tip}
                             onclick={() => onpick({ q: r.t.query, inst: r.inst, y: p.year })}>{cellText(v)}</button
                           >
@@ -229,7 +239,7 @@
             <tr>
               <td><input value={t.label} placeholder={t.id} aria-label={tr('tl.label')} onchange={(e) => edit(i, 'label', e.currentTarget.value)} /></td>
               <td>
-                <input class="q" value={t.query} aria-label={tr('tl.query')} aria-invalid={!!err} title={err?.message ?? ''} onchange={(e) => edit(i, 'query', e.currentTarget.value)} />
+                <input class="q" value={t.query} placeholder={'dybdelæring OR "deep learning"'} aria-label={tr('tl.query')} aria-invalid={!!err} title={err?.message ?? tr('tl.queryTitle')} onchange={(e) => edit(i, 'query', e.currentTarget.value)} />
               </td>
               <td><button class="link" onclick={() => drop(i)} aria-label={tr('tl.removeAria', { t: t.label || t.id })}>{tr('tl.remove')}</button></td>
             </tr>
@@ -237,8 +247,8 @@
         </tbody>
       </table>
       <div class="trendbar">
-        <button class="link" onclick={() => addTerm()}>{tr('tl.add')}</button>
-        {#if s.q.trim()}<button class="link" onclick={() => addTerm(s.q.trim())}>{tr('tl.addQ')}</button>{/if}
+        <button class="dlbutton" onclick={() => addTerm()}>{tr('tl.add')}</button>
+        {#if s.q.trim()}<button class="dlbutton" onclick={() => addTerm(s.q.trim())}>{tr('tl.addQ')}</button>{/if}
       </div>
     </details>
   {/if}

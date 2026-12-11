@@ -10,6 +10,7 @@
   import { num, segments, segmentsIn } from './format.js'
   import { local, t } from './i18n.js'
   import PlanText from './PlanText.svelte'
+  import Segmented from './Segmented.svelte'
 
   let { model, view, s = $bindable(), y0, y1, meta, worker, q, excl, onopen } = $props()
 
@@ -94,9 +95,17 @@
 {/snippet}
 
 <div class="trend compare">
-  <div class="trendbar">
-    <label><input type="radio" bind:group={s.cm} value="pair" /> {t('cmp.pair')}</label>
-    <label><input type="radio" bind:group={s.cm} value="across" /> {t('cmp.across')}</label>
+  <div class="viewhead">
+    <h2>{t('view.compare')}</h2>
+    <Segmented
+      label={t('x.show')}
+      name="cm"
+      options={[
+        ['pair', t('cmp.pair')],
+        ['across', t('cmp.across')],
+      ]}
+      bind:value={s.cm}
+    />
     <label
       >{t('cmp.text')} <select bind:value={s.csec}>
         <option value={null}>{t('cmp.whole')}</option>
@@ -105,7 +114,7 @@
     >
     {#if s.cm === 'pair'}
       <label><input type="checkbox" bind:checked={s.diff} /> {t('cmp.diff')}</label>
-      <button class="link" onclick={swap} disabled={!A && !B}>{t('cmp.swap')}</button>
+      <button class="dlbutton" onclick={swap} disabled={!A && !B}>{t('cmp.swap')}</button>
       {#if s.diff && diffReady}<span class="note">{t('cmp.onlyA')} <del>{num(diff.stats.del)}</del>, {t('cmp.onlyB')} <ins>{num(diff.stats.ins)}</ins></span>{/if}
     {:else}
       <label
@@ -118,10 +127,8 @@
   </div>
 
   {#if s.cm === 'pair'}
-    <p class="note sub">{t('cmp.scope')}</p>
-    <p class="note sub">
-      {t('cmp.intro1')} <em>{t('cv.compare')}</em> {t('cmp.intro2')}
-    </p>
+    <p class="def">{t('cmp.def')}</p>
+    <p class="scope">{t('cmp.scope')}</p>
     <div class="cmpcols">
       {#each pair as [k, name, side] (k)}
         {@const doc = side && docs.get(side.version.key)}
@@ -134,6 +141,7 @@
                 list="cmp-{k}"
                 placeholder={side ? t('cmp.another') : t('cmp.find')}
                 aria-label={t('cmp.pickAria', { k: name })}
+                title={t('cmp.findTitle')}
                 value={typed[k]}
                 oninput={(e) => ((typed[k] = e.currentTarget.value), pickCourse(k, e.currentTarget.value))}
               />
@@ -165,8 +173,8 @@
       {/each}
     </div>
   {:else}
-    <p class="note sub">
-      {t('cmp.acrossIntro', { y: year })}{#if s.csec}{t('cmp.section', { s: secLabel.get(s.csec) })}{/if}.
+    <p class="def">
+      {t('cmp.acrossDef', { y: year })}{#if s.csec}{t('cmp.section', { s: secLabel.get(s.csec) })}{/if}:
       {#if across.total > MAX}{t('cmp.first', { m: MAX, n: num(across.total) })}{:else}{t('cmp.plansN', { n: num(across.total) })}{/if}
     </p>
     {#if !across.total}

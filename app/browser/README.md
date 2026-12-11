@@ -374,9 +374,12 @@ such as "lese- og skrivevansker".
   right *About the data*, *Help*, *Keys* and the language. Below it, on
   every view but About: search box, scope of AND, search in the full plan or one
   section (*in*, a select of the sections; in the URL as `in=outcomes`;
-  above, Query Syntax), the word forms of each term, and a line of counts ("312 courses, 1,204
-  plan versions; 8.2% of course-years in force in 2024, coverage 71%"; the
-  share is of the course-years with a plan in the last year of the filter).
+  above, Query Syntax), the word forms of each term, and a line of counts in
+  two groups (2026-12-11): the result ("312 courses, 1,204 plan versions; 980
+  of 7,600 course-years with a plan match (12.9%)"), then, after a rule and
+  in grey, the coverage it rests on ("coverage 71% of 10,700 course-years ·
+  in force in 2024: 8.2% match (coverage 75%)"; the share is of the
+  course-years with a plan in the last year of the filter).
   The years run by default from the first year with a plan in the data (2007
   in the teacher-ed data) to the last; earlier DBH years can be selected.
 - **Left:** filters, each a collapsible section: the data set (links to
@@ -414,6 +417,11 @@ such as "lese- og skrivevansker".
   the tree, with types ticked, the institutions not harvested that have
   courses of them (Decisions, "Say which institutions a study type leaves
   out").
+- **View header** (2026-12-11): each view opens with its name (`h2`) and its
+  settings on one row (modes as `Segmented.svelte` buttons, actions as
+  bordered buttons), one line on what its numbers are, and a scope line where
+  it differs from the selection; how to operate it is in tooltips and the
+  guide.
 - **Tabs:** above the middle pane, the views of the selection (List, Trend,
   Coverage, Screen, Compare), then, after a gap and a thin vertical rule
   (presentational, `aria-hidden`), *Term lists*, a tool that runs its own

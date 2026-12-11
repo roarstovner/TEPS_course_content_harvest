@@ -3,10 +3,12 @@
   // the filter) whose plan matches the query and has every section of the
   // Sections filter (model.js `planTest`), out of those with a plan; one
   // line overall, per institution or per study type. Bars under it show the
-  // coverage. Every point, bar and table cell lists its courses (`onpick`).
+  // coverage. Every point, bar and table cell lists its courses (`onpick`;
+  // said in the tooltips, not on screen).
   import { share, trend } from '../data/trend.js'
   import { num, pct } from './format.js'
   import { local, t as tr } from './i18n.js'
+  import Segmented from './Segmented.svelte'
 
   let { model, f, matches, planSections, queryOn, q, meta, by = $bindable(), onpick } = $props()
 
@@ -75,22 +77,17 @@
 </script>
 
 <div class="trend">
-  <div class="trendbar">
-    <span class="note">{tr('t.lines')}</span>
-    {#each BYS as v (v)}
-      <label><input type="radio" bind:group={by} value={v} /> {tr(`t.${v}`)}</label>
-    {/each}
+  <div class="viewhead">
+    <h2>{tr('view.trend')}</h2>
+    <Segmented label={tr('t.lines')} name="by" options={BYS.map((v) => [v, tr(`t.${v}`)])} bind:value={by} />
   </div>
   {#if queryOn && !matches}
     <p class="hint">{tr('t.wait')}</p>
   {:else if !t.total.some((p) => p.n)}
     <p class="hint">{tr('t.noYears')}</p>
   {:else}
-    <h3>
-      {#if queryOn}{tr('t.headQ')} <q>{q}</q>{#if secOn}{' '}{tr('t.headSec', { s: secNames })}{/if}{:else if secOn}{tr('t.headSecOnly', { s: secNames })}{:else}{tr('t.headCov')}{/if}
-    </h3>
-    <p class="note sub">
-      {tr('t.sub')} {#if matchOn}{tr('t.subQ')}{:else}{tr('t.subNoQ')}{/if} {tr('t.click')}
+    <p class="def">
+      {#if queryOn}{tr('t.headQ')} <q>{q}</q>{#if secOn}{' '}{tr('t.headSec', { s: secNames })}{/if}{:else if secOn}{tr('t.headSecOnly', { s: secNames })}{:else}{tr('t.headCov')}{/if}{#if matchOn}{tr('t.defMatch')}{/if}
     </p>
     {#if series.length > 1}
       <ul class="legend">
@@ -177,6 +174,7 @@
           <div class="note">
             {tr('t.tip', { n: num(tot.n), w: num(tot.withPlan), c: pct(tot.withPlan, tot.n) })}{#if matchOn}{tr('t.tipMatch', { m: num(tot.matching) })}{/if}
           </div>
+          <div class="note">{tr('x.list')}</div>
         </div>
       {/if}
     </div>
@@ -200,9 +198,9 @@
               <td>{yr}</td>
               {#each series as s (s.key)}
                 {@const p = s.points[i]}
-                <td><button class="link" title="{countsHead}: {counts(p)}" onclick={() => pickSeries(s, i)}>{pct(matchOn ? p.matching : p.withPlan, matchOn ? p.withPlan : p.n)}</button></td>
+                <td><button class="link" title="{countsHead}: {counts(p)}. {tr('x.list')}" onclick={() => pickSeries(s, i)}>{pct(matchOn ? p.matching : p.withPlan, matchOn ? p.withPlan : p.n)}</button></td>
               {/each}
-              <td><button class="link" title={tr('t.of', { a: num(tot.withPlan), b: num(tot.n) })} onclick={() => pickYear(i)}>{pct(tot.withPlan, tot.n)}</button></td>
+              <td><button class="link" title="{tr('t.of', { a: num(tot.withPlan), b: num(tot.n) })}. {tr('x.list')}" onclick={() => pickYear(i)}>{pct(tot.withPlan, tot.n)}</button></td>
             </tr>
           {/each}
         </tbody>

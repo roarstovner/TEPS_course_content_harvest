@@ -112,20 +112,20 @@
 <svelte:window onkeydown={onKey} />
 
 <div class="trend screen">
-  <h3>{tr('sc.title')}</h3>
-  {#if !q}
-    <p class="note sub">{tr('sc.needQ')}</p>
-  {:else}
-    <div class="trendbar">
+  <div class="viewhead">
+    <h2>{tr('sc.title')}</h2>
+    {#if q}
       <label>{tr('sc.sample')} <input type="number" class="n" min="1" max="100000" bind:value={s.sample} /> {tr('sc.hits')}</label>
       <label>{tr('sc.seed')} <input class="seed" bind:value={s.seed} spellcheck="false" /></label>
-      <button class="link" onclick={() => (s.seed = newSeed())}>{tr('sc.new')}</button>
+      <button class="dlbutton" onclick={() => (s.seed = newSeed())}>{tr('sc.new')}</button>
       <span class="note" role="status">{#if hits}{tr('sc.of', { a: num(hits.length), b: num(total) })}{:else if !error}{tr('sc.drawing')}{/if}</span>
       <button class="dlbutton" onclick={exportCsv} disabled={!hits?.length}>{tr('sc.export')}</button>
-    </div>
-    <p class="note sub">
-      {tr('sc.note')}{#if !stored}<strong class="fail">{tr('sc.notStored')}</strong>{/if}. {tr('sc.keys')}
-    </p>
+    {/if}
+  </div>
+  {#if !q}
+    <p class="hint">{tr('sc.needQ')}</p>
+  {:else}
+    <p class="def">{tr('sc.def')}{#if !stored}{' '}<strong class="fail">{tr('sc.notStored')}</strong>{/if}</p>
     {#if error}<p class="fail" role="alert">{error}</p>{/if}
     {#if hits?.length}
       {@const tagged = tally.include + tally.exclude}
@@ -137,7 +137,7 @@
       {#if hit}
         <article class="card {mine.tag ?? ''}">
           <header>
-            <strong>{cur + 1}</strong> / {num(hits.length)} · {hit.institution.toUpperCase()}
+            <span title={tr('sc.moveTitle')}><strong>{cur + 1}</strong> / {num(hits.length)}</span> · {hit.institution.toUpperCase()}
             {hit.course_code} {hit.course_name} · {hit.year_from}–{hit.year_to}{#if hit.section} · {hit.section}{/if}
             · <code>{hit.term}</code>
           </header>
@@ -146,7 +146,7 @@
             {#each Object.entries(TAGS) as [g, k] (g)}
               <button class={g} aria-pressed={mine.tag === g} aria-keyshortcuts={k} onclick={() => tag(g)}>{tr(`tag.${g}`)} <kbd>{k}</kbd></button>
             {/each}
-            <button class="link" aria-keyshortcuts="o" onclick={() => onopen(hit)}>{tr('sc.open')}</button>
+            <button class="link" aria-keyshortcuts="o" title={tr('sc.openTitle')} onclick={() => onopen(hit)}>{tr('sc.open')}</button>
           </div>
           <textarea
             bind:this={noteBox}
@@ -171,7 +171,7 @@
         {/each}
       </ol>
     {:else if hits}
-      <p class="note sub">{tr('sc.noHits')}</p>
+      <p class="hint">{tr('sc.noHits')}</p>
     {/if}
   {/if}
 </div>

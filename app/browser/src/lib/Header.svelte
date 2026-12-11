@@ -121,17 +121,24 @@
     {/if}
 
     <div class="counts" title={queryOn && result ? t('c.ms', { n: Math.round(result.ms) }) : undefined}>
-      <!-- the counts are announced; the loading notes are not -->
-      <span aria-live="polite" aria-atomic="true">
+      <!-- the counts are announced; the loading notes are not. Two groups
+           (2026-12-11): the result, then the coverage it rests on -->
+      <span class="cgroups" aria-live="polite" aria-atomic="true">
         {#if counts}
-          <strong>{num(counts.courses)}</strong> {t('c.courses')}{#if plansReady}, <strong>{num(counts.versions)}</strong> {t('c.versions')}{/if}
-          {#if (queryOn && result) || (!queryOn && latest)}
-            · {t('c.match', { m: num(counts.matching), w: num(counts.withPlan), p: pct(counts.matching, counts.withPlan) })}
-            {#if latest?.withPlan}
-              · {t('c.latest', { p: pct(latest.matching, latest.withPlan), y: latest.year, c: pct(latest.withPlan, latest.n) })}
-            {/if}
-          {/if}
-          · {t('c.coverage', { p: pct(counts.withPlan, counts.courseYears), n: num(counts.courseYears) })}
+          {@const match = (queryOn && result) || (!queryOn && latest)}
+          <span
+            ><strong>{num(counts.courses)}</strong> {t('c.courses')}{#if plansReady}, <strong>{num(counts.versions)}</strong> {t('c.versions')}{/if}{#if match}; <strong
+                >{num(counts.matching)}</strong
+              >
+              {t('c.match', { w: num(counts.withPlan), p: pct(counts.matching, counts.withPlan) })}{/if}</span
+          >
+          <span class="cctx"
+            >{t('c.coverage', { p: pct(counts.withPlan, counts.courseYears), n: num(counts.courseYears) })}{#if match && latest?.withPlan}{' · '}{t('c.latest', {
+                p: pct(latest.matching, latest.withPlan),
+                y: latest.year,
+                c: pct(latest.withPlan, latest.n),
+              })}{/if}</span
+          >
         {:else if nothing}{t('c.nothing')}
         {/if}
       </span>

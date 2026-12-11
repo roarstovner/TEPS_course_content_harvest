@@ -10,6 +10,7 @@
   import { coverage, sectionCoverage } from '../data/trend.js'
   import { num, pct } from './format.js'
   import { local, reasonLabel, t } from './i18n.js'
+  import Segmented from './Segmented.svelte'
 
   let { model, f = $bindable(), meta, planSections, matches, queryOn, onpick } = $props()
 
@@ -37,20 +38,23 @@
 </script>
 
 <div class="trend">
-  <h3>{t('cov.title')}</h3>
-  <p class="note sub">
-    {matchOn && !bySection ? t('cov.introQ') : t('cov.intro')}{matchOn ? '' : ` ${t('cov.click')}`}
-    <label><input type="radio" bind:group={f.cov} value="plans" /> {t('cov.reasons')}</label>
-    <label><input type="radio" bind:group={f.cov} value="sections" /> {t('cov.bySection')}</label>
-  </p>
+  <div class="viewhead">
+    <h2>{t('cov.title')}</h2>
+    <Segmented
+      label={t('x.show')}
+      name="cov"
+      options={[
+        ['plans', t('cov.reasons')],
+        ['sections', t('cov.bySection')],
+      ]}
+      bind:value={f.cov}
+    />
+  </div>
   {#if bySection}
-    <p class="note sub">
-      {t('cov.sec1')}
-      (<em>{t('cov.in')}{#if f.in}{' '}{secName(meta.sections.find((x) => x.code === f.in) ?? {}).toLowerCase()}{/if}</em>
-      {t('cov.above')}, {t('cov.orPrefix')} <code>outcomes:</code>) {t('cov.sec2')}{#if !planSections}{' '}{t('cv.loadingSections')}{/if}
-      {queryOn ? '' : t('cov.secClick')}
-      {t('cov.noSearch')}
-    </p>
+    <p class="def">{t('cov.secDef')}{#if !planSections}{' '}{t('cv.loadingSections')}{/if}</p>
+    <p class="scope">{t('cov.noSearch')}</p>
+  {:else}
+    <p class="def">{matchOn ? t('cov.introQ') : t('cov.intro')}</p>
   {/if}
   <table class="progs cov">
     <thead>
@@ -81,12 +85,12 @@
           <td title={i?.institution_name}>{r.institution.toUpperCase()}</td>
           {#each [r.n, r.withPlan] as k, j (j)}
             <td class="num">
-              {#if matchOn}{num(k)}{:else}<button class="link" onclick={() => onpick({ inst: r.institution })}>{num(k)}</button>{/if}
+              {#if matchOn}{num(k)}{:else}<button class="link" title={t('x.list')} onclick={() => onpick({ inst: r.institution })}>{num(k)}</button>{/if}
             </td>
           {/each}
           <td class="num">{pct(r.withPlan, r.n)}</td>
           {#if matchOn && !bySection}
-            <td class="num">{#if r.matching}<button class="link" onclick={() => onpick({ inst: r.institution })}>{num(r.matching)}</button>{:else}0{/if}</td>
+            <td class="num">{#if r.matching}<button class="link" title={t('x.list')} onclick={() => onpick({ inst: r.institution })}>{num(r.matching)}</button>{:else}0{/if}</td>
             <td class="num">{pct(r.matching, r.withPlan)}</td>
           {/if}
           {#if bySection}
@@ -97,7 +101,7 @@
               <td class="num" class:cur={f.in === x.code} class:low={sc?.plans && k < sc.plans / 2}>
                 {#if sc?.plans && queryOn}{pct(k, sc.plans)}{:else if sc?.plans}<button
                     class="link"
-                    title={t('cov.cellTitle', { k: num(k), n: num(sc.plans), s: secName(x).toLowerCase() })}
+                    title="{t('cov.cellTitle', { k: num(k), n: num(sc.plans), s: secName(x).toLowerCase() })}. {t('x.list')}"
                     onclick={() => pickSection(r.institution, x.code)}>{pct(k, sc.plans)}</button
                   >{/if}
               </td>

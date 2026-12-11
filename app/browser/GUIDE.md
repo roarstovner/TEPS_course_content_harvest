@@ -166,10 +166,11 @@ Trend and the counts line show the share of plans that have the sections.
 
 ## What the Numbers Mean
 
-The line under the search box reads, with made-up numbers, *600 courses,
-2,200 plan versions · 2,500 of 19,500 course-years with a plan match
-(12.8%) · 11.8% of course-years in force in 2026 (coverage 90.0%) ·
-coverage 79.5% of 24,500 course-years*:
+The line under the search box has two parts. First the result, with
+made-up numbers *600 courses, 2,200 plan versions; 2,500 of 19,500
+course-years with a plan match (12.8%)*; then, set apart in grey, the
+coverage it rests on: *coverage 79.5% of 24,500 course-years · in force in
+2026: 11.8% match (coverage 90.0%)*.
 
 - **Courses**: an institution and a course code. A course matches when one
   of its plan versions in force in the selected years matches.
@@ -183,7 +184,8 @@ coverage 79.5% of 24,500 course-years*:
 - **Coverage**: the share of course-years that have a plan. Read every
   share with its coverage: a low coverage means the share rests on few
   plans.
-- **In force in YEAR**: the same share for the last year of the filter.
+- **In force in YEAR**: the match share and the coverage of the last year of
+  the filter.
 
 The Coverage view shows these numbers per institution: *Matching* and
 *Match share* beside the coverage, and its *All* row adds up to this line.
@@ -222,56 +224,70 @@ joined by "+".
 
 ## The Views
 
-The tabs above the results. Each keeps the query and the filters, and
-each applies them, except where the view says so in a line at its top:
-*Compare* with two plans takes any two plans, whatever the filters, and the
-search only marks its words in the text; Coverage's *sections in the plans*
-leaves out the search and the *Sections* filter. *Term lists*, set apart at
-the end of the row, is a tool rather than a view: it runs the list's terms,
-not the search, with the filters applied.
+The tabs above the results. Each view opens with its name and its settings,
+then a line saying what its numbers are; a number that lists courses says so
+in its tooltip. Each keeps the query and the filters, and each applies them,
+except where the view says so in a line in italics under that one: *Compare*
+with two plans takes any two plans, whatever the filters, and the search
+only marks its words in the text; Coverage's *sections in the plans* leaves
+out the search and the *Sections* filter. *Term lists*, set apart at the end
+of the row, is a tool rather than a view: it runs the list's terms, not the
+search, with the filters applied.
 
 - **List**: one row per course, with a strip of years (matching versions
-  marked; hover a cell without a plan for the reason). Open a course to read
-  its plan with the matches marked and the section margin. Tabs: *Sections*,
-  *Versions* (word-level differences between any two versions), *Source*
-  (the page, when it was harvested, the programmes and years that use the
-  plan, other courses with the same text). Example: search
-  [`outcomes:samisk`](?q=outcomes:samisk), open a course, and see where the
-  matches sit in its outcomes.
+  marked; hover a cell without a plan for the reason) and, with a query, the
+  hits in its latest matching version and the number of matching versions.
+  Click a course (or `Enter`) to read its plan with the matches marked and
+  the section margin. Tabs: *Sections*, *Versions* (word-level differences
+  between any two versions), *Source* (the page, when it was harvested, the
+  programmes and years that use the plan, other courses with the same text).
+  Example: search [`outcomes:samisk`](?q=outcomes:samisk), open a course,
+  and see where the matches sit in its outcomes.
 - **Trend**: by year, the share of course-years with a plan whose plan
   matches; overall, per institution or per study type; coverage as bars
   underneath. With neither a query nor a ticked *Sections* filter the lines
-  show coverage. Click a point to
-  list its courses. Example: [`samisk` per institution](?q=samisk&view=trend&by=inst).
-- **Coverage**: per institution, course-years, those with a plan, the
-  share, how plan years are found, and the most common reasons for a
-  missing plan. With a query or a ticked *Sections* filter, also
-  *Matching* (course-years whose plan matches) and *Match share* (of those
-  with a plan); click a matching count to list its courses. The other
-  counts are links only without a query or *Sections* filter, since the
-  list would show just the matching courses. With *sections in the plans*,
-  the share of the plan versions that have each section (the search is not
-  applied there). Example: [open it](?view=coverage) before comparing
-  institutions, [`samisk` per institution](?q=samisk&view=coverage), and
+  show coverage. Click a point or a bar (or a cell of the *Table*) to list
+  its courses. Example:
+  [`samisk` per institution](?q=samisk&view=trend&by=inst).
+- **Coverage**: per institution, course-years, those with a plan, the share,
+  how plan years are found, and the most common reasons for a missing plan.
+  With a query or a ticked *Sections* filter, also *Matching* (course-years
+  whose plan matches) and *Match share* (of those with a plan); click a
+  matching count to list its courses. The other counts are links only
+  without a query or *Sections* filter, since the list would show just the
+  matching courses. *Show* switches to *sections in the plans*: the share of
+  the plan versions that have each section (the search is not applied
+  there); without a query, click a share to list those courses (it ticks the
+  section in the *Sections* filter). Example: [open it](?view=coverage)
+  before comparing institutions,
+  [`samisk` per institution](?q=samisk&view=coverage), and
   [section coverage](?view=coverage&cov=sections) before a section search.
 - **Screen**: a random sample of hits (each match with 80 characters of
   context), drawn with a seed so it can be redrawn and cited. Tag each hit
-  include (`i`), exclude (`e`) or maybe (`m`), add a note (`n`), and read the
-  precision. *Export CSV* writes the sample with tags and notes. Tags are
-  kept in this browser only. Example:
+  include (`i`), exclude (`e`) or maybe (`m`), add a note (`n`), open the
+  plan (`o`), move with `j` / `k`, and read the precision. *New sample*
+  draws another seed. *Export CSV* writes the sample with tags and notes.
+  Tags are kept in this browser only. Example:
   [50 hits of `samisk`](?q=samisk&view=screen&seed=123456) to check how
   often it means something else.
-- **Compare**: two plan versions side by side, differences marked (choose
-  them here or with *compare* in a plan); or one year across institutions,
-  the plans of the courses in the list in a column per institution. Either
-  can show one section only. Example: in a course with several versions,
-  click *compare*, then pick an older version as B.
-- **Term lists**: named lists of terms, each a query, run as a heatmap of
-  terms (or terms per institution) by year. Import and export them as YAML
-  (the format of `LK20_terms.yaml`; see
-  [Term Lists](README.md#term-lists) in the developer notes). Lists are kept in this browser only:
-  send the YAML file along with a link. Example: *new list*, then *add the
-  current query* after searching [`samisk OR urfolk`](?q=samisk%20OR%20urfolk).
+- **Compare**: *Show* two plan versions side by side, differences marked:
+  find a course on each side by institution, code or name, or click
+  *compare* in a plan; B is by default the version before A. Or one year
+  across institutions: the plans of the courses in the list in a column per
+  institution, at most 40 plans (narrow the filters to see the rest; set the
+  subject or study type to line up one subject). Either can show one section
+  only. Example: in a course with several versions, click *compare*, then
+  pick an older version as B.
+- **Term lists**: named lists of terms, each a query (Norwegian and English
+  variants joined by OR, as `dybdelæring OR "deep learning"`), run with the
+  search bar's scope of AND and section as a heatmap of terms (or terms per
+  institution) by year; the line under the title gives the darkest cell's
+  value. Click a cell to list its courses. Import and export the lists as
+  YAML (the format of `LK20_terms.yaml`; see
+  [Term Lists](README.md#term-lists) in the developer notes). Lists are kept
+  in this browser only: send the YAML file along with a link. Example: *New
+  list*, then *Add the current query* after searching
+  [`samisk OR urfolk`](?q=samisk%20OR%20urfolk).
 
 **About the data** is not a tab but the data's front page (see
 [The Data](#the-data)): the browser's name at the top left, or the link

@@ -153,6 +153,9 @@ a.dlbutton[aria-current] { background: var(--accent-bg); border-color: var(--acc
 .chip input { margin: 0; }
 .chip.off { text-decoration: line-through; color: var(--fg-2); }
 .counts { margin-top: 6px; font-size: 13px; }
+/* the result, then, set apart, the coverage it rests on (2026-12-11) */
+.cgroups { display: inline-flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; }
+.cctx { color: var(--fg-2); border-left: 1px solid var(--ctl); margin-left: 12px; padding-left: 12px; }
 
 /* filters */
 fieldset { border: 0; padding: 0; margin: 0 0 14px; }
@@ -209,10 +212,13 @@ legend { font-weight: 600; font-size: 12px; text-transform: uppercase; letter-sp
 .row .hits { grid-area: hits; color: var(--fg-2); font-size: 12px; white-space: nowrap; }
 .row .kwic { grid-area: kwic; font-size: 12px; color: var(--fg-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .strip { grid-area: strip; display: flex; gap: 1px; margin: 3px 0 1px; }
-.strip i { width: 9px; height: 6px; border-radius: 1px; background: transparent; outline: 1px solid var(--line); outline-offset: -1px; }
-.strip i.plan { background: var(--cell-plan); outline: 0; }
-.strip i.none { background: var(--cell-none); outline-color: var(--cell-none-edge); }
-.strip i.match { background: var(--cell-match); outline: 0; }
+.strip i, .ykey i { width: 9px; height: 6px; border-radius: 1px; background: transparent; outline: 1px solid var(--line); outline-offset: -1px; }
+.strip i.plan, .ykey i.plan { background: var(--cell-plan); outline: 0; }
+.strip i.none, .ykey i.none { background: var(--cell-none); outline-color: var(--cell-none-edge); }
+.strip i.match, .ykey i.match { background: var(--cell-match); outline: 0; }
+/* the list's header: the strip's legend in its definition line */
+.listhead { padding: 2px 12px 4px; border-bottom: 1px solid var(--line); }
+.ykey i { display: inline-block; margin: 0 4px 0 10px; }
 .more { padding: 12px; text-align: center; }
 
 /* course */
@@ -283,7 +289,28 @@ del { background: var(--del); text-decoration: line-through; text-decoration-col
 .trend { padding: 8px 16px 32px; }
 .trend h3 { font-size: 14px; margin: 10px 0 2px; }
 .trend .sub { font-size: 12px; margin: 2px 0 6px; max-width: 70ch; }
-.trendbar { display: flex; gap: 12px; align-items: center; font-size: 13px; flex-wrap: wrap; }
+/* every view (2026-12-11, UI audit): its name (h2) and its settings on one
+   row, a line defining its numbers, and a scope line where it differs from
+   the selection; how to operate it is in tooltips and the guide */
+.viewhead { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 4px 0 2px; font-size: 13px; }
+.viewhead h2 { font-size: 15px; margin: 0 6px 0 0; }
+.viewhead label { white-space: nowrap; }
+.def, .scope { font-size: 13px; color: var(--fg-2); margin: 2px 0; max-width: 160ch; }
+.def q { color: var(--fg); }
+.scope { font-style: italic; }
+.trendbar { display: flex; gap: 12px; align-items: center; font-size: 13px; flex-wrap: wrap; margin: 8px 0 4px; }
+:is(.viewhead, .trendbar) :is(select, input) { font-size: 13px; padding: 1px 6px; }
+:is(.viewhead, .trendbar) .n { width: 5em; }
+:is(.viewhead, .trendbar) .dlbutton { padding: 1px 10px; font-size: 13px; }
+/* segmented buttons (Segmented.svelte): radio inputs drawn as one row of buttons */
+.seg { display: inline-flex; align-items: center; }
+.seg > span { color: var(--fg-2); margin-right: 6px; }
+.seg label { cursor: pointer; }
+.seg label span { display: block; border: 1px solid var(--ctl); background: var(--bg); padding: 1px 10px; margin-left: -1px; }
+.seg label:first-of-type span { border-radius: 4px 0 0 4px; margin-left: 0; }
+.seg label:last-of-type span { border-radius: 0 4px 4px 0; }
+.seg input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--bg); position: relative; }
+.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; position: relative; z-index: 1; }
 .trend .legend { list-style: none; padding: 0; margin: 4px 0; font-size: 12px; color: var(--fg); position: static; }
 .trend .legend li { display: inline-flex; align-items: center; gap: 5px; }
 .trend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
@@ -314,7 +341,6 @@ del { background: var(--del); text-decoration: line-through; text-decoration-col
 .progs.cov tfoot th { border-top: 1px solid var(--fg-2); }
 .progs.cov .cur { background: var(--accent-bg); }
 .progs.cov td.low .link { color: var(--error); }
-.trend .sub label { margin-left: 12px; white-space: nowrap; }
 .help { padding: 8px 16px 40px; }
 .helptoc { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
 .helptoc .link { font-size: 13px; }

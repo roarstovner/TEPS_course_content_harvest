@@ -465,7 +465,6 @@
           excl={result?.excl}
           onopen={open}
         />
-        {#if !selected && view.rows.length}<p class="hint">{t('app.hint')}</p>{/if}
       {/if}
     </main>
     {#if showCourse}
