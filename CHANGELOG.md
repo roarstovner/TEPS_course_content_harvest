@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser: one plan test everywhere — apply the Sections filter in Trend, Coverage, Term lists and the counts line's latest-year share (#679)
 - Skrivekunstakademiet (1410): one course (#677)
 - LIMPI (1412): website not found (#676)
 - Norsk Gestaltinstitutt (1405): programme plan PDF only (#675)
