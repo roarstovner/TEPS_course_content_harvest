@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser: Coverage shows the query's matches per institution (Matching, Match share beside coverage) (#680)
 - Browser: one plan test everywhere — apply the Sections filter in Trend, Coverage, Term lists and the counts line's latest-year share (#679)
 - Skrivekunstakademiet (1410): one course (#677)
 - LIMPI (1412): website not found (#676)
