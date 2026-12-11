@@ -50,11 +50,15 @@ export function findCourses(model, text, max = 30) {
 
 /**
  * The plans in force in `year` of the courses in the list (their matching
- * versions), a column per institution.
+ * versions), a column per institution. The cap is per institution, so that
+ * every institution in the list gets a column (2026-12-11: a cap on the whole
+ * list in list order dropped the institutions that sort last).
  * @param {{course, versions}[]} rows `filterView` rows
- * @returns {{total: number, columns: {institution, plans: {course, version}[]}[]}}
- *   `total` the plans in force; the columns hold the first `max` of them, in
- *   the order of the list
+ * @param {number} max the plans shown in all, shared out over the institutions
+ * @returns {{total: number, per: number, columns: {institution, total: number, plans: {course, version}[]}[]}}
+ *   `total` the plans in force; `per` the most a column holds,
+ *   `max(2, ceil(max / institutions))`; each column the first `per` plans of
+ *   its institution in the order of the list, and its own `total`
  */
 export function acrossPlans(rows, year, max = 40) {
   const columns = new Map()
@@ -62,9 +66,10 @@ export function acrossPlans(rows, year, max = 40) {
   for (const { course, versions } of rows)
     for (const version of versions) {
       if (version.year_from > year || version.year_to < year) continue
-      if (total++ >= max) continue
+      total++
       if (!columns.has(course.institution)) columns.set(course.institution, [])
       columns.get(course.institution).push({ course, version })
     }
-  return { total, columns: [...columns].map(([institution, plans]) => ({ institution, plans })) }
+  const per = Math.max(2, Math.ceil(max / Math.max(1, columns.size)))
+  return { total, per, columns: [...columns].map(([institution, plans]) => ({ institution, total: plans.length, plans: plans.slice(0, per) })) }
 }

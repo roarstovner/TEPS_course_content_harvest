@@ -274,15 +274,17 @@ search, with the filters applied.
   find a course on each side by institution, code or name, or click
   *compare* in a plan; B is by default the version before A. Or one year
   across institutions: the plans of the courses in the list in a column per
-  institution, at most 40 plans (narrow the filters to see the rest; set the
-  subject or study type to line up one subject). Either can show one section
+  institution, about 40 plans shared out over the institutions (at most 14
+  a column for three institutions, at least 2 however many; narrow the filters to see the rest; set the subject or
+  study type to line up one subject). Either can show one section
   only. Example: in a course with several versions, click *compare*, then
   pick an older version as B.
 - **Term lists**: named lists of terms, each a query (Norwegian and English
   variants joined by OR, as `dybdelæring OR "deep learning"`), run with the
   search bar's scope of AND and section as a heatmap of terms (or terms per
-  institution) by year; the line under the title gives the darkest cell's
-  value. Click a cell to list its courses. Import and export the lists as
+  institution) by year; the darkest shade is the value 95% of the cells are
+  at or below (the line under the title gives it), so one high cell does not
+  make the rest pale. Click a cell to list its courses. Import and export the lists as
   YAML (the format of `LK20_terms.yaml`; see
   [Term Lists](README.md#term-lists) in the developer notes). Lists are kept
   in this browser only: send the YAML file along with a link. Example: *New

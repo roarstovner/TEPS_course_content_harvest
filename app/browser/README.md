@@ -508,7 +508,9 @@ such as "lese- og skrivevansker".
   institutions: the plans in force that year of the courses in the list
   (filters and query, matching versions only; set the subject or study type
   to line up one subject, as *Matematikk 1* in GLU 1-7), a column per
-  institution, at most 40 plans. Either mode shows the whole plan or one
+  institution, at most `max(2, ceil(40 / institutions))` plans a column, the
+  first of each institution in list order (a cap on the whole list dropped
+  the institutions that sort last, 2026-12-11). Either mode shows the whole plan or one
   section; the matches of the query stay marked. In the URL: `cm` (`pair` or
   `across`), `ca`, `cb` (`institution:course_code@version`), `diff=0`,
   `cyear` and `csec`.
@@ -522,7 +524,9 @@ such as "lese- og skrivevansker".
   the years of the filter; cells the share of the course-years with a plan
   whose plan matches the term, or their number (`tval=count`), counted as
   the trend view counts (the filters apply; the shade is relative to the
-  darkest cell). A cell sets the term as the query, its year (and
+  95th percentile of the cells, nearest rank, so one outlier does not pale
+  the rest, and cells above it are as dark; the definition line states that
+  value). A cell sets the term as the query, its year (and
   institution) and shows the list. Export CSV writes the matrix in long form,
   one row per term, institution (`all` for the total) and year: `list`,
   `term_id`, `term_label`, `query` (as run, with the *in* section's prefix),

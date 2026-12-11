@@ -4,7 +4,7 @@
   // in the worker as a heatmap term x institution x year, counted as the
   // trend view counts; a cell lists its courses; the matrix exports as CSV.
   import { inSection, parseQuery } from '../search/index.js'
-  import { loadLists, matrixCsv, parseTermLists, saveLists, serializeTermList, slug, termMatrix } from '../data/termlists.js'
+  import { loadLists, matrixCsv, parseTermLists, saveLists, serializeTermList, shadeTop, slug, termMatrix } from '../data/termlists.js'
   import { share } from '../data/trend.js'
   import { num, pct } from './format.js'
   import { t as tr } from './i18n.js'
@@ -131,8 +131,8 @@
       : [],
   )
   const value = (p) => (s.tval === 'count' ? (p.withPlan ? p.matching : null) : share(p.matching, p.withPlan))
-  const top = $derived(Math.max(0, ...rows.flatMap((r) => (r.points ?? []).map(value).filter((v) => v != null))))
-  const shade = (v) => (top ? Math.round((100 * v) / top) : 0) // 0-100, scaled to --cell-max in the CSS
+  const top = $derived(shadeTop(rows.flatMap((r) => (r.points ?? []).map(value).filter((v) => v != null))))
+  const shade = (v) => (top ? Math.min(100, Math.round((100 * v) / top)) : 0) // 0-100, scaled to --cell-max in the CSS
   // a share as a percentage: one decimal under 10%, so that a few plans do not read as 0
   const cellText = (v) => (s.tval === 'count' ? num(v) : v && v < 0.1 ? (100 * v).toFixed(1) : `${Math.round(100 * v)}`)
   const instName = $derived(new Map(meta.institutions.map((i) => [i.code, i.institution_name])))
@@ -268,7 +268,7 @@
   .heat td { padding: 1px; }
   .heat td.inst { color: var(--fg-2); padding-right: 8px; }
   .heat tr.first > * { border-top: 1px solid var(--line); }
-  /* --p: 0-100 of the darkest cell, which is --cell-max of --cell-match (app.css) */
+  /* --p: 0-100 of the darkest value (shadeTop), which is --cell-max of --cell-match (app.css) */
   .cell { background: color-mix(in srgb, var(--cell-match) calc(var(--p) * var(--cell-max) * 1%), transparent); width: 2.6em; height: 1.7em; border: 0; border-radius: 2px; font: 11px var(--font); font-variant-numeric: tabular-nums; cursor: pointer; padding: 0; outline: 1px solid var(--line); outline-offset: -1px; }
   .cell:hover { outline: 2px solid var(--accent); }
 </style>

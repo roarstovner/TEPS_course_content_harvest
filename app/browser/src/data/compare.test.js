@@ -56,7 +56,25 @@ describe('compare', () => {
       ['uio', ['MAT1', 'NOR1']],
     ])
     expect(acrossPlans(rows, 2019).columns[0].plans[0].version.plan_content_id).toBe('aaaaaaaaaaaa01')
-    const capped = acrossPlans(rows, 2024, 2)
-    expect([capped.total, capped.columns.flatMap((c) => c.plans).length]).toEqual([3, 2])
+    expect(a.columns.map((c) => c.total)).toEqual([1, 2])
+  })
+
+  it('caps the plans per institution, so an institution that sorts last keeps its column', () => {
+    const v = { year_from: 2020, year_to: 2025 }
+    const rows = [
+      ...Array.from({ length: 60 }, (_, i) => ({ course: { institution: 'hvl', course_code: `H${i}` }, versions: [v] })),
+      ...Array.from({ length: 60 }, (_, i) => ({ course: { institution: 'uit', course_code: `T${i}` }, versions: [v] })),
+      { course: { institution: 'usn', course_code: 'U1' }, versions: [v] },
+    ]
+    const a = acrossPlans(rows, 2024, 40)
+    expect([a.total, a.per]).toEqual([121, 14])
+    expect(a.columns.map((c) => [c.institution, c.plans.length, c.total])).toEqual([
+      ['hvl', 14, 60],
+      ['uit', 14, 60],
+      ['usn', 1, 1],
+    ])
+    expect(a.columns[0].plans[0].course.course_code).toBe('H0')
+    // at least two plans a column however many institutions
+    expect(acrossPlans(rows, 2024, 2).per).toBe(2)
   })
 })

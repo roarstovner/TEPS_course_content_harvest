@@ -163,6 +163,20 @@ export function termMatrix(model, f, sets, planSections = null) {
 }
 
 /** Columns of the heatmap CSV. */
+/**
+ * The value shaded darkest in the heatmap: the `q` quantile of the cells
+ * (nearest rank), so that one outlier does not make every other cell pale
+ * (2026-12-11); cells above it are as dark. The largest cell when the
+ * quantile is 0 (most cells empty of matches).
+ * @param {number[]} values the cells' values (no nulls)
+ * @returns {number} 0 when there are none
+ */
+export function shadeTop(values, q = 0.95) {
+  if (!values.length) return 0
+  const v = [...values].sort((a, b) => a - b)
+  return v[Math.ceil(q * v.length) - 1] || v[v.length - 1]
+}
+
 export const MATRIX_COLS = ['list', 'term_id', 'term_label', 'query', 'scope', 'institution', 'year', 'course_years', 'with_plan', 'matching', 'share']
 
 /**

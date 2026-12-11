@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import * as yaml from 'yaml'
 import { buildModel } from './model.js'
 import { parseCsv } from '../download/encode.js'
-import { loadLists, matrixCsv, parseTermLists, saveLists, serializeTermList, slug, termMatrix, termQuery, toTerms } from './termlists.js'
+import { loadLists, matrixCsv, parseTermLists, saveLists, serializeTermList, shadeTop, slug, termMatrix, termQuery, toTerms } from './termlists.js'
 
 // the shape of emneplan_LK20/LK20_terms.yaml (abridged)
 const LK20 = `# LK20_terms.yaml
@@ -160,5 +160,13 @@ describe('term matrix', () => {
     expect(rows).toHaveLength(6) // (all, ntnu, uio) x 2 years, term b not run
     expect(rows[1]).toEqual({ list: 'L', term_id: 'a', term_label: 'A', query: 'a', scope: 'plan', institution: 'all', year: '2021', course_years: '3', with_plan: '2', matching: '1', share: '0.5' })
     expect(rows.find((r) => r.institution === 'ntnu' && r.year === '2020').share).toBe('')
+  })
+
+  it('shades darkest at the 95th percentile, so one outlier does not pale the rest', () => {
+    const cells = [...Array.from({ length: 39 }, (_, i) => i / 100), 1]
+    expect(shadeTop(cells)).toBe(0.37)
+    expect(shadeTop([0.2, 0.1])).toBe(0.2)
+    expect(shadeTop([0, 0, 0, 0.5].concat(Array(30).fill(0)))).toBe(0.5)
+    expect(shadeTop([])).toBe(0)
   })
 })

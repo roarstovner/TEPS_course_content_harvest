@@ -14,7 +14,7 @@
 
   let { model, view, s = $bindable(), y0, y1, meta, worker, q, excl, onopen } = $props()
 
-  const MAX = 40 // plans across institutions
+  const MAX = 40 // plans across institutions, shared out per institution (acrossPlans)
   const years = (v) => (v.year_from === v.year_to ? `${v.year_from}` : `${v.year_from}–${v.year_to}`)
   const secLabel = $derived(new Map(meta.sections.map((x) => [x.code, local(x, 'label')])))
 
@@ -175,7 +175,7 @@
   {:else}
     <p class="def">
       {t('cmp.acrossDef', { y: year })}{#if s.csec}{t('cmp.section', { s: secLabel.get(s.csec) })}{/if}:
-      {#if across.total > MAX}{t('cmp.first', { m: MAX, n: num(across.total) })}{:else}{t('cmp.plansN', { n: num(across.total) })}{/if}
+      {t('cmp.plansN', { n: num(across.total) })}{#if across.columns.some((c) => c.total > c.plans.length)}{' '}{t('cmp.capped', { m: across.per })}{/if}
     </p>
     {#if !across.total}
       <p class="hint">{t('cmp.noneYear', { y: year })}</p>
@@ -183,7 +183,7 @@
       <div class="cmpcols across">
         {#each across.columns as col (col.institution)}
           <section class="cmpcol">
-            <header><strong title={meta.institutions.find((i) => i.code === col.institution)?.institution_name}>{col.institution.toUpperCase()}</strong> <span class="note">{col.plans.length} {col.plans.length === 1 ? t('cmp.plan1') : t('cmp.plans')}</span></header>
+            <header><strong title={meta.institutions.find((i) => i.code === col.institution)?.institution_name}>{col.institution.toUpperCase()}</strong> <span class="note">{#if col.total > col.plans.length}{t('cmp.ofPlans', { m: col.plans.length, n: num(col.total) })}{:else}{col.plans.length} {col.plans.length === 1 ? t('cmp.plan1') : t('cmp.plans')}{/if}</span></header>
             <div class="cbox">
               {#each col.plans as p (p.version.key)}
                 {@const txt = shown(p.version.key)}
