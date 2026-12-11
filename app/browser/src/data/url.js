@@ -1,11 +1,13 @@
 // The app state in the URL query string, so that every view can be
 // bookmarked and cited. Only values that differ from the defaults are written.
+// The bare URL (no parameters) opens About the data (2026-12-11), so the list
+// says `view=list` when nothing else is written, and About writes nothing.
 
 import { sectionCode, sectionName } from '../search/parse.js'
 
 export const SCOPES = ['plan', 'section', 'paragraph', 'sentence', 'words']
 export const TABS = ['plan', 'sections', 'versions', 'source']
-export const VIEWS = ['list', 'trend', 'coverage', 'screen', 'compare', 'terms', 'help']
+export const VIEWS = ['list', 'trend', 'coverage', 'screen', 'compare', 'terms', 'help', 'about']
 export const COMPARE_MODES = ['pair', 'across']
 export const BY = ['all', 'inst', 'st']
 export const COVERAGE = ['plans', 'sections']
@@ -32,7 +34,7 @@ export const defaultState = () => ({
   version: null, // its version (versionId)
   tab: 'plan', // one of TABS
   cmp: null, // the version compared with it, tab 'versions' (versionId)
-  view: 'list', // middle pane, one of VIEWS ('help': the user guide)
+  view: 'list', // middle pane, one of VIEWS ('help': the user guide; 'about': About the data, the page of the bare URL)
   by: 'all', // trend lines: overall, per institution or per study type (BY)
   cov: 'plans', // coverage: no-plan reasons ('plans') or the sections the plans have ('sections')
   sample: 50, // screening: hits in the random sample
@@ -70,7 +72,7 @@ export function encodeState(s) {
   else if (s.st && s.data === 'all') p.set('st', '')
   for (const v of s.subj) p.append('subj', v)
   for (const k of ['nus', 'lvl', 'cr', 'lang', 'sec']) if (s[k].length) p.set(k, s[k].join(','))
-  if (s.view !== 'list') p.set('view', s.view)
+  if (s.view !== 'list' && s.view !== 'about') p.set('view', s.view)
   if (s.view === 'trend' && s.by !== 'all') p.set('by', s.by)
   if (s.view === 'coverage' && s.cov !== 'plans') p.set('cov', s.cov)
   if (s.view === 'screen') {
@@ -97,6 +99,9 @@ export function encodeState(s) {
     if (s.tab !== 'plan') p.set('tab', s.tab)
     if (s.tab === 'versions' && s.cmp) p.set('cmp', s.cmp)
   }
+  // the bare URL is About: the list is named when nothing else is written
+  // (clearing the search and filters stays in the list), About when something is
+  if (s.view === 'list' ? !p.toString() : s.view === 'about' && p.toString()) p.set('view', s.view)
   return p.toString()
 }
 
@@ -110,14 +115,18 @@ export const switchData = (s, d) => ({ ...s, data: d, course: null, st: s.st?.le
  *  filters and the open course are kept. */
 export function applyExample(s, search) {
   const d = decodeState(search)
+  if (d.view === 'about') return Object.assign(s, { view: 'about' }) // a link to About keeps the query
   for (const k of ['q', 'scope', 'n', 'in', 'sec', 'view', 'by', 'cov', 'sample', 'seed']) s[k] = d[k]
   return s
 }
 
-/** Query string -> state; invalid values fall back to the defaults. */
+/** Query string -> state; invalid values fall back to the defaults. The
+ *  bare URL (no parameters) is About the data; any parameter opens what it
+ *  names, the list by default. */
 export function decodeState(search) {
   const p = new URLSearchParams(search)
   const s = defaultState()
+  if (!p.toString()) return { ...s, view: 'about' }
   if (DATA.includes(p.get('data'))) s.data = p.get('data')
   s.q = p.get('q') ?? ''
   if (SCOPES.includes(p.get('scope'))) s.scope = p.get('scope')

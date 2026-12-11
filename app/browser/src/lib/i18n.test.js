@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, expect, it } from 'vitest'
 import { num, pct } from './format.js'
-import { REASONS, SHORTCUTS, reasonLabel, setLang, t } from './i18n.js'
+import { REASONS, SHORTCUTS, reasonLabel, reasonNote, setLang, t } from './i18n.js'
 
 afterEach(() => setLang('en'))
 
@@ -41,7 +41,11 @@ it('labels every no-plan reason the pipeline sets, in both languages', () => {
   for (const lang of ['en', 'nb']) {
     setLang(lang)
     for (const c of codes) expect(reasonLabel(c), `${lang} ${c}`).not.toBe(c)
+    // and says what each means (About the data)
+    for (const c of [...codes, null]) expect(reasonNote(c), `${lang} ${c}`).toMatch(/^\p{Lu}.{20,}\.$/u)
   }
+  setLang('nb')
+  expect(reasonNote('404')).toBe('Nettstedet svarte at siden ikke finnes.')
 })
 
 it('labels each part of a combined reason, and falls back to an unknown code', () => {

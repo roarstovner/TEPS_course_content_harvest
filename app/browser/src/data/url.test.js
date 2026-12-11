@@ -2,9 +2,38 @@ import { describe, expect, it } from 'vitest'
 import { applyExample, decodeState, defaultState, encodeState, switchData } from './url.js'
 
 describe('URL state', () => {
-  it('writes nothing for the defaults', () => {
-    expect(encodeState(defaultState())).toBe('')
-    expect(decodeState('')).toEqual(defaultState())
+  it('writes only the view for the default list; the bare URL is About', () => {
+    expect(encodeState(defaultState())).toBe('view=list')
+    expect(decodeState('view=list')).toEqual(defaultState())
+    expect(decodeState('')).toEqual({ ...defaultState(), view: 'about' })
+    expect(decodeState('?')).toEqual({ ...defaultState(), view: 'about' })
+  })
+
+  it('opens About on the bare URL only; any parameter opens what it names', () => {
+    // About writes nothing more than it must: the bare URL, or its view beside other state
+    expect(encodeState({ ...defaultState(), view: 'about' })).toBe('')
+    expect(encodeState({ ...defaultState(), view: 'about', q: 'samisk' })).toBe('q=samisk&view=about')
+    expect(decodeState('q=samisk&view=about')).toEqual({ ...defaultState(), q: 'samisk', view: 'about' })
+    expect(decodeState('data=all&view=about')).toMatchObject({ data: 'all', view: 'about', st: null })
+    // permalinks and the guide's examples: the browser, as before
+    expect(decodeState('q=samisk')).toEqual({ ...defaultState(), q: 'samisk' })
+    expect(decodeState('q=samisk&view=trend&by=inst').view).toBe('trend')
+    expect(decodeState('data=all').view).toBe('list')
+    expect(decodeState('course=uio%3AA').view).toBe('list')
+    expect(decodeState('from=2020').view).toBe('list')
+    expect(decodeState('utm_source=x').view).toBe('list')
+  })
+
+  it('stays in the list when the search and filters are cleared inside the app', () => {
+    const s = { ...defaultState(), q: 'samisk', inst: ['uit'], sec: ['practice'] }
+    expect(encodeState(s)).toBe('q=samisk&inst=uit&sec=practice')
+    const cleared = { ...s, q: '', inst: [], sec: [] }
+    expect(encodeState(cleared)).toBe('view=list')
+    expect(decodeState(encodeState(cleared)).view).toBe('list')
+    // so does every view left with nothing else to write
+    for (const view of ['trend', 'coverage', 'screen', 'compare', 'terms', 'help']) {
+      expect(decodeState(encodeState({ ...defaultState(), view })).view, view).toBe(view)
+    }
   })
 
   it('round-trips every field', () => {
@@ -50,7 +79,7 @@ describe('URL state', () => {
     // an empty selection is written in the sharded data only
     expect(encodeState({ ...defaultState(), data: 'all' })).toBe('data=all&st=')
     expect(decodeState(encodeState({ ...defaultState(), data: 'all' })).st).toEqual([])
-    expect(encodeState({ ...defaultState(), st: [] })).toBe('')
+    expect(encodeState({ ...defaultState(), st: [] })).toBe('view=list')
   })
 
   it('links the other data set with an empty selection meaning all', () => {
@@ -71,9 +100,9 @@ describe('URL state', () => {
 
   it('drops N outside the words scope, empty exclusions and the version without a course', () => {
     const s = { ...defaultState(), n: 4, excl: { a: [] }, version: 'x' }
-    expect(encodeState(s)).toBe('')
+    expect(encodeState(s)).toBe('view=list')
     expect(encodeState({ ...defaultState(), view: 'coverage', by: 'st' })).toBe('view=coverage')
-    expect(encodeState({ ...defaultState(), sample: 20, seed: '42' })).toBe('')
+    expect(encodeState({ ...defaultState(), sample: 20, seed: '42' })).toBe('view=list')
   })
 
   it('keeps the sample size and seed in the screening view', () => {
@@ -90,7 +119,7 @@ describe('URL state', () => {
     expect(decodeState(encodeState(across))).toEqual(across)
     // the plans of the pair are not written across institutions, nor anything outside the view
     expect(encodeState({ ...across, ca: 'uio|A@x' })).toBe(encodeState(across))
-    expect(encodeState({ ...pair, view: 'list' })).toBe('')
+    expect(encodeState({ ...pair, view: 'list' })).toBe('view=list')
     expect(decodeState('view=compare&ca=nocolon&cm=x&cyear=24').ca).toBeNull()
   })
 
@@ -111,6 +140,9 @@ describe('URL state', () => {
     expect(s).toMatchObject({ q: 'outcomes:samisk content:urfolk', scope: 'plan', sec: [], view: 'list', inst: ['uit'], course: 'uit|EDU-1@x' })
     applyExample(s, '?q=samisk&view=trend&by=inst&sec=learning_outcomes')
     expect(s).toMatchObject({ view: 'trend', by: 'inst', sec: ['learning_outcomes'] })
+    // a link to About the data opens it and keeps the query and filters
+    applyExample(s, '?view=about')
+    expect(s).toMatchObject({ view: 'about', q: 'samisk', by: 'inst', sec: ['learning_outcomes'], inst: ['uit'] })
   })
 
   it('keeps the section searched, by its name, in every view', () => {
@@ -121,7 +153,7 @@ describe('URL state', () => {
     expect(decodeState('in=l%C3%A6ringsutbytte').in).toBe('learning_outcomes')
     expect(decodeState('in=reading_list').in).toBe('reading_list')
     expect(decodeState('in=nonsense').in).toBeNull()
-    expect(encodeState({ ...defaultState(), in: 'nonsense' })).toBe('')
+    expect(encodeState({ ...defaultState(), in: 'nonsense' })).toBe('view=list')
     // a guide example sets it (or clears it) like the scope
     const t = { ...s, inst: ['uit'] }
     applyExample(t, '?q=samisk&in=reading')
@@ -134,7 +166,7 @@ describe('URL state', () => {
     const s = { ...defaultState(), view: 'coverage', cov: 'sections' }
     expect(encodeState(s)).toBe('view=coverage&cov=sections')
     expect(decodeState(encodeState(s))).toEqual(s)
-    expect(encodeState({ ...s, view: 'list' })).toBe('')
+    expect(encodeState({ ...s, view: 'list' })).toBe('view=list')
     expect(decodeState('view=coverage&cov=x').cov).toBe('plans')
   })
 

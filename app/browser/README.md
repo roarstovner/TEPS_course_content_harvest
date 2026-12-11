@@ -96,9 +96,14 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   versions for the 225,294 (6% more text). Shards per study type rather
   than per group: the large generic types (HUMAN, REALFAG, SAMVIT,
   TEKNOLOGI) are already 80-130 million characters each, a group of them
-  would be too much at once. With no type ticked the list is empty and asks
-  for one; a type not loaded shows its courses in the whole data and the
-  size of its shard.
+  would be too much at once. With nothing loaded the list's pane shows the
+  study types by group with their courses, plan versions and download size
+  (`StudyTypeChoice`, 2026-12-11, instead of "No course matches."): a click
+  loads only that type, *Load every study type* loads them all at once (its
+  size and memory are beside it, so it does not ask again); the counts line
+  says that no study type is loaded. In the tree a
+  type not loaded shows its courses in the whole data and the size of its
+  shard.
 - **Search all courses by loading every shard** (2026-11-29, so that a
   query can cover the whole harvest: every profession and discipline at
   once). The preset *All study types* ticks every shard, through the
@@ -130,6 +135,19 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   empty tree meant "all" in the teacher-ed data but "none" here, so the same
   boxes should mean the same in both; loading everything on one click would
   crash a phone, and unticking 63 of 64 boxes to read one type is no choice.
+- **The bare URL opens About the data** (2026-12-11, the user's idea, so
+  that the facts of the data as a whole, such as the coverage and the
+  institutions not harvested, sit on a first page from which one clicks
+  through to the browser). Only the address without parameters opens it;
+  every address with parameters opens what it names, as before, so
+  permalinks and the guide's examples are unchanged. So that clearing the
+  search and filters inside the app stays in the list, the list writes
+  `view=list` when nothing else is written, and About writes no `view` when
+  nothing else is written (`?view=about` beside other state). Entering or
+  leaving About pushes a history entry, so Back returns to it. About does not
+  gate the browser and does not replace its numbers: coverage per selection
+  stays in Coverage and Trend (every number is shown with its coverage).
+  Cost: a bookmark of the bare address is one click further from the list.
 - **Search is loose by default and exact on request** (below), and every
   term shows the word forms it matched, so a query can be checked and
   reported.
@@ -150,7 +168,8 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   supervisor while the user was away, reversible). The users read course
   plans; they do not run the harvest. The no-plan reasons (`no_plan_reason`)
   and the plan-year basis (`plan_year_basis`) show plain labels in both
-  languages (`REASONS` and `reasonLabel()` in `src/lib/i18n.js`; a combined
+  languages (`REASONS`, which also holds what each reason means, and
+  `reasonLabel()` in `src/lib/i18n.js`; a combined
   code such as `404 + page, no plan` labels each part; an unknown code shows
   as it is). The codes stay in the tooltips and the downloads. Loading notes
   say what loads ("the plan text"), not the file; a failed load or search
@@ -348,7 +367,12 @@ such as "lese- og skrivevansker".
 
 ## Layout
 
-- **Header:** search box, scope of AND, search in the full plan or one
+- **Header:** a top line with the app's name (the page's `h1`, a link to
+  About the data), the data set and the data version (the date of
+  `meta.version`; the full version and the build time on hover), so that
+  every view, and a screenshot of it, says which data it shows; at the
+  right *About the data*, *Help*, *Keys* and the language. Below it, on
+  every view but About: search box, scope of AND, search in the full plan or one
   section (*in*, a select of the sections; in the URL as `in=outcomes`;
   above, Query Syntax), the word forms of each term, and a line of counts ("312 courses, 1,204
   plan versions; 8.2% of course-years in force in 2024, coverage 71%"; the
@@ -521,6 +545,26 @@ such as "lese- og skrivevansker".
   and keep the rows by those keys; the query is not re-run, so hits are
   rebuilt as the plans they are in. The worker builds the file (it holds the
   text) and the page saves it.
+- **About the data** (`view=about`; the bare URL, Decisions): the whole
+  width under the header's top line, without the filters, tabs or search
+  row; headed sections and tables. A paragraph on what the data are; a
+  search box of its own (submitting sets the query and shows the list) and
+  *Browse the courses*; the data sets this site has with their courses,
+  plan versions, institutions and study types (the other data set's
+  `meta.json` is fetched for it) and a link that opens the other one's About;
+  the data version and build time; the coverage: in unsharded data the
+  course-years from the first year with a plan, as the list counts them on
+  arrival, and a table by year (`trend()` over the default state, with bars
+  as in Trend), in sharded data one line from `meta.counts` (every year; the
+  course-years are in the shards); the institutions harvested, grouped by
+  `plan_year_basis`, with what each basis means; those not harvested with
+  courses of the data's study types (`meta.uncovered`): those with courses
+  in the current year by their courses per type, the former ones folded;
+  the no-plan reasons with what each means (`REASONS` in `i18n.js`) and their
+  code, counted in unsharded data (a combined reason under each part); links
+  to the guide and to the data files, data notes and methods (the guide's
+  repository links, `href()` of `markdown.js`). Its links go to views
+  carrying the current state; `/` goes to its search box.
 - **Help:** the header's *Help* button (`Esc` goes back to the view it came
   from) shows the user guide, `GUIDE.md`, in the middle pane (`view=help`). The guide is the one source, read on GitHub
   too; its example queries are links (`?q=...`) that in the app set the
@@ -614,7 +658,7 @@ maps, folded strings and quoting that a small parser would get wrong.
     (`sectionCoverage()`).
   - `filters.js`: the course filters (institution, subject, NUS subject
     group, level, credits, language), their values and readable names.
-  - `url.js`: the state in the URL (data set, query, scope, section searched, excluded forms, filters,
+  - `url.js`: the state in the URL (the bare URL is About; data set, query, scope, section searched, excluded forms, filters,
     course, version, tab, compared version, view, trend lines, coverage
     columns, screening
     sample size and seed, the plans or year compared, the term list and
@@ -654,6 +698,8 @@ maps, folded strings and quoting that a small parser would get wrong.
   margin, `Versions`, the comparison, and `Source`); `format.js` (numbers,
   marked text); `diff.js` (word-level comparison, and its two sides for the
   compare view; jsdiff is loaded on first use, a separate chunk of 22 kB); `Download` (the download dialog);
+  `About` (About the data, the page of the bare URL), `StudyTypeChoice` (the
+  study types to load, all courses with nothing loaded),
   `Trend` (plain SVG, colours from CSS custom properties), `Coverage` and
   `Screen` (the screening view; the worker draws the sample from the hits),
   `Compare` (the compare view; the worker sends the texts with their

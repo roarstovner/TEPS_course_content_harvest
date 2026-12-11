@@ -10,6 +10,12 @@ counts in the data the browser holds. The precise rules are in the
 
 ## The Data
 
+[*About the data*](?view=about) (the browser's name at the top left, or the
+link beside *Help*; an address without parameters opens it) gives the facts
+of the data set as a whole: what it holds and its version, the coverage by
+year, the institutions harvested and how their plan years are found, those
+not harvested, and what each reason for a missing plan means. In short:
+
 - **Course plans** (emneplaner) harvested from the institutions' web pages,
   one plan per course and year, matched to the courses DBH lists. A plan
   that did not change between years is one *plan version*.
@@ -20,30 +26,25 @@ counts in the data the browser holds. The precise rules are in the
   rules do not know leaves its text out of every section, and an
   institution's pages may have no such section at all (see
   [Searching Within a Section](#searching-within-a-section)).
-- **Only what the sites hold.** Some sites keep older plans, others show
-  only the current one; years without a plan are counted, not hidden
-  (see [What the Numbers Mean](#what-the-numbers-mean)).
-- **Only the institutions harvested.** Some institutions with courses in
-  DBH are not harvested. With study types ticked, a note under the study
-  type tree names, per type, those with courses in the current year (for
-  example Høyskolen Kristiania for law) and, folded, former institutions
-  whose courses DBH lists under a code of their own.
+- **Only what the sites hold** and **only the institutions harvested**:
+  years without a plan are counted, not hidden (see
+  [What the Numbers Mean](#what-the-numbers-mean)); *About the data* lists
+  the institutions not harvested, and with study types ticked a note under
+  the study type tree names them per type.
 - **Two data sets.** *Teacher education* (the default) is the
-  teacher-education frame, loaded at once. *All courses* (the links at the
-  top of the filters, where the site has both) holds every harvested
-  course, too much to load at once: tick a study type and its courses and
-  plans are loaded (the size is beside each type until then). Searches,
-  views and downloads cover the study types loaded. A large selection (more
-  than 30 MB of data, such as a whole group, and again at every further
-  30 MB) asks first: a warning above the study types gives the download
-  size and the memory the tab will need (about 16 times the data, 24 times
-  once you search in the sections), since a large selection can make the
-  tab slow or crash it, phones especially. *Load anyway* loads it; *Undo*
-  unticks the types just added. A link that ticks many types asks the same
-  way. To search every course, choose *All study types* above the tree: it
-  loads all the data (about 150 MB) and needs a desktop browser, about
-  2.6 GB of memory and 3.8 GB after a search in the sections; a search then
-  takes under a second, the first one in the sections about 15 seconds.
+  teacher-education frame. *All courses* (on *About the data*, or the links
+  at the top of the filters) holds every harvested course, too much to load
+  at once: until you pick, the list shows the study types with their sizes;
+  click one, or tick several in the tree, and their courses and plans are
+  loaded. Searches, views and downloads cover the study types loaded. A
+  large selection (more than 30 MB, such as a whole group, and again at
+  every further 30 MB) asks first, above the study types, with the download
+  size and the memory the tab will need, since it can make the tab slow or
+  crash it, phones especially. *Load every study type* (or *All study
+  types* above the tree) loads all the data, about 150 MB: it needs a
+  desktop browser and about 2.6 GB of memory (3.8 GB after a search in the
+  sections); a search then takes under a second, the first one in the
+  sections about 15 seconds.
 - More: [what the data files hold](../../docs/data-files.md),
   [per-institution notes](../../data/data_notes.md), and the
   [methods notes](../../methods.md).
@@ -190,7 +191,7 @@ Coverage itself does not change with the query: a plan is there or not
 whatever you search for.
 
 **Which plan is in force in a year** depends on the site (*Plan years* in
-the Coverage view):
+the Coverage view; *About the data* lists the institutions of each kind):
 
 - *Year in the web address*: the site keeps a page per academic year. An autumn course
   reads the plan of its academic year, a spring or summer course the
@@ -201,8 +202,9 @@ the Coverage view):
   harvested, and earlier years have no plan.
 
 **Why a course-year has no plan** (Coverage's last column, and the tooltip
-of a year without a plan in the list's year strip; the code in brackets is
-the one in the tooltip and the downloads, `no_plan_reason`):
+of a year without a plan in the list's year strip; *About the data* counts
+them over the whole data; the code in brackets is the one in the tooltip and
+the downloads, `no_plan_reason`):
 
 - *no web address found* (`no URL`): the site has no page for the course in
   that year, or the harvest could not find its address.
@@ -271,8 +273,14 @@ not the search, with the filters applied.
   send the YAML file along with a link. Example: *new list*, then *add the
   current query* after searching [`samisk OR urfolk`](?q=samisk%20OR%20urfolk).
 
+**About the data** is not a tab but the data's front page (see
+[The Data](#the-data)): the browser's name at the top left, or the link
+beside *Help*. It has a search box of its own, which shows the results in
+the list, and *Browse the courses*. An address without parameters opens it;
+every link with parameters, like the examples here, opens the view it names.
+
 Every view is in the address bar: copy the link to cite or share exactly
-what you see.
+what you see. The data version is beside the browser's name on every view.
 
 ## Downloads
 

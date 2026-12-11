@@ -20,6 +20,8 @@
   import Compare from './lib/Compare.svelte'
   import TermLists from './lib/TermLists.svelte'
   import Help from './lib/Help.svelte'
+  import About from './lib/About.svelte'
+  import StudyTypeChoice from './lib/StudyTypeChoice.svelte'
   import Shortcuts from './lib/Shortcuts.svelte'
   import { initialLang, setLang, t } from './lib/i18n.js'
   import { planRef } from './data/compare.js'
@@ -242,20 +244,25 @@
     active = 0
   })
 
-  // state -> URL: replace while typing, push when a course is opened or closed
+  // state -> URL: replace while typing, push when a course is opened or
+  // closed and on entering or leaving About (Back returns to it)
   let urlCourse = untrack(() => s.course)
+  let urlAbout = untrack(() => s.view === 'about')
   $effect(() => {
     const qs = encodeState({ ...s, excl })
     if (`?${qs}` === location.search || (!qs && !location.search)) return
     const url = qs ? `?${qs}` : location.pathname
-    if (s.course !== urlCourse) history.pushState(null, '', url)
+    const about = s.view === 'about'
+    if (s.course !== urlCourse || about !== urlAbout) history.pushState(null, '', url)
     else history.replaceState(null, '', url)
     urlCourse = s.course
+    urlAbout = about
   })
   function onPopState() {
     const d = decodeState(location.search)
     if (d.st === null && meta) d.st = allTypes(meta)
     urlCourse = d.course
+    urlAbout = d.view === 'about'
     Object.assign(s, d)
   }
 
@@ -306,6 +313,12 @@
     await tick()
     const f = document.activeElement
     if (key && (!f || f === document.body)) resultsPane?.querySelector(`.row[data-key="${CSS.escape(key)}"]`)?.focus()
+  }
+  // all courses, nothing loaded: every study type at once, accepted (the
+  // choice in the middle pane says the size first)
+  function loadAll() {
+    s.st = allTypes(meta)
+    accepted = meta.shards.reduce((a, x) => a + (x.bytes ?? 0), 0)
   }
   // the user guide: opened from the header or with `?`, closed back to the
   // view it was opened from
@@ -361,14 +374,15 @@
 
 {#key lang}
 <a class="skip" href="#results" onclick={(e) => (e.preventDefault(), resultsPane?.focus())}>{t('app.skip')}</a>
-<div class="app" class:withcourse={showCourse}>
+<div class="app" class:withcourse={showCourse} class:aboutpage={s.view === 'about'}>
   <Header
     bind:state={s}
     bind:input={searchBox}
     {parsed}
     {result}
     {searching}
-    counts={view?.counts}
+    counts={meta?.shards && !loaded.length ? null : view?.counts}
+    nothing={!!meta?.shards && !loaded.length}
     {latest}
     {queryOn}
     waiting={queryOn && !plansReady}
@@ -378,6 +392,8 @@
     {sectionsLoading}
     sections={meta?.sections ?? []}
     {error}
+    {meta}
+    onabout={() => (s.view = 'about')}
     onhelp={toggleHelp}
     onkeys={() => (keysOpen = true)}
     onlang={switchLang}
@@ -389,7 +405,15 @@
   {#if keysOpen}
     <Shortcuts bind:open={keysOpen} onguide={() => s.view !== 'help' && toggleHelp()} />
   {/if}
-  {#if model}
+  {#if s.view === 'about'}
+    {#if meta}
+      <main class="aboutpane" id="results" tabindex="-1" bind:this={resultsPane}>
+        <About {meta} {model} {datasets} bind:s bind:input={searchBox} onhelp={toggleHelp} />
+      </main>
+    {:else if !error}
+      <p class="loading" role="status">{t('app.loading')}</p>
+    {/if}
+  {:else if model}
     <aside class="filters" aria-label={t('f.label')}>
       <Filters
         bind:state={s}
@@ -424,6 +448,10 @@
         <Compare {model} {view} bind:s {y0} {y1} {meta} {worker} q={queryOn ? (result?.q ?? '') : ''} excl={result?.excl} onopen={openPlan} />
       {:else if s.view === 'terms'}
         <TermLists {model} bind:s {meta} {worker} {plansReady} {planSections} onpick={pickTerm} />
+      {:else if meta.shards && !model.courses.length}
+        <!-- all courses, nothing loaded: the study types to choose from (a shard on its way: loading) -->
+        {#if loaded.length}<p class="hint" role="status">{t('app.loading')}</p>
+        {:else}<StudyTypeChoice {meta} onpick={(code) => (s.st = [code])} onall={loadAll} />{/if}
       {:else}
         <Results
           rows={view.rows}
@@ -437,8 +465,7 @@
           excl={result?.excl}
           onopen={open}
         />
-        {#if meta.shards && !loaded.length && !held}<p class="hint">{t('app.pickTypes')}</p>
-        {:else if !selected}<p class="hint">{t('app.hint')}</p>{/if}
+        {#if !selected && view.rows.length}<p class="hint">{t('app.hint')}</p>{/if}
       {/if}
     </main>
     {#if showCourse}

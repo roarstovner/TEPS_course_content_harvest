@@ -64,15 +64,31 @@ export const NB_VALUES = {
 }
 
 /** Plain labels of the no-plan reasons in the data (`no_plan_reason`, set
- *  by plan_gaps() in R/pipeline.R): [English, Norwegian]. A course-year whose
- *  offerings (semesters) failed in different ways has the codes joined by
- *  " + ". The codes stay in tooltips and downloads (2026-12-11). */
+ *  by plan_gaps() in R/pipeline.R): [English, Norwegian, and what each means
+ *  in English and Norwegian (About the data)]. A course-year whose offerings
+ *  (semesters) failed in different ways has the codes joined by " + ". The
+ *  codes stay in tooltips and downloads (2026-12-11). */
 export const REASONS = {
-  'no URL': ['no web address found', 'fant ingen nettadresse'], // no page for that year, or URL discovery found none
-  404: ['page not found', 'siden finnes ikke'], // the site answered 404
-  'fetch error': ['page could not be fetched', 'siden kunne ikke hentes'], // another error: timeout, 403, 500, ...
-  'page, no plan': ['page without a plan', 'side uten plan'], // a shell or another page, not the plan
-  'no page': ['page not harvested', 'siden ble ikke høstet'], // a web address, but no harvest fetched it (a site that shows only the current plan, in a year without a harvest)
+  'no URL': [
+    'no web address found', 'fant ingen nettadresse',
+    'The site has no page for the course in that year, or the harvest could not find its address.',
+    'Nettstedet har ingen side for emnet det året, eller høstingen fant ikke adressen.',
+  ],
+  404: ['page not found', 'siden finnes ikke', 'The site answered that the page does not exist.', 'Nettstedet svarte at siden ikke finnes.'],
+  'fetch error': [
+    'page could not be fetched', 'siden kunne ikke hentes',
+    'Another error, such as a timeout or a server error.', 'En annen feil, for eksempel tidsavbrudd eller serverfeil.',
+  ],
+  'page, no plan': [
+    'page without a plan', 'side uten plan',
+    'A page was fetched, but it holds no plan (an empty shell or another page).',
+    'En side ble hentet, men den har ingen plan (et tomt skall eller en annen side).',
+  ],
+  'no page': [
+    'page not harvested', 'siden ble ikke høstet',
+    'The address is known, but no harvest fetched it in that year (mostly sites that show only the plan in force).',
+    'Adressen er kjent, men ingen høsting hentet den det året (for det meste nettsteder som bare viser gjeldende plan).',
+  ],
 }
 
 /** The plain label of a no-plan reason code (each part of a combined code);
@@ -84,6 +100,9 @@ export const reasonLabel = (code) =>
         .split(' + ')
         .map((c) => REASONS[c]?.[lang === 'nb' ? 1 : 0] ?? c)
         .join(' + ')
+
+/** What a no-plan reason code (one part) means, in the UI language. */
+export const reasonNote = (code) => (code == null ? t('ab.notRecorded') : (REASONS[code]?.[lang === 'nb' ? 3 : 2] ?? ''))
 
 /** The keyboard shortcuts, for the overlay: [keys, dictionary key]. */
 export const SHORTCUTS = {
@@ -110,10 +129,16 @@ const D = {
   'app.views': ['View', 'Visning'],
   'app.loading': ['Loading courses…', 'Laster emner…'],
   'app.hint': ['Select a course to read its plan. Press ? for the keyboard shortcuts.', 'Velg et emne for å lese planen. Trykk ? for hurtigtastene.'],
-  'app.pickTypes': [
-    'All courses: tick one or more study types to load their courses and plans (the size of each is beside it).',
-    'Alle emner: kryss av for én eller flere studietyper for å laste emnene og planene deres (størrelsen står ved hver).',
+  // all courses with nothing loaded: the study types to choose from, in the middle pane
+  'pick.title': ['All courses: choose the study types to load', 'Alle emner: velg studietypene som skal lastes'],
+  'pick.intro': [
+    '{c} courses of {n} study types, {mb} in all. Nothing is loaded yet: click a study type to load its courses and plans, or tick several in the tree on the left.',
+    '{c} emner av {n} studietyper, {mb} i alt. Ingenting er lastet ennå: klikk en studietype for å laste emnene og planene, eller kryss av for flere i treet til venstre.',
   ],
+  'pick.all': ['Load every study type', 'Last alle studietyper'],
+  'pick.allNote': ['{mb}; needs a desktop browser and about {mem} of memory', '{mb}; krever en nettleser på PC og omtrent {mem} minne'],
+  'pick.size': ['Download', 'Nedlasting'],
+  'pick.loadTitle': ['Load only {name} ({code})', 'Last bare {name} ({code})'],
   'view.list': ['List', 'Liste'],
   'view.trend': ['Trend', 'Trend'],
   'view.coverage': ['Coverage', 'Dekning'],
@@ -144,6 +169,10 @@ const D = {
   'h.helpTitle': ['User guide', 'Brukerveiledning'],
   'h.keys': ['Keys', 'Taster'],
   'h.keysTitle': ['Keyboard shortcuts (?)', 'Hurtigtaster (?)'],
+  'h.about': ['About the data', 'Om dataene'],
+  'h.aboutTitle': ['What the data hold, their version, coverage and sources', 'Hva dataene inneholder, versjon, dekning og kilder'],
+  'h.version': ['data version {v}', 'dataversjon {v}'],
+  'h.versionTitle': ['Data version {v}, built {b}', 'Dataversjon {v}, bygget {b}'],
   'h.lang': ['Norsk', 'English'],
   'h.langTitle': ['Bytt språk til norsk', 'Switch the language to English'],
   'c.courses': ['courses', 'emner'],
@@ -163,6 +192,7 @@ const D = {
   'c.ms': ['search took {n} ms', 'søket tok {n} ms'],
   'c.failed': ['Loading or searching the data failed; reloading the page may help.', 'Lasting eller søk i dataene mislyktes; å laste siden på nytt kan hjelpe.'],
   'c.preparing': ['preparing text…', 'klargjør teksten…'],
+  'c.nothing': ['no study type loaded yet', 'ingen studietype er lastet ennå'],
   'c.sections': ['loading sections…', 'laster seksjonene…'],
   'wf.none': ['no match', 'ingen treff'],
   'wf.title': ['{c} matches in {p} plans', '{c} treff i {p} planer'],
@@ -321,10 +351,82 @@ const D = {
   'cov.cellTitle': ['{k} of {n} plan versions have {s}', '{k} av {n} planversjoner har {s}'],
   'cov.url': ['year in the web address', 'år i nettadressen'],
   'cov.urlTitle': ["The page's web address holds the year", 'Sidens nettadresse har året'],
-  'cov.current': ['only the plan in force*', 'bare gjeldende plan*'],
+  'cov.current': ['only the plan in force', 'bare gjeldende plan'],
   'cov.currentTitle': ['The site shows only the plan in force', 'Nettstedet viser bare gjeldende plan'],
   'cov.all': ['All', 'Alle'],
   'cov.foot': ['* The site shows only the current plan; earlier years come from earlier harvests.', '* Nettstedet viser bare gjeldende plan; tidligere år kommer fra tidligere høstinger.'],
+
+  // About the data (the page of the bare URL)
+  'ab.intro': [
+    "Course plans (emneplaner) of Norwegian universities and university colleges, harvested from the institutions' web pages and matched to the courses that DBH, the Database for Statistics on Higher Education, lists for each year. Each version of a plan is shown with the years it was in force. Staff names, e-mail addresses and phone numbers are removed as far as the program finds them, and so are the pages' menus and other boilerplate; otherwise the text is as published.",
+    'Emneplaner fra norske universiteter og høgskoler, høstet fra institusjonenes nettsider og koblet til emnene som DBH, Database for statistikk om høyere utdanning, har registrert for hvert år. Hver versjon av en plan vises med årene den gjaldt. Navn på ansatte, e-postadresser og telefonnumre er fjernet så langt programmet finner dem, og det samme er sidenes menyer og annen standardtekst; ellers står teksten slik den ble publisert.',
+  ],
+  'ab.browse': ['Browse the courses', 'Bla gjennom emnene'],
+  'ab.data': ['Data sets', 'Datasett'],
+  'ab.courses': ['Courses', 'Emner'],
+  'ab.plans': ['Plan versions', 'Planversjoner'],
+  'ab.insts': ['Institutions', 'Institusjoner'],
+  'ab.types': ['Study types', 'Studietyper'],
+  'ab.holds': ['Holds', 'Inneholder'],
+  'ab.shown': ['(shown)', '(vises)'],
+  'ab.switch': ['Open this data set', 'Åpne dette datasettet'],
+  'ab.allLoad': [
+    'The all-courses data are loaded a study type at a time, as you tick them; all of them take {mb} and a desktop browser.',
+    'Dataene med alle emner lastes én studietype om gangen, etter hvert som du krysser av; alle sammen tar {mb} og krever en nettleser på PC.',
+  ],
+  'ab.version': ['Data version', 'Dataversjon'],
+  'ab.built': ['built {b}', 'bygget {b}'],
+  'ab.cite': ['Every download records it; cite it with the link to the view.', 'Hver nedlasting oppgir den; oppgi den sammen med lenken til visningen når du siterer.'],
+  'ab.covLine': ['{w} of {n} course-years from {a} to {b} have a plan ({p}).', '{w} av {n} emneår fra {a} til {b} har plan ({p}).'],
+  'ab.covLineAll': ['{w} of {n} course-years in the data, every year, have a plan ({p}).', '{w} av {n} emneår i dataene, alle år, har plan ({p}).'],
+  'ab.covDef': [
+    'A course-year is a course in a year in which DBH lists it; coverage is the share of them that have a plan. Every share in the browser is of the course-years with a plan: read it with its coverage.',
+    'Et emneår er et emne i et år der DBH har det registrert; dekningen er andelen av dem som har plan. Alle andeler i leseren er av emneårene med plan: les dem sammen med dekningen.',
+  ],
+  'ab.covFrom': ['The years start at {a}, the first year with a plan, as the browser does.', 'Årene begynner i {a}, det første året med plan, slik leseren gjør.'],
+  'ab.covSel': ['For any selection of courses:', 'For et hvilket som helst utvalg av emner:'],
+  'ab.covInst': ['coverage by institution', 'dekning per institusjon'],
+  'ab.covYear': ['by year', 'per år'],
+  'ab.covShards': ['By year and by institution for the study types you load: the Trend and Coverage views.', 'Per år og per institusjon for studietypene du laster: visningene Trend og Dekning.'],
+  'ab.byYear': ['Coverage by year', 'Dekning per år'],
+  'ab.harvested': ['{n} institutions are harvested. How the years of a plan are found depends on the site:', '{n} institusjoner er høstet. Hvordan årene til en plan finnes, avhenger av nettstedet:'],
+  'ab.means': ['What it means', 'Hva det betyr'],
+  'ab.urlNote': [
+    'The site keeps a page per academic year. An autumn course reads the plan of its academic year, a spring or summer course that of the academic year that began the autumn before.',
+    'Nettstedet har en side per studieår. Et høstemne leser planen for sitt studieår, et vår- eller sommeremne planen for studieåret som begynte høsten før.',
+  ],
+  'ab.currentNote': [
+    'The site shows only the plan in force. A harvest counts only for the academic year it was made in, so the site has plans only for the years it was harvested; earlier years have no plan.',
+    'Nettstedet viser bare gjeldende plan. En høsting gjelder bare for studieåret den ble gjort i, så nettstedet har planer bare for årene det ble høstet; tidligere år har ingen plan.',
+  ],
+  'ab.notHarvested': ['Not harvested', 'Ikke høstet'],
+  'ab.uncIntro': [
+    "Institutions with courses of this data's study types in DBH in {y} that are not harvested, with their courses of each type in {y}:",
+    'Institusjoner med emner av studietypene i disse dataene i DBH i {y} som ikke er høstet, med emnene deres av hver type i {y}:',
+  ],
+  'ab.uncNone': ["Every institution with courses of this data's study types in DBH in {y} is harvested.", 'Alle institusjoner med emner av studietypene i disse dataene i DBH i {y} er høstet.'],
+  'ab.uncTypes': ['Study types (courses in {y})', 'Studietyper (emner i {y})'],
+  'ab.uncFormerInst': ['{name} (last {last})', '{name} (sist {last})'],
+  'ab.uncTree': ['In the browser, the same note is under the study type tree, for the types ticked.', 'I leseren står den samme oversikten under studietypetreet, for typene som er krysset av.'],
+  'ab.reasons': ['Why a course-year has no plan', 'Hvorfor et emneår mangler plan'],
+  'ab.reasonsIntro': [
+    'The reasons are shown in the Coverage view and, on hover, for a year without a plan in the list; the code is the one in the downloads (no_plan_reason).',
+    'Årsakene vises i Dekning-visningen og, når du holder over, for et år uten plan i listen; koden er den i nedlastingene (no_plan_reason).',
+  ],
+  'ab.reason': ['Reason', 'Årsak'],
+  'ab.code': ['Code', 'Kode'],
+  'ab.notRecorded': ['No reason in the data.', 'Ingen årsak i dataene.'],
+  'ab.reasonsBoth': [
+    'A course taught in two semesters can lack a plan for two reasons; both are shown, joined by "+".',
+    'Et emne som undervises i to semestre, kan mangle plan av to grunner; begge vises, med «+» mellom.',
+  ],
+  'ab.reasonsCounts': ['The course-years are those from {a} to {b}; one with two reasons counts under each.', 'Emneårene gjelder {a}–{b}; et emneår med to årsaker telles under hver.'],
+  'ab.more': ['More', 'Mer'],
+  'ab.guideNote': ['searching, what the numbers mean, the views (also Help in the header)', 'søk, hva tallene betyr, visningene (også Hjelp øverst)'],
+  'ab.files': ['What the data files hold', 'Hva datafilene inneholder'],
+  'ab.notes': ['Notes per institution', 'Merknader per institusjon'],
+  'ab.methods': ['Methods notes', 'Metodenotater'],
+  'ab.inEnglish': ['', '(på engelsk)'],
 
   // trend
   't.lines': ['Lines', 'Linjer'],

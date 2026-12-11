@@ -105,7 +105,7 @@
           {:else}
             {@const b = BASIS[i?.plan_year_basis]}
             <td class:flag={i?.plan_year_basis === 'current'} title={b ? `${t(b[1])} (${i.plan_year_basis})` : undefined}
-              >{b ? t(b[0]) : (i?.plan_year_basis ?? '')}</td
+              >{b ? t(b[0]) : (i?.plan_year_basis ?? '')}{i?.plan_year_basis === 'current' ? '*' : ''}</td
             >
             <td class="reasons">
               {#each r.reasons.slice(0, 3) as [reason, n], k (reason)}{k ? ' · ' : ''}<span title={reason ?? undefined}
