@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser: fair caps and scales (Compare across institutions caps per institution; term heatmap scale) (#685)
 - Browser: one view-header pattern for every view; less explanatory prose (#684)
 - Browser: 'About the data' landing page (bare URL), app name and data version in the header (#683)
 - Browser: plain labels instead of pipeline codes (no-plan reasons, basis, file names); no ms timing readouts (#682)
