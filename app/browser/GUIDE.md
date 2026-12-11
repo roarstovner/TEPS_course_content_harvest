@@ -184,6 +184,11 @@ coverage 79.5% of 24,500 course-years*:
   plans.
 - **In force in YEAR**: the same share for the last year of the filter.
 
+The Coverage view shows these numbers per institution: *Matching* and
+*Match share* beside the coverage, and its *All* row adds up to this line.
+Coverage itself does not change with the query: a plan is there or not
+whatever you search for.
+
 **Which plan is in force in a year** depends on the site (*Plan years* in
 the Coverage view):
 
@@ -197,7 +202,11 @@ the Coverage view):
 
 ## The Views
 
-The tabs above the results. Each keeps the query and the filters.
+The tabs above the results. Each keeps the query and the filters, and
+each applies them, except: *Term lists* run their own terms, not the search
+box; *Compare* with two plans takes any two plans, whatever the search and
+the filters; Coverage's *sections in the plans* leaves out the search and
+the *Sections* filter.
 
 - **List**: one row per course, with a strip of years (matching versions
   marked; hover a cell without a plan for the reason). Open a course to read
@@ -214,10 +223,15 @@ The tabs above the results. Each keeps the query and the filters.
   list its courses. Example: [`samisk` per institution](?q=samisk&view=trend&by=inst).
 - **Coverage**: per institution, course-years, those with a plan, the
   share, how plan years are found, and the most common reasons for a
-  missing plan; or, with *sections in the plans*, the share of the plan
-  versions that have each section. Example: [open it](?view=coverage)
-  before comparing institutions, and [section coverage](?view=coverage&cov=sections)
-  before a section search.
+  missing plan. With a query or a ticked *Sections* filter, also
+  *Matching* (course-years whose plan matches) and *Match share* (of those
+  with a plan); click a matching count to list its courses. The other
+  counts are links only without a query or *Sections* filter, since the
+  list would show just the matching courses. With *sections in the plans*,
+  the share of the plan versions that have each section (the search is not
+  applied there). Example: [open it](?view=coverage) before comparing
+  institutions, [`samisk` per institution](?q=samisk&view=coverage), and
+  [section coverage](?view=coverage&cov=sections) before a section search.
 - **Screen**: a random sample of hits (each match with 80 characters of
   context), drawn with a seed so it can be redrawn and cited. Tag each hit
   include (`i`), exclude (`e`) or maybe (`m`), add a note (`n`), and read the

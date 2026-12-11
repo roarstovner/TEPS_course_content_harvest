@@ -83,23 +83,27 @@ export function trend(model, f, matches, by = 'all', planSections = null) {
 }
 
 /**
- * Coverage per institution in the filter: course-years, with a plan, and the
+ * Coverage per institution in the filter: course-years, with a plan, the
  * no-plan reasons (`no_plan_reason`, or null where none is recorded) by
- * count, largest first.
- * @returns {{institution, n, withPlan, reasons: [string|null, number][]}[]} sorted by institution
+ * count, largest first, and the course-years that match (as in `trend`: a
+ * plan passes the query and the Sections filter, model.js `planTest`; 0
+ * without either).
+ * @param {Map|null} matches plan key -> hits; null without a query
+ * @param {Map<string, Set<string>>|null} planSections plan key -> its sections
+ * @returns {{institution, n, withPlan, matching, reasons: [string|null, number][]}[]} sorted by institution
  */
-export function coverage(model, f) {
+export function coverage(model, f, matches = null, planSections = null) {
+  const ok = planTest(matches, f.sec, planSections)
   const by = new Map()
   eachCourseYear(model, f, (c, cy) => {
     let r = by.get(c.institution)
-    if (!r) by.set(c.institution, (r = { institution: c.institution, n: 0, withPlan: 0, reasons: new Map() }))
-    r.n++
-    if (cy.plans.size) r.withPlan++
-    else r.reasons.set(cy.noPlanReason, (r.reasons.get(cy.noPlanReason) ?? 0) + 1)
+    if (!r) by.set(c.institution, (r = { institution: c.institution, ...blank(), reasons: new Map() }))
+    add(r, cy, ok)
+    if (!cy.plans.size) r.reasons.set(cy.noPlanReason, (r.reasons.get(cy.noPlanReason) ?? 0) + 1)
   })
   return [...by.values()]
     .sort((a, b) => (a.institution < b.institution ? -1 : 1))
-    .map((r) => ({ ...r, reasons: [...r.reasons].sort((a, b) => b[1] - a[1]) }))
+    .map(({ year, ...r }) => ({ ...r, reasons: [...r.reasons].sort((a, b) => b[1] - a[1]) }))
 }
 
 /**

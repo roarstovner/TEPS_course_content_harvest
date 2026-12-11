@@ -413,13 +413,24 @@ such as "lese- og skrivevansker".
   a plan, the share, how plan years were found (`plan_year_basis`; sites that
   show only the current plan are flagged) and the most common no-plan
   reasons; a cell without a plan in the year strip gives its reason on hover.
+  With a query or a ticked Sections filter, also per institution the
+  course-years that match (`planTest`, as in the list and Trend) and their
+  share of those with a plan, so the *All* row equals the counts line's "M
+  of W"; coverage itself stays the same, since it does not depend on the
+  query (2026-12-11, after users found the tab deaf to the search). A count
+  sets the institution and shows the list; while a match test is on, the
+  list shows only matching courses, so only the matching count is a link
+  then. `coverage()` counts all of it in one pass over the course-years, as
+  `trend()` does, on each change of the filters or the matches.
   With *sections in the plans* (`cov=sections`) the last columns are instead
   the plan versions of the course-years in the filter (each once) and, per
   section, the share of them that have it (the sections index the Sections
   filter uses; shares under half marked, the section of the *in* control
   highlighted), so that a user sees what a section search cannot find; a
-  share sets the institution and the Sections filter and shows the list. It
-  is counted on the page once per change of the filters, not of the query.
+  share sets the institution and the Sections filter and shows the list
+  (not a link with a query, which the list would apply too). This mode
+  leaves out the search and the Sections filter, and says so; it is
+  counted on the page once per change of the filters, not of the query.
   Screen (needs a query): a random sample of N hits of the selection (the
   hits of the download unit *hit*: each match in the matching plans, 80
   characters of context on either side), drawn with a seed; size and seed
@@ -583,7 +594,8 @@ maps, folded strings and quoting that a small parser would get wrong.
     filter value (ignoring its own filter); the year strip.
   - `trend.js`: course-years by year and institution or study type, matching
     and with a plan (the trend view), and coverage per institution, of
-    course-years and of sections (`sectionCoverage()`).
+    course-years (with the matching ones, `coverage()`) and of sections
+    (`sectionCoverage()`).
   - `filters.js`: the course filters (institution, subject, NUS subject
     group, level, credits, language), their values and readable names.
   - `url.js`: the state in the URL (data set, query, scope, section searched, excluded forms, filters,

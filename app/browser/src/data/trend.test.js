@@ -131,10 +131,34 @@ describe('trend', () => {
 describe('coverage', () => {
   it('counts course-years, those with a plan and the no-plan reasons per institution', () => {
     expect(coverage(model, all)).toEqual([
-      { institution: 'ntnu', n: 2, withPlan: 1, reasons: [[null, 1]] },
-      { institution: 'uio', n: 5, withPlan: 4, reasons: [['404', 1]] },
+      { institution: 'ntnu', n: 2, withPlan: 1, matching: 0, reasons: [[null, 1]] },
+      { institution: 'uio', n: 5, withPlan: 4, matching: 0, reasons: [['404', 1]] },
     ])
     expect(coverage(model, { ...all, y0: 2018 })[0].n).toBe(3)
+  })
+
+  it('counts the matching course-years per institution, summing to the trend total', () => {
+    const q = m('uio_A1_p2', 'ntnu_N1_q1')
+    const rows = coverage(model, all, q)
+    expect(rows.map((r) => [r.institution, r.n, r.withPlan, r.matching])).toEqual([
+      ['ntnu', 2, 1, 1],
+      ['uio', 5, 4, 2], // A1 2021 and 2022 through p2; B2's p1 is another plan
+    ])
+    const tot = trend(model, all, q).total.reduce((a, p) => a + p.matching, 0)
+    expect(rows.reduce((a, r) => a + r.matching, 0)).toBe(tot)
+  })
+
+  it('counts the Sections filter alone as a match test, and with the query', () => {
+    const secs = new Map([
+      ['uio_A1_p1', new Set(['practice'])],
+      ['ntnu_N1_q1', new Set(['practice'])],
+    ])
+    const f = { ...all, sec: ['practice'] }
+    const mt = (q) => coverage(model, f, q, secs).map((r) => r.matching)
+    expect(mt(null)).toEqual([1, 2]) // A1 2020 and 2021 (p1); N1 2022
+    expect(mt(m('uio_A1_p2', 'ntnu_N1_q1'))).toEqual([1, 0]) // A1's p2 lacks the section
+    // until the sections load, the Sections filter waits
+    expect(coverage(model, f, null, null).map((r) => r.matching)).toEqual([0, 0])
   })
 })
 

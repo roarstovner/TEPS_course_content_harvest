@@ -409,7 +409,7 @@
       {:else if s.view === 'trend'}
         <Trend {model} f={s} {matches} {planSections} {queryOn} q={result?.q} {meta} bind:by={s.by} onpick={pick} />
       {:else if s.view === 'coverage'}
-        <Coverage {model} bind:f={s} {meta} {planSections} onpick={pick} />
+        <Coverage {model} bind:f={s} {meta} {planSections} {matches} {queryOn} onpick={pick} />
       {:else if s.view === 'screen'}
         <Screen {model} {view} bind:s q={matches ? result.q : ''} excl={result?.excl ?? {}} {matches} {planSections} {meta} {worker} onopen={openHit} />
       {:else if s.view === 'compare'}
