@@ -265,6 +265,7 @@ del { background: var(--del); text-decoration: line-through; text-decoration-col
 .viewtabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 2px; padding: 6px 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .viewtabs button { border: 1px solid transparent; border-bottom: 0; background: none; padding: 3px 12px; cursor: pointer; border-radius: 4px 4px 0 0; color: var(--fg-2); }
 .viewtabs button.current { border-color: var(--line); background: var(--bg); color: var(--fg); margin-bottom: -1px; }
+.viewtabs .tabsep { width: 1px; margin: 5px 10px 6px; background: var(--line); }
 .trend { padding: 8px 16px 32px; }
 .trend h3 { font-size: 14px; margin: 10px 0 2px; }
 .trend .sub { font-size: 12px; margin: 2px 0 6px; max-width: 70ch; }

@@ -378,6 +378,10 @@ such as "lese- og skrivevansker".
   the tree, with types ticked, the institutions not harvested that have
   courses of them (Decisions, "Say which institutions a study type leaves
   out").
+- **Tabs:** above the middle pane, the views of the selection (List, Trend,
+  Coverage, Screen, Compare), then, after a gap and a thin vertical rule
+  (presentational, `aria-hidden`), *Term lists*, a tool that runs its own
+  terms rather than the search (2026-12-11).
 - **Middle:** results, one row per course: institution, code, name, a strip
   of the years with the matching versions marked, the number of hits.
 - **Right:** the course: full plan with the matches marked and a coloured

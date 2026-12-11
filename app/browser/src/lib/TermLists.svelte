@@ -152,6 +152,7 @@
       <button class="link" onclick={remove}>{tr('tl.delete')}</button>
     {/if}
   </div>
+  <p class="note sub">{tr('tl.scope')}</p>
   <p class="note sub">
     {tr('tl.intro1')} <code>dybdelæring OR "deep learning"</code>{tr('tl.intro2')}{#if !stored}<strong class="fail">{tr('sc.notStored')}</strong
       >{/if}{tr('tl.intro3')} <code>LK20_terms.yaml</code> (README "Term Lists").

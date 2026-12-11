@@ -118,6 +118,7 @@
   </div>
 
   {#if s.cm === 'pair'}
+    <p class="note sub">{t('cmp.scope')}</p>
     <p class="note sub">
       {t('cmp.intro1')} <em>{t('cv.compare')}</em> {t('cmp.intro2')}
     </p>

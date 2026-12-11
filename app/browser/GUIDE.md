@@ -203,10 +203,12 @@ the Coverage view):
 ## The Views
 
 The tabs above the results. Each keeps the query and the filters, and
-each applies them, except: *Term lists* run their own terms, not the search
-box; *Compare* with two plans takes any two plans, whatever the search and
-the filters; Coverage's *sections in the plans* leaves out the search and
-the *Sections* filter.
+each applies them, except where the view says so in a line at its top:
+*Compare* with two plans takes any two plans, whatever the filters, and the
+search only marks its words in the text; Coverage's *sections in the plans*
+leaves out the search and the *Sections* filter. *Term lists*, set apart at
+the end of the row, is a tool rather than a view: it runs the list's terms,
+not the search, with the filters applied.
 
 - **List**: one row per course, with a strip of years (matching versions
   marked; hover a cell without a plan for the reason). Open a course to read

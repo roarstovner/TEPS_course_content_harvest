@@ -401,6 +401,8 @@
     <main class="results" id="results" tabindex="-1" bind:this={resultsPane}>
       <nav class="viewtabs" aria-label={t('app.views')}>
         {#each ['list', 'trend', 'coverage', 'screen', 'compare', 'terms'] as v (v)}
+          <!-- Term lists is a tool, not a view of the selection: set apart (2026-12-11) -->
+          {#if v === 'terms'}<span class="tabsep" aria-hidden="true"></span>{/if}
           <button class:current={s.view === v} aria-pressed={s.view === v} onclick={() => (s.view = v)}>{t(`view.${v}`)}</button>
         {/each}
       </nav>
