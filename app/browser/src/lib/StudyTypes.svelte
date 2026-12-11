@@ -15,7 +15,7 @@
   // selection. While held with nothing loaded, a click picks only the type or
   // group clicked ("undo" clears; shards.js clickTypes).
   import { untrack } from 'svelte'
-  import { mb, num, pct } from './format.js'
+  import { mb, num, pct, soft } from './format.js'
   import { local, other, t as tr } from './i18n.js'
   import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR, clickTypes } from '../data/shards.js'
 
@@ -74,7 +74,9 @@
   }
 </script>
 
-{#if held}
+<!-- not on arrival with every type held: the middle pane offers the choice
+     and its size then (StudyTypeChoice, 2026-12-11) -->
+{#if held && !(first && held.hold.length === shards?.length)}
   {@const codes = held.hold.map((x) => x.code).join(', ')}
   <div class="bigload" role="alert">
     <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}{#if first}{' '}{tr('st.bigFirst')}{/if}</p>
@@ -92,6 +94,8 @@
     {#if selected.length}<button class="link" onclick={() => (selected = [])}>{tr('f.clear')}</button>{/if}
   </div>
   <input class="ffilter" type="search" placeholder={tr('st.filter', { n: types.length })} aria-label={tr('st.filterAria')} bind:value={text} />
+  <!-- the heads of the two numbers beside each type (2026-12-11, UI audit) -->
+  <div class="treehead" aria-hidden="true"><span>{tr('st.headCourses')}<br />{tr(shards ? 'st.headCovSize' : 'st.headCov')}</span></div>
   <ul class="tree">
     {#each groups as g (g.code)}
       {@const n = ticked(g)}
@@ -108,7 +112,7 @@
               onchange={(e) => toggle(g.items.map((t) => t.code), e.currentTarget)}
             />
             <span>{g.label}</span>
-            <small>{g.items.length}/{g.items.length + g.absent.length}</small>
+            <small title={tr('st.groupCount', { a: g.items.length, b: g.items.length + g.absent.length })}>{g.items.length}/{g.items.length + g.absent.length}</small>
           </label>
         </div>
         {#if isOpen}
@@ -119,11 +123,13 @@
               <li>
                 <label class="check" title="{other(t, 'name')} ({t.code})">
                   <input type="checkbox" checked={selected.includes(t.code)} onchange={(e) => toggle([t.code], e.currentTarget)} />
-                  <span>{local(t, 'name')}</span>
+                  <span>{soft(local(t, 'name'))}</span>
                   {#if sh && !loaded.includes(t.code)}
-                    <small class="unloaded" title={tr('st.unloaded', { c: num(t.courses), mb: mb(sh.bytes) })}>{num(t.courses)}<br />{mb(sh.bytes)}</small>
+                    {@const why = tr('st.unloaded', { c: num(t.courses), mb: mb(sh.bytes) })}
+                    <small class="unloaded" title={why}><span aria-hidden="true">{num(t.courses)}<br />{mb(sh.bytes)}</span><span class="sr">{why}</span></small>
                   {:else}
-                    <small title={tr('st.count', { c: num(c?.courses ?? 0), w: num(c?.withPlan ?? 0), n: num(c?.courseYears ?? 0) })}>{num(c?.courses ?? 0)}<br />{pct(c?.withPlan ?? 0, c?.courseYears ?? 0)}</small>
+                    {@const why = tr('st.count', { c: num(c?.courses ?? 0), w: num(c?.withPlan ?? 0), n: num(c?.courseYears ?? 0) })}
+                    <small title={why}><span aria-hidden="true">{num(c?.courses ?? 0)}<br />{pct(c?.withPlan ?? 0, c?.courseYears ?? 0)}</span><span class="sr">{why}</span></small>
                   {/if}
                 </label>
               </li>

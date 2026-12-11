@@ -25,7 +25,7 @@
 </script>
 
 <div class="trend pick">
-  <h3>{t('pick.title')}</h3>
+  <div class="viewhead"><h2>{t('pick.title')}</h2></div>
   <p class="sub">{t('pick.intro', { c: num(meta.counts.courses), n: meta.shards.length, mb: mb(bytes) })}</p>
   <p class="sub">
     <button class="dlbutton" onclick={onall}>{t('pick.all')}</button>

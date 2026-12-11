@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { mb, pct, segments, segmentsIn } from './format.js'
+import { mb, pct, segments, segmentsIn, soft, yearSpan, years } from './format.js'
 
 it('splits a text into plain and marked pieces', () => {
   const marks = [
@@ -35,4 +35,12 @@ it('clips marks to a range of the text', () => {
 it('writes a size in MB, from 1 GB on in GB', () => {
   expect(mb(19265907)).toBe('19.3 MB')
   expect(mb(152.5e6 * 16)).toBe('2.4 GB')
+})
+
+it('collapses a span of one year and marks where a long compound may break', () => {
+  expect(yearSpan(2018, 2018)).toBe('2018')
+  expect(years({ year_from: 2018, year_to: 2020 })).toBe('2018–2020')
+  expect(soft('Grunnskolelærerutdanning 1-7 trinn')).toBe('Grunnskolelærer­utdanning 1-7 trinn')
+  expect(soft('Lærerutdanning')).toBe('Lærer­utdanning')
+  expect(soft('Law')).toBe('Law')
 })

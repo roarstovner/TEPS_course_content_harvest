@@ -55,6 +55,8 @@
   </fieldset>
 {/if}
 
+<!-- no years until courses are loaded (all courses, none picked yet) -->
+{#if model.courses.length}
 <fieldset>
   <legend>{t('f.years')}</legend>
   <div class="years">
@@ -67,6 +69,7 @@
     </select>
   </div>
 </fieldset>
+{/if}
 
 <StudyTypes types={meta.study_types} bind:selected={state.st} counts={facets.st} uncovered={meta.uncovered} shards={meta.shards} {loaded} {held} {onaccept} {onundo} />
 <CheckList title={t('f.inst')} items={institutions} bind:selected={state.inst} counts={facets.inst} open />

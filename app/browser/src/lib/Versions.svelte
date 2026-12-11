@@ -4,12 +4,11 @@
   // version's text comes from the worker.
   import { versionId } from '../data/keys.js'
   import { diffStats, wordDiff } from './diff.js'
-  import { segmentsIn } from './format.js'
+  import { segmentsIn, years } from './format.js'
   import { t } from './i18n.js'
 
   let { course, version, doc, worker, q, excl, cmp = $bindable(), onversion } = $props()
 
-  const years = (v) => (v.year_from === v.year_to ? `${v.year_from}` : `${v.year_from}–${v.year_to}`)
   // default: the version before the shown one (versions are latest first)
   const other = $derived.by(() => {
     const vs = course.versions

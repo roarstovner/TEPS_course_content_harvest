@@ -128,10 +128,12 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   Arriving at the all-courses data without a selection in the URL (the
   link *All courses* from the teacher-ed data with no type ticked, a bare
   `?data=all`) ticks every shard, held by the warning, so nothing is
-  downloaded until *Load anyway*; while held with nothing loaded, the
-  warning offers *Pick study types yourself* (clears the selection) and a
+  downloaded until *Load anyway*; while held with nothing loaded, a
   click on a type or group picks only it, which then loads as usual
-  (2026-11-30). Why: the label *All courses* promises everything, and the
+  (2026-11-30). In that state (every type held, nothing loaded) the warning
+  is not shown, nor the years, which the data have only once courses are
+  loaded: the middle pane's choice of study types says the sizes, and its
+  *Load every study type* is the warning's *Load anyway* (2026-12-11). Why: the label *All courses* promises everything, and the
   empty tree meant "all" in the teacher-ed data but "none" here, so the same
   boxes should mean the same in both; loading everything on one click would
   crash a phone, and unticking 63 of 64 boxes to read one type is no choice.
@@ -174,7 +176,11 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   as it is). The codes stay in the tooltips and the downloads. Loading notes
   say what loads ("the plan text"), not the file; a failed load or search
   says so in a sentence, with the technical message in its tooltip and the
-  console. No timing on screen: the search time is in the counts line's
+  console, and a *Try again* button that reloads the page (the files
+  already loaded come from the browser's cache, so only the failed one is
+  fetched again; a failed shard is otherwise never asked for again,
+  2026-12-11). A disabled *Download* says in its tooltip why: the plan text
+  is still loading, no study type is loaded, or the search runs. No timing on screen: the search time is in the counts line's
   tooltip, the term lists' in `console.debug`.
 - **WCAG 2.1 AA** (2026-11-26): visible focus on everything that takes it, a
   skip link to the results, labels on every control, the counts line as a
@@ -283,9 +289,10 @@ after a search in the sections (all shards, 2026-11-29: 2.6 and 3.8 GB),
 with two buttons: *Load anyway* loads them
 and records the sum as accepted, so that a small addition later loads at
 once and the warning returns at the next 30 MB step; *Undo* unticks the
-types held. With nothing loaded yet (every type ticked on arrival,
-Decisions), the second button is *Pick study types yourself*, which clears
-the selection, and a click on a type or a group replaces the selection with
+types held. With nothing loaded yet and a smaller selection held, the
+second button is *Pick study types yourself*, which clears the selection;
+with every type held (on arrival, Decisions) the warning is not shown. With
+nothing loaded, a click on a type or a group replaces the selection with
 it (`clickTypes()`). A selection restored from a link is held the same way.
 Unsharded data (the teacher-ed frame) never ask.
 
@@ -400,14 +407,17 @@ such as "lese- og skrivevansker".
   filter applies in every view that counts matches, as one test of a plan
   (it matches the query and has every ticked section; `planTest` in
   `model.js`, 2026-12-11, so that one selection gives one set of numbers):
-  the list and its counts with the latest-year share, Trend, Screen, Term
+  the list and its counts with the latest-year share, Trend, Screening, Term
   lists and the downloads' matching columns; without a query a ticked section is the match, so
   Trend's lines and the counts line show the share of plans that have it.
   Coverage counts plans, not matches, and is unchanged by it. Each value shows
   the courses matching the query and every other filter (its own ignored).
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
-  the courses and the coverage of its course-years, and the presets "Five-year
+  the courses and the coverage of its course-years (headed above the tree,
+  the full sentence in the tooltip and for screen readers; long Norwegian
+  compounds may break before "utdanning", `soft()` in `format.js`, since
+  Chromium on Linux has no Norwegian hyphenation), and the presets "Five-year
   teacher education", "All study types" (sharded data: every shard,
   Decisions) and "Clear"; types without courses in this data are
   greyed and folded in their group (the all-courses data adds them). In
@@ -417,17 +427,25 @@ such as "lese- og skrivevansker".
   the tree, with types ticked, the institutions not harvested that have
   courses of them (Decisions, "Say which institutions a study type leaves
   out").
+- **Headings** (2026-12-11): the app's name is the only `h1`, each view's
+  name an `h2` (the guide in Help is shifted one level down, its title the
+  `h2`), so no level is skipped.
+- **Colours for warnings:** `--warn` (amber) for warnings and low values
+  (the large-load warning, the screening view's note that tags are not kept,
+  section shares under half, which are also bold), `--error` for errors.
 - **View header** (2026-12-11): each view opens with its name (`h2`) and its
   settings on one row (modes as `Segmented.svelte` buttons, actions as
   bordered buttons), one line on what its numbers are, and a scope line where
   it differs from the selection; how to operate it is in tooltips and the
   guide.
 - **Tabs:** above the middle pane, the views of the selection (List, Trend,
-  Coverage, Screen, Compare), then, after a gap and a thin vertical rule
+  Coverage, Screening, Compare), then, after a gap and a thin vertical rule
   (presentational, `aria-hidden`), *Term lists*, a tool that runs its own
   terms rather than the search (2026-12-11).
 - **Middle:** results, one row per course: institution, code, name, a strip
-  of the years with the matching versions marked, the number of hits.
+  of the years with the matching versions marked and, beside it, the hits
+  and matching versions ("1 hit · 2 versions"). A span of years that is one
+  year shows as that year ("2018", `yearSpan()` in `format.js`).
 - **Right:** the course: full plan with the matches marked and a coloured
   margin showing which section each line went to (a dotted mark for lines in
   no section; a legend, which can switch it off); tabs for sections (those
@@ -446,7 +464,7 @@ such as "lese- og skrivevansker".
   browser (localStorage; without storage it starts on). Below 1250 px the
   filters narrow; below 900 px an open course replaces the list; below 640 px
   the panes stack in one column and the page scrolls.
-- **Views** beside the list (List | Trend | Coverage | Screen | Compare |
+- **Views** beside the list (List | Trend | Coverage | Screening | Compare |
   Term lists, in the URL as `view`): trend: by year, the share of the course-years in force in the
   filter whose plan matches the query, out of those with a plan (a
   course-year matches when any of its plans does); one line overall, per
@@ -479,7 +497,7 @@ such as "lese- og skrivevansker".
   (not a link with a query, which the list would apply too). This mode
   leaves out the search and the Sections filter, and says so; it is
   counted on the page once per change of the filters, not of the query.
-  Screen (needs a query): a random sample of N hits of the selection (the
+  Screening (needs a query): a random sample of N hits of the selection (the
   hits of the download unit *hit*: each match in the matching plans, 80
   characters of context on either side), drawn with a seed; size and seed
   are in the URL (`sample`, default 50; `seed`, six digits drawn on entering
@@ -587,7 +605,7 @@ such as "lese- og skrivevansker".
   the focus, so a screen reader reads it; `↓`/`↑` too on a row), `Enter`
   open, `Esc` back (the focus returns to the course's row), `?` (or the
   header's *Keys*) a dialog listing the keys in the UI language, with a
-  button to the guide; in Screen the keys above. No key acts while the focus
+  button to the guide; in Screening the keys above. No key acts while the focus
   is in a field or a dialog.
 
 ## Term Lists

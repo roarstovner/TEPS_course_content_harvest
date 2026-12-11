@@ -7,7 +7,7 @@
   import { acrossPlans, defaultOther, findCourses, planRef, resolveRef } from '../data/compare.js'
   import { versionId } from '../data/keys.js'
   import { diffStats, sides, wordDiff } from './diff.js'
-  import { num, segments, segmentsIn } from './format.js'
+  import { num, segments, segmentsIn, years } from './format.js'
   import { local, t } from './i18n.js'
   import PlanText from './PlanText.svelte'
   import Segmented from './Segmented.svelte'
@@ -15,7 +15,6 @@
   let { model, view, s = $bindable(), y0, y1, meta, worker, q, excl, onopen } = $props()
 
   const MAX = 40 // plans across institutions, shared out per institution (acrossPlans)
-  const years = (v) => (v.year_from === v.year_to ? `${v.year_from}` : `${v.year_from}–${v.year_to}`)
   const secLabel = $derived(new Map(meta.sections.map((x) => [x.code, local(x, 'label')])))
 
   // two plans: B defaults to the version before A

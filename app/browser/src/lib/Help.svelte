@@ -8,7 +8,11 @@
 
   let { onexample } = $props()
 
-  const { html, toc } = renderMarkdown(guide)
+  // the guide's headings one level down: its title is this view's h2 under
+  // the app's h1 (2026-12-11, UI audit: no skipped or second h1)
+  const md = renderMarkdown(guide)
+  const html = md.html.replace(/<(\/?)h([1-5])\b/g, (m, s, n) => `<${s}h${+n + 1}`)
+  const toc = md.toc
   let box = $state()
 
   const go = (id) => box?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView({ block: 'start' })

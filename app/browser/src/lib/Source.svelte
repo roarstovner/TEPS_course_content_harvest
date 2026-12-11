@@ -3,6 +3,7 @@
   // date, the years and programmes that use it, and the other courses of the
   // institution with the same text.
   import { planUse, sameText, yearRanges } from '../data/related.js'
+  import { years } from './format.js'
   import { local, t } from './i18n.js'
 
   let { course, version, model, studyTypes, onopen } = $props()
@@ -20,7 +21,7 @@
   <dd>{version.harvested_at ? day(version.harvested_at) : t('src.notRecorded')}</dd>
   <dt>{t('src.inForce')}</dt>
   <dd>
-    {version.year_from === version.year_to ? version.year_from : `${version.year_from}–${version.year_to}`}
+    {years(version)}
     <small>{t('src.years', { y: yearRanges(use.years) || t('src.none') })}</small>
   </dd>
   {#if same.length}

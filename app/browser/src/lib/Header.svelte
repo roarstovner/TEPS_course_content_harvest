@@ -27,6 +27,7 @@
     error,
     meta,
     ondownload,
+    dlWait, // why Download is disabled (an i18n key), or null
     onabout,
     onhelp,
     onkeys,
@@ -57,6 +58,10 @@
   }
 </script>
 
+<!-- a failed load: the page again, which takes the files already loaded
+     from the browser's cache and fetches only the rest (2026-12-11) -->
+{#snippet retry()}<button type="button" class="dlbutton retry" title={t('c.retryTitle')} onclick={() => location.reload()}>{t('c.retry')}</button>{/snippet}
+
 <header class="header">
   <div class="masthead">
     <h1><a href={aboutHref} onclick={goAbout} title={t('h.aboutTitle')}>{t('app.title')}</a></h1>
@@ -74,7 +79,7 @@
   </div>
 
   {#if about}
-    {#if error}<p class="fail" role="alert" title={error}>{t('c.failed')}</p>{/if}
+    {#if error}<p class="fail" role="alert" title={error}>{t('c.failed')} {@render retry()}</p>{/if}
   {:else}
     <div class="searchrow">
       <input
@@ -104,7 +109,7 @@
           {#each sections as x (x.code)}<option value={x.code} title="{other(x, 'label')} ({x.query}:)">{local(x, 'label').toLowerCase()}</option>{/each}
         </select>
       </label>
-      <button type="button" class="dlbutton" onclick={ondownload} disabled={!ondownload} title={t('h.downloadTitle')}>{t('h.download')}</button>
+      <button type="button" class="dlbutton" onclick={ondownload} disabled={!ondownload} title={t(dlWait ?? 'h.downloadTitle')}>{t('h.download')}</button>
     </div>
 
     {#if err}
@@ -151,7 +156,7 @@
       {#if progress.plans && !loading.length && !plansReady}<span class="note">· {t('c.preparing')}</span>{/if}
       {#if sectionsLoading && !sectionsLoaded}<span class="note">· {t('c.sections')}</span>{/if}
       <!-- the technical detail in the tooltip (and the console, App.svelte `fail`) -->
-      {#if error}<span class="fail" role="alert" title={error}>· {t('c.failed')}</span>{/if}
+      {#if error}<span class="fail" role="alert" title={error}>· {t('c.failed')} {@render retry()}</span>{/if}
     </div>
   {/if}
 </header>

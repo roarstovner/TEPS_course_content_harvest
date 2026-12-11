@@ -235,6 +235,10 @@
   const selected = $derived(model && s.course ? (model.byKey.get(s.course) ?? null) : null)
   const selectedRow = $derived(selected && view ? view.rows.find((r) => r.course === selected) : null)
   const version = $derived(selected ? pickVersion(selected, selectedRow, s.version, versionId) : null)
+  // why Download is not available yet (its tooltip), or null
+  const dlWait = $derived(
+    !model || !plansReady ? 'h.dlLoading' : meta?.shards && !loaded.length ? 'h.dlNothing' : searching || (queryOn && !result) ? 'h.dlSearching' : null,
+  )
   // the plan pane takes room only when it shows a plan (list view, a course open)
   const showCourse = $derived(!!selected && s.view === 'list')
 
@@ -397,7 +401,8 @@
     onhelp={toggleHelp}
     onkeys={() => (keysOpen = true)}
     onlang={switchLang}
-    ondownload={model && plansReady && !searching && (!queryOn || result) ? () => (downloadOpen = true) : null}
+    {dlWait}
+    ondownload={dlWait ? null : () => (downloadOpen = true)}
   />
   {#if downloadOpen && model && plansReady}
     <Download bind:open={downloadOpen} {model} {view} {s} {query} {excl} {matches} {planSections} {meta} shards={meta.shards ? loaded : null} {worker} />

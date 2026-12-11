@@ -8,6 +8,15 @@ const dec = (x) => (locale === 'nb' ? x.replace('.', ',') : x)
 export const num = (n) => n.toLocaleString(locale)
 export const pct = (a, b) => (b ? `${dec(((100 * a) / b).toFixed(1))}${locale === 'nb' ? '\u00a0' : ''}%` : '–')
 // a size: MB, from 1 GB on GB (the memory of a large selection)
+// a soft hyphen before "utdanning" in a long Norwegian compound
+// ("grunnskolelærer-utdanning"), where browsers without a Norwegian
+// hyphenation dictionary (Chromium on Linux) would otherwise break the word
+// anywhere in the narrow filter pane (2026-12-11)
+export const soft = (s) => s?.replace(/(?<=\p{Ll}{4})(utdanning)/gu, '\u00ad$1')
+// a span of years, one year alone when they are the same ("2018", not "2018–2018")
+export const yearSpan = (a, b) => (a === b ? `${a}` : `${a}–${b}`)
+// the years a plan version was in force
+export const years = (v) => yearSpan(v.year_from, v.year_to)
 export const mb = (bytes) => (bytes >= 1e9 ? `${dec((bytes / 1e9).toFixed(1))} GB` : `${dec((bytes / 1e6).toFixed(1))} MB`)
 
 /**

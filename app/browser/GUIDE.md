@@ -36,7 +36,9 @@ not harvested, and what each reason for a missing plan means. In short:
   at the top of the filters) holds every harvested course, too much to load
   at once: until you pick, the list shows the study types with their sizes;
   click one, or tick several in the tree, and their courses and plans are
-  loaded. Searches, views and downloads cover the study types loaded. A
+  loaded. Beside each type in the tree are its courses and its coverage
+  (before it is loaded: its download size). Searches, views and downloads
+  cover the study types loaded. A
   large selection (more than 30 MB, such as a whole group, and again at
   every further 30 MB) asks first, above the study types, with the download
   size and the memory the tab will need, since it can make the tab slow or
@@ -100,7 +102,7 @@ Two ways, which give the same result:
 
 - **The *in* control** beside the search box: *full plan* (default) or one
   section. The whole query then searches that section. It stays in the link
-  (`in=outcomes`) and applies in every view: the counts, Trend, Screen,
+  (`in=outcomes`) and applies in every view: the counts, Trend, Screening,
   Compare, Term lists and downloads.
 - **A section prefix**: a section name and a colon before a term, for one
   term only.
@@ -195,11 +197,11 @@ whatever you search for.
 **Which plan is in force in a year** depends on the site (*Plan years* in
 the Coverage view; *About the data* lists the institutions of each kind):
 
-- *Year in the web address*: the site keeps a page per academic year. An autumn course
+- *From the address*: the year is in the page's web address; the site keeps a page per academic year. An autumn course
   reads the plan of its academic year, a spring or summer course the
   academic year that began the autumn before.
-- *Only the plan in force*: the site shows only the plan in force (flagged in the
-  Coverage view). A harvest counts only for the academic year
+- *Current plan only*: the site shows only the plan in force now (flagged
+  with * in the Coverage view). A harvest counts only for the academic year
   it was made in, so such a site has plans only for the years it was
   harvested, and earlier years have no plan.
 
@@ -258,11 +260,11 @@ search, with the filters applied.
   matching courses. *Show* switches to *sections in the plans*: the share of
   the plan versions that have each section (the search is not applied
   there); without a query, click a share to list those courses (it ticks the
-  section in the *Sections* filter). Example: [open it](?view=coverage)
+  section in the *Sections* filter). Shares under half are in bold. Example: [open it](?view=coverage)
   before comparing institutions,
   [`samisk` per institution](?q=samisk&view=coverage), and
   [section coverage](?view=coverage&cov=sections) before a section search.
-- **Screen**: a random sample of hits (each match with 80 characters of
+- **Screening**: a random sample of hits (each match with 80 characters of
   context), drawn with a seed so it can be redrawn and cited. Tag each hit
   include (`i`), exclude (`e`) or maybe (`m`), add a note (`n`), open the
   plan (`o`), move with `j` / `k`, and read the precision. *New sample*
@@ -326,6 +328,6 @@ the row in `truncated`.
 | `Enter` | open the course |
 | `Esc` | leave the search box; close a dialog, the course or this guide |
 | `?` | list the keyboard shortcuts (also *Keys* in the header) |
-| Screen: `j` / `k`, `i` / `e` / `m`, `n`, `o` | next / previous hit; include / exclude / maybe; note; open the plan |
+| Screening: `j` / `k`, `i` / `e` / `m`, `n`, `o` | next / previous hit; include / exclude / maybe; note; open the plan |
 
 The keys do nothing while you type in a field; `Esc` leaves it.

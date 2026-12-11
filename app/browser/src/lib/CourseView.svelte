@@ -3,7 +3,7 @@
   // and the sections in the margin, its sections (also those it lacks), a
   // comparison of two versions, and the source. The text comes from the
   // worker.
-  import { segments } from './format.js'
+  import { segments, yearSpan, years } from './format.js'
   import { local, other, t } from './i18n.js'
   import PlanText from './PlanText.svelte'
   import Versions from './Versions.svelte'
@@ -55,7 +55,6 @@
     })
   })
 
-  const years = (v) => (v.year_from === v.year_to ? `${v.year_from}` : `${v.year_from}–${v.year_to}`)
   const TABS = [
     ['plan', 'cv.plan'],
     ['sections', 'cv.sections'],
@@ -72,7 +71,7 @@
     <h2><span class="code">{course.course_code}</span> {course.course_name}</h2>
     <p class="sub">
       {course.institution.toUpperCase()} · {t('cv.credits', { n: course.credits })} · {t('cv.level', { l: course.level_code })}
-      {#if course.subject_name}· {course.subject_name}{/if} · {t('cv.taught', { a: course.year_first, b: course.year_last })}
+      {#if course.subject_name}· {course.subject_name}{/if} · {t('cv.taught', { y: yearSpan(course.year_first, course.year_last) })}
     </p>
     {#if course.versions.length}
       <div class="versions" role="group" aria-label={t('cv.versions')}>

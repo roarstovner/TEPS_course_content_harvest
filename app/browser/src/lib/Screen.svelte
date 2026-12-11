@@ -5,7 +5,7 @@
   // note; the tags stay in this browser and export as CSV.
   import { selection } from '../download/table.js'
   import { hitId, loadTags, newSeed, saveTags, screeningCsv, storeKey, TAGS } from '../data/screening.js'
-  import { num, pct } from './format.js'
+  import { num, pct, years } from './format.js'
   import { t as tr } from './i18n.js'
 
   let { model, view, s = $bindable(), q, excl, matches, planSections, meta, worker, onopen } = $props()
@@ -125,7 +125,7 @@
   {#if !q}
     <p class="hint">{tr('sc.needQ')}</p>
   {:else}
-    <p class="def">{tr('sc.def')}{#if !stored}{' '}<strong class="fail">{tr('sc.notStored')}</strong>{/if}</p>
+    <p class="def">{tr('sc.def')}{#if !stored}{' '}<strong class="warn">{tr('sc.notStored')}</strong>{/if}</p>
     {#if error}<p class="fail" role="alert">{error}</p>{/if}
     {#if hits?.length}
       {@const tagged = tally.include + tally.exclude}
@@ -138,7 +138,7 @@
         <article class="card {mine.tag ?? ''}">
           <header>
             <span title={tr('sc.moveTitle')}><strong>{cur + 1}</strong> / {num(hits.length)}</span> · {hit.institution.toUpperCase()}
-            {hit.course_code} {hit.course_name} · {hit.year_from}–{hit.year_to}{#if hit.section} · {hit.section}{/if}
+            {hit.course_code} {hit.course_name} · {years(hit)}{#if hit.section} · {hit.section}{/if}
             · <code>{hit.term}</code>
           </header>
           <p class="ctx">…{hit.before}<mark>{hit.match}</mark>{hit.after}…</p>
