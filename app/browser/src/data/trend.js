@@ -4,7 +4,7 @@
 // course-years with a plan, and coverage of all course-years (README
 // "Decisions"). Pure functions.
 
-import { yearFilter } from './model.js'
+import { planTest, yearFilter } from './model.js'
 import { COURSE_FILTERS } from './filters.js'
 
 export const GROUPS = ['all', 'inst', 'st']
@@ -14,12 +14,12 @@ export const OTHERS = '(others)'
 export const blank = (year) => ({ year, n: 0, withPlan: 0, matching: 0 })
 
 /** Count a course-year in a point: in force, with a plan, matching (any of
- *  its plans in `matches`, a Map or Set of plan keys). */
-export function add(p, cy, matches) {
+ *  its plans passes `ok`, from model.js `planTest`; null: none matches). */
+export function add(p, cy, ok) {
   p.n++
   if (!cy.plans.size) return
   p.withPlan++
-  if (matches && [...cy.plans].some((k) => matches.has(k))) p.matching++
+  if (ok && [...cy.plans].some(ok)) p.matching++
 }
 
 /** The course-years in the filter (the course filters, years and study
@@ -40,14 +40,18 @@ export function eachCourseYear(model, f, fn) {
  * @param {'all'|'inst'|'st'} by group by institution or study type (a
  *   course-year counts in each of its study types in the filter), or none
  * @param {Map|null} matches plan key -> hits; null without a query
+ * @param {Map<string, Set<string>>|null} planSections plan key -> its
+ *   sections, for the Sections filter (`f.sec`): a plan matches when it
+ *   matches the query and has every ticked section (model.js `planTest`)
  * @returns {{years: number[], total: object[], series: {key, points: object[], other?: true}[]}}
  *   points (one per year of the filter): `{year, n, withPlan, matching}`;
  *   series sorted by key; past MAX_SERIES groups the largest MAX_SERIES - 1
  *   (by course-years with a plan) and OTHERS: the course-years of any other
  *   group, once each
  */
-export function trend(model, f, matches, by = 'all') {
+export function trend(model, f, matches, by = 'all', planSections = null) {
   const { y0, y1 } = yearFilter(model, f)
+  const ok = planTest(matches, f.sec, planSections)
   const years = []
   for (let y = y0; y <= y1; y++) years.push(y)
   const row = () => years.map(blank)
@@ -57,7 +61,7 @@ export function trend(model, f, matches, by = 'all') {
   const items = []
   const size = new Map()
   eachCourseYear(model, f, (c, cy) => {
-    add(total[cy.year - y0], cy, matches)
+    add(total[cy.year - y0], cy, ok)
     const g = groupsOf(c, cy)
     if (!g.length) return
     items.push([g, cy])
@@ -70,8 +74,8 @@ export function trend(model, f, matches, by = 'all') {
   let others = null
   if (keys.length > shown.size) others = row()
   for (const [g, cy] of items) {
-    for (const k of g) if (shown.has(k)) add(pts.get(k)[cy.year - y0], cy, matches)
-    if (others && g.some((k) => !shown.has(k))) add(others[cy.year - y0], cy, matches)
+    for (const k of g) if (shown.has(k)) add(pts.get(k)[cy.year - y0], cy, ok)
+    if (others && g.some((k) => !shown.has(k))) add(others[cy.year - y0], cy, ok)
   }
   const series = [...shown].sort().map((key) => ({ key, points: pts.get(key) }))
   if (others) series.push({ key: OTHERS, points: others, other: true })

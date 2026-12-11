@@ -6,7 +6,7 @@
   import { num } from './format.js'
   import { t } from './i18n.js'
 
-  let { open = $bindable(), model, view, s, query, excl, matches, meta, shards = null, worker } = $props() // query: as run (in the header's section); shards: those loaded (sharded data)
+  let { open = $bindable(), model, view, s, query, excl, matches, planSections, meta, shards = null, worker } = $props() // query: as run (in the header's section); shards: those loaded (sharded data)
 
   let dialog = $state()
   const back = document.activeElement // the focus returns there on closing
@@ -18,7 +18,7 @@
   let error = $state(null)
 
   const instNames = $derived(Object.fromEntries((meta?.institutions ?? []).map((i) => [i.code, i.institution_name])))
-  const sel = $derived(open && view ? selection(model, view, s, matches, instNames) : null)
+  const sel = $derived(open && view ? selection(model, view, s, matches, instNames, planSections) : null)
   const q = $derived(matches ? query : '')
   const disabled = (u) => u === 'hit' && !q
 

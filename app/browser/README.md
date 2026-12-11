@@ -357,7 +357,14 @@ such as "lese- og skrivevansker".
   its field, digit 2, whatever the level digit, with KLASS's names from
   `meta.nus_fields`; a tree like the study types', a tri-state box per
   field), level, credits (in ranges), language, sections the plan has (a version qualifies when it has every
-  ticked section, a course when a matching version does). Each value shows
+  ticked section, a course when a matching version does). The Sections
+  filter applies in every view that counts matches, as one test of a plan
+  (it matches the query and has every ticked section; `planTest` in
+  `model.js`, 2026-12-11, so that one selection gives one set of numbers):
+  the list and its counts with the latest-year share, Trend, Screen, Term
+  lists and the downloads' matching columns; without a query a ticked section is the match, so
+  Trend's lines and the counts line show the share of plans that have it.
+  Coverage counts plans, not matches, and is unchanged by it. Each value shows
   the courses matching the query and every other filter (its own ignored).
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
@@ -398,8 +405,8 @@ such as "lese- og skrivevansker".
   institution or per study type (`by`; a course-year counts in each of its
   study types), at most 8 lines (the largest 7 by course-years with a plan,
   the rest under "others", each course-year once); under it the coverage per
-  year as bars, so missing plans are not read as absence; without a query the
-  lines are the coverage. A tooltip gives the counts (matching / with a
+  year as bars, so missing plans are not read as absence; with neither a
+  query nor a ticked Sections filter the lines are the coverage. A tooltip gives the counts (matching / with a
   plan / all course-years), a table under the chart the numbers, and
   clicking a point, bar or cell sets the year (and institution or study type)
   and shows the list. Coverage: per institution the course-years, those with

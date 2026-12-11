@@ -158,7 +158,10 @@ have no reading list. Before you compare institutions on a section search:
 **The *Sections* filter is not a search scope.** Ticking *Learning outcomes*
 there keeps the plans that *have* such a section; the query still searches
 the whole plan. Compare [`samisk` with that filter](?q=samisk&sec=learning_outcomes)
-with [`samisk` in learning outcomes](?q=samisk&in=outcomes).
+with [`samisk` in learning outcomes](?q=samisk&in=outcomes). The filter applies in every view: a plan
+counts as a match in the list, the counts line, Trend and Term lists only
+when it matches the query *and* has every ticked section. Without a query,
+Trend and the counts line show the share of plans that have the sections.
 
 ## What the Numbers Mean
 
@@ -206,7 +209,8 @@ The tabs above the results. Each keeps the query and the filters.
   matches sit in its outcomes.
 - **Trend**: by year, the share of course-years with a plan whose plan
   matches; overall, per institution or per study type; coverage as bars
-  underneath. Without a query the lines show coverage. Click a point to
+  underneath. With neither a query nor a ticked *Sections* filter the lines
+  show coverage. Click a point to
   list its courses. Example: [`samisk` per institution](?q=samisk&view=trend&by=inst).
 - **Coverage**: per institution, course-years, those with a plan, the
   share, how plan years are found, and the most common reasons for a

@@ -72,6 +72,21 @@ describe('selection', () => {
     // keys of the course-year units: every plan of the selected course-years
     expect(s.planKeys.map((k) => k.plan_id).sort()).toEqual(['uio_A1_p1aaaaaaaa', 'uio_A1_p2aaaaaaaa', 'uio_B2_p1aaaaaaaa'])
   })
+  it('applies the Sections filter to the matching course-years, with or without a query', () => {
+    const ps = new Map([['uio_A1_p1aaaaaaaa', new Set(['practice'])], ['uio_B2_p1aaaaaaaa', new Set(['practice'])]])
+    const f = { ...all, sec: ['practice'] }
+    const sel = (m) => selection(model, filterView(model, f, m, ps), f, m, names, ps)
+    const matched = (s) => s.courseYears.filter((r) => r.matching).map((r) => `${r.course_code} ${r.year}`)
+    // no query: the course-years with a plan that has the section
+    let s = sel(null)
+    expect(matched(s)).toEqual(['A1 2020', 'B2 2022'])
+    expect(s.courses.find((c) => c.course_code === 'A1').course_years_matching).toBe(1)
+    expect(s.courseYears.find((r) => r.course_code === 'A1' && r.year === 2021).matching).toBe(false)
+    // with a query: A1's p2 matches but lacks the section
+    s = sel(matches)
+    expect(matched(s)).toEqual(['B2 2022'])
+    expect(s.courses.map((c) => [c.course_code, c.course_years_matching])).toEqual([['B2', 1]])
+  })
   it('follows the study type filter', () => {
     const s = selOf({ ...all, st: ['LEKTOR'] }, null)
     expect(s.courseYears.map((r) => `${r.course_code} ${r.year}`)).toEqual(['A1 2020', 'B2 2021', 'B2 2022'])

@@ -33,7 +33,7 @@ const COLUMNS = {
   programme_codes: [null, 'character', `The programmes (programme_code) DBH lists the course under that year, ${LIST}.`],
   course_years: [null, 'integer', 'Course-years of the course in the filter (years and study types).'],
   course_years_with_plan: [null, 'integer', 'Of these, course-years with a plan.'],
-  course_years_matching: [null, 'integer', 'Of these, course-years with a plan that matches the query; NA without a query.'],
+  course_years_matching: [null, 'integer', 'Of these, course-years with a plan that matches the query and has every section of the Sections filter; NA with neither.'],
   plan_versions: [null, 'integer', 'Plan versions of the course in the selection (matching the query, in force in the selected years).'],
   hits: [
     null,
@@ -43,7 +43,7 @@ const COLUMNS = {
   had_students: ['course_offerings'],
   has_plan: [null, 'logical', 'Whether the course-year has a plan.'],
   plan_ids: [null, 'character', `The plans (plan_id) of the course-year, ${LIST}.`],
-  matching: [null, 'logical', 'Whether a plan of the course-year matches the query; NA without a query.'],
+  matching: [null, 'logical', 'Whether a plan of the course-year matches the query and has every section of the Sections filter; NA with neither.'],
   no_plan_reason: [
     null,
     'character',

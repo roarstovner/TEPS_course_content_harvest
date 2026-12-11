@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildModel } from './model.js'
+import { buildModel, filterView } from './model.js'
 import { MAX_SERIES, OTHERS, coverage, sectionCoverage, trend } from './trend.js'
 import { planKey } from './keys.js'
 
@@ -57,6 +57,35 @@ describe('trend', () => {
 
   it('counts nothing as matching without a query', () => {
     expect(nums(trend(model, all, null).total).map((p) => p[2])).toEqual([0, 0, 0])
+  })
+
+  it('applies the Sections filter as the list does: the query and every ticked section', () => {
+    // p1 of A1 and B2 has outcomes and practice, A1's p2 outcomes only, ntnu's q1 none
+    const ps = new Map([
+      ['uio_A1_p1', new Set(['outcomes', 'practice'])],
+      ['uio_B2_p1', new Set(['outcomes', 'practice'])],
+      ['uio_A1_p2', new Set(['outcomes'])],
+    ])
+    const sec = { ...all, sec: ['practice'] }
+    const matching = (f, q) => nums(trend(model, f, q, 'all', ps).total).map((p) => p[2])
+    // without a query: the course-years with a plan that has the section
+    expect(matching(sec, null)).toEqual([1, 1, 1])
+    // with a query: A1's p2 matches but lacks practice, B2's p1 has it but does not match
+    expect(matching(sec, m('uio_A1_p2', 'uio_B2_p1'))).toEqual([0, 0, 1])
+    expect(matching({ ...all, sec: ['outcomes', 'practice'] }, m('uio_A1_p1'))).toEqual([1, 1, 0])
+    // the same total as the list's counts
+    for (const [f, q] of [[sec, null], [sec, m('uio_A1_p2', 'uio_B2_p1')], [all, m('uio_A1_p2')]]) {
+      const sum = matching(f, q).reduce((a, b) => a + b, 0)
+      expect(sum).toBe(filterView(model, f, q, ps).counts.matching)
+    }
+    // no section ticked, or the sections not loaded: unchanged
+    expect(matching(all, m('uio_A1_p2'))).toEqual([0, 1, 1])
+    expect(nums(trend(model, sec, m('uio_A1_p2')).total)).toEqual(nums(trend(model, all, m('uio_A1_p2')).total))
+    // by group too
+    expect(byKey(trend(model, sec, null, 'inst', ps))).toEqual({
+      ntnu: [[0, 0, 0], [1, 0, 0], [1, 1, 0]],
+      uio: [[1, 1, 1], [2, 1, 1], [2, 2, 1]],
+    })
   })
 
   it('groups by institution and by study type', () => {

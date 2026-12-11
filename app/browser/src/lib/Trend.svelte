@@ -1,18 +1,25 @@
 <script>
   // Middle pane, trend view: by year, the share of course-years in force (in
-  // the filter) whose plan matches the query, out of those with a plan; one
+  // the filter) whose plan matches the query and has every section of the
+  // Sections filter (model.js `planTest`), out of those with a plan; one
   // line overall, per institution or per study type. Bars under it show the
   // coverage. Every point, bar and table cell lists its courses (`onpick`).
   import { share, trend } from '../data/trend.js'
   import { num, pct } from './format.js'
   import { local, t as tr } from './i18n.js'
 
-  let { model, f, matches, queryOn, q, meta, by = $bindable(), onpick } = $props()
+  let { model, f, matches, planSections, queryOn, q, meta, by = $bindable(), onpick } = $props()
+
+  // the lines show a match share with a query or a ticked Sections filter
+  // (2026-12-11, as the list's counts), else the coverage
+  const secOn = $derived(!!(f.sec?.length && planSections))
+  const matchOn = $derived(queryOn || secOn)
+  const secNames = $derived(secOn ? f.sec.map((c) => local(meta.sections.find((x) => x.code === c) ?? {}, 'label') ?? c).join(', ') : '')
 
   const BYS = ['all', 'inst', 'st']
   const current = $derived(new Set(meta.institutions.filter((i) => i.plan_year_basis === 'current').map((i) => i.code)))
   const stName = $derived(new Map(meta.study_types.map((x) => [x.code, local(x, 'name') ?? x.name])))
-  const t = $derived(trend(model, f, matches, by))
+  const t = $derived(trend(model, f, matches, by, planSections))
   const series = $derived(
     by === 'all'
       ? [{ key: null, label: tr('t.allLabel'), points: t.total }]
@@ -22,13 +29,13 @@
           title: s.other ? tr('t.othersTitle') : by === 'st' ? stName.get(s.key) : meta.institutions.find((i) => i.code === s.key)?.institution_name,
         })),
   )
-  const value = (p) => (queryOn ? share(p.matching, p.withPlan) : share(p.withPlan, p.n))
+  const value = (p) => (matchOn ? share(p.matching, p.withPlan) : share(p.withPlan, p.n))
   const colour = (s, i) => (s.other ? 'var(--c-other)' : by === 'all' ? 'var(--c1)' : `var(--c${i + 1})`)
 
   // geometry
   let width = $state(520)
   const H = 230
-  const CH = $derived(queryOn ? 54 : 0) // coverage bars (without a query the lines are the coverage)
+  const CH = $derived(matchOn ? 54 : 0) // coverage bars (otherwise the lines are the coverage)
   const M = { l: 44, r: 12, t: 10, b: 22 }
   const bw = $derived((width - M.l - M.r) / t.years.length)
   const x = (i) => M.l + (i + 0.5) * bw
@@ -62,8 +69,8 @@
   const pickYear = (i) => onpick({ y0: year(i), y1: year(i) })
   const pickSeries = (s, i) =>
     onpick({ y0: year(i), y1: year(i), ...(s.key && !s.other ? { [by]: s.key } : {}) })
-  const counts = (p) => (queryOn ? `${num(p.matching)} / ${num(p.withPlan)} / ${num(p.n)}` : `${num(p.withPlan)} / ${num(p.n)}`)
-  const countsHead = $derived(queryOn ? tr('t.countsQ') : tr('t.counts'))
+  const counts = (p) => (matchOn ? `${num(p.matching)} / ${num(p.withPlan)} / ${num(p.n)}` : `${num(p.withPlan)} / ${num(p.n)}`)
+  const countsHead = $derived(matchOn ? tr('t.countsQ') : tr('t.counts'))
 </script>
 
 <div class="trend">
@@ -79,10 +86,10 @@
     <p class="hint">{tr('t.noYears')}</p>
   {:else}
     <h3>
-      {#if queryOn}{tr('t.headQ')} <q>{q}</q>{:else}{tr('t.headCov')}{/if}
+      {#if queryOn}{tr('t.headQ')} <q>{q}</q>{#if secOn}{' '}{tr('t.headSec', { s: secNames })}{/if}{:else if secOn}{tr('t.headSecOnly', { s: secNames })}{:else}{tr('t.headCov')}{/if}
     </h3>
     <p class="note sub">
-      {tr('t.sub')} {#if queryOn}{tr('t.subQ')}{:else}{tr('t.subNoQ')}{/if} {tr('t.click')}
+      {tr('t.sub')} {#if matchOn}{tr('t.subQ')}{:else}{tr('t.subNoQ')}{/if} {tr('t.click')}
     </p>
     {#if series.length > 1}
       <ul class="legend">
@@ -132,7 +139,7 @@
                 r="9"
                 role="button"
                 tabindex="-1"
-                aria-label="{s.label} {p.year}: {pct(queryOn ? p.matching : p.withPlan, queryOn ? p.withPlan : p.n)}"
+                aria-label="{s.label} {p.year}: {pct(matchOn ? p.matching : p.withPlan, matchOn ? p.withPlan : p.n)}"
                 onpointerenter={() => (hover = i)}
                 onclick={() => pickSeries(s, i)}
                 onkeydown={(e) => e.key === 'Enter' && pickSeries(s, i)}
@@ -160,14 +167,14 @@
                 {@const p = s.points[hover]}
                 <tr>
                   <td><i style:background={colour(s, si)}></i>{by === 'all' ? tr('t.allShort') : s.label}</td>
-                  <td class="num">{pct(queryOn ? p.matching : p.withPlan, queryOn ? p.withPlan : p.n)}</td>
+                  <td class="num">{pct(matchOn ? p.matching : p.withPlan, matchOn ? p.withPlan : p.n)}</td>
                   <td class="note">{counts(p)}</td>
                 </tr>
               {/each}
             </tbody>
           </table>
           <div class="note">
-            {tr('t.tip', { n: num(tot.n), w: num(tot.withPlan), c: pct(tot.withPlan, tot.n) })}{#if queryOn}{tr('t.tipMatch', { m: num(tot.matching) })}{/if}
+            {tr('t.tip', { n: num(tot.n), w: num(tot.withPlan), c: pct(tot.withPlan, tot.n) })}{#if matchOn}{tr('t.tipMatch', { m: num(tot.matching) })}{/if}
           </div>
         </div>
       {/if}
@@ -181,7 +188,7 @@
         <thead>
           <tr>
             <th>{tr('t.year')}</th>
-            {#each series as s (s.key)}<th title={s.title}>{by === 'all' ? (queryOn ? tr('t.matching') : tr('t.withPlan')) : s.label}</th>{/each}
+            {#each series as s (s.key)}<th title={s.title}>{by === 'all' ? (matchOn ? tr('t.matching') : tr('t.withPlan')) : s.label}</th>{/each}
             <th>{tr('t.coverage')}</th>
           </tr>
         </thead>
@@ -192,7 +199,7 @@
               <td>{yr}</td>
               {#each series as s (s.key)}
                 {@const p = s.points[i]}
-                <td><button class="link" title="{countsHead}: {counts(p)}" onclick={() => pickSeries(s, i)}>{pct(queryOn ? p.matching : p.withPlan, queryOn ? p.withPlan : p.n)}</button></td>
+                <td><button class="link" title="{countsHead}: {counts(p)}" onclick={() => pickSeries(s, i)}>{pct(matchOn ? p.matching : p.withPlan, matchOn ? p.withPlan : p.n)}</button></td>
               {/each}
               <td><button class="link" title={tr('t.of', { a: num(tot.withPlan), b: num(tot.n) })} onclick={() => pickYear(i)}>{pct(tot.withPlan, tot.n)}</button></td>
             </tr>

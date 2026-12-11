@@ -218,8 +218,10 @@
 
   const matches = $derived(queryOn ? (result?.matches ?? null) : null)
   const view = $derived(model ? filterView(model, s, matches, planSections) : null)
-  // the latest year of the filter, for the counts line
-  const latest = $derived(model && matches ? trend(model, s, matches).total.at(-1) : null)
+  // the latest year of the filter, for the counts line: matching is the
+  // query and the Sections filter, as in the list (model.js `planTest`)
+  const secOn = $derived(!!(s.sec?.length && planSections))
+  const latest = $derived(model && (queryOn ? matches : secOn) ? trend(model, s, matches, 'all', planSections).total.at(-1) : null)
   const y0 = $derived(s.y0 ?? model?.yearFrom)
   const y1 = $derived(s.y1 ?? model?.yearMax)
   const selected = $derived(model && s.course ? (model.byKey.get(s.course) ?? null) : null)
@@ -376,7 +378,7 @@
     ondownload={model && plansReady && !searching && (!queryOn || result) ? () => (downloadOpen = true) : null}
   />
   {#if downloadOpen && model && plansReady}
-    <Download bind:open={downloadOpen} {model} {view} {s} {query} {excl} {matches} {meta} shards={meta.shards ? loaded : null} {worker} />
+    <Download bind:open={downloadOpen} {model} {view} {s} {query} {excl} {matches} {planSections} {meta} shards={meta.shards ? loaded : null} {worker} />
   {/if}
   {#if keysOpen}
     <Shortcuts bind:open={keysOpen} onguide={() => s.view !== 'help' && toggleHelp()} />
@@ -405,15 +407,15 @@
       {#if s.view === 'help'}
         <Help onexample={(h) => applyExample(s, h)} />
       {:else if s.view === 'trend'}
-        <Trend {model} f={s} {matches} {queryOn} q={result?.q} {meta} bind:by={s.by} onpick={pick} />
+        <Trend {model} f={s} {matches} {planSections} {queryOn} q={result?.q} {meta} bind:by={s.by} onpick={pick} />
       {:else if s.view === 'coverage'}
         <Coverage {model} bind:f={s} {meta} {planSections} onpick={pick} />
       {:else if s.view === 'screen'}
-        <Screen {model} {view} bind:s q={matches ? result.q : ''} excl={result?.excl ?? {}} {matches} {meta} {worker} onopen={openHit} />
+        <Screen {model} {view} bind:s q={matches ? result.q : ''} excl={result?.excl ?? {}} {matches} {planSections} {meta} {worker} onopen={openHit} />
       {:else if s.view === 'compare'}
         <Compare {model} {view} bind:s {y0} {y1} {meta} {worker} q={queryOn ? (result?.q ?? '') : ''} excl={result?.excl} onopen={openPlan} />
       {:else if s.view === 'terms'}
-        <TermLists {model} bind:s {meta} {worker} {plansReady} onpick={pickTerm} />
+        <TermLists {model} bind:s {meta} {worker} {plansReady} {planSections} onpick={pickTerm} />
       {:else}
         <Results
           rows={view.rows}

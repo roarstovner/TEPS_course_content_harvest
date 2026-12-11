@@ -92,7 +92,7 @@
     <span aria-live="polite" aria-atomic="true">
       {#if counts}
         <strong>{num(counts.courses)}</strong> {t('c.courses')}{#if plansReady}, <strong>{num(counts.versions)}</strong> {t('c.versions')}{/if}
-        {#if queryOn && result}
+        {#if (queryOn && result) || (!queryOn && latest)}
           · {t('c.match', { m: num(counts.matching), w: num(counts.withPlan), p: pct(counts.matching, counts.withPlan) })}
           {#if latest?.withPlan}
             · {t('c.latest', { p: pct(latest.matching, latest.withPlan), y: latest.year, c: pct(latest.withPlan, latest.n) })}

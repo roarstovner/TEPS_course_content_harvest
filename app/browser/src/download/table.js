@@ -4,7 +4,7 @@
 // in the worker, which holds the text (README "Layout", Download).
 
 import { planKey } from '../data/keys.js'
-import { yearFilter } from '../data/model.js'
+import { planTest, yearFilter } from '../data/model.js'
 
 /** Units of a download, in the order the dialog offers them. */
 export const UNITS = {
@@ -36,13 +36,17 @@ const sum = (a) => a.reduce((s, x) => s + x, 0)
  * @param {object} f the filters (`inst`, `y0`, `y1`, `st`)
  * @param {Map|null} matches plan key -> hit counts per term; null without a query
  * @param {Object<string, string>} instNames institution code -> name
+ * @param {Map<string, Set<string>>|null} planSections plan key -> its
+ *   sections: a course-year matches when a plan matches the query and has
+ *   every section of the Sections filter (model.js `planTest`)
  * @returns {{courses, courseYears, plans, planKeys}} rows of each table;
  *   `planKeys`: the plan versions of the course-years in the selection (for
  *   `keys.csv` of the course and course-year units)
  */
-export function selection(model, view, f, matches, instNames = {}) {
+export function selection(model, view, f, matches, instNames = {}, planSections = null) {
   const { cyIn } = yearFilter(model, f)
   const q = !!matches
+  const ok = planTest(matches, f.sec, planSections)
   const courses = []
   const courseYears = []
   const plans = []
@@ -50,7 +54,7 @@ export function selection(model, view, f, matches, instNames = {}) {
   for (const { course: c, versions } of view.rows) {
     const cys = [...c.years.values()].filter(cyIn).sort((a, b) => a.year - b.year)
     const byKey = new Map(c.versions.map((v) => [v.key, v]))
-    const matching = (cy) => [...cy.plans].some((k) => matches?.has(k))
+    const matching = (cy) => [...cy.plans].some(ok)
     const studyTypes = new Set(cys.flatMap((cy) => [...cy.studyTypes]))
     const base = { institution: c.institution, institution_name: instNames[c.institution] ?? null, course_code: c.course_code }
     courses.push({
@@ -68,7 +72,7 @@ export function selection(model, view, f, matches, instNames = {}) {
       study_types: join(studyTypes),
       course_years: cys.length,
       course_years_with_plan: cys.filter((cy) => cy.plans.size).length,
-      course_years_matching: q ? cys.filter(matching).length : null,
+      course_years_matching: ok ? cys.filter(matching).length : null,
       plan_versions: versions.length,
       hits: q ? sum(versions.map((v) => sum(matches.get(v.key)))) : null,
     })
@@ -83,7 +87,7 @@ export function selection(model, view, f, matches, instNames = {}) {
         had_students: cy.hadStudents,
         has_plan: cy.plans.size > 0,
         plan_ids: join(cy.plans),
-        matching: q ? matching(cy) : null,
+        matching: ok ? matching(cy) : null,
         no_plan_reason: cy.noPlanReason,
       })
     }

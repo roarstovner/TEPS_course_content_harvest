@@ -84,6 +84,22 @@ export function yearFilter(model, f) {
 const sum = (a) => a.reduce((s, x) => s + x, 0)
 
 /**
+ * The test of a matching plan, the same in every view (the list, its counts,
+ * Trend, Term lists; 2026-12-11, so that one selection gives one set of
+ * numbers): the plan matches the query and has every section of `sec`.
+ * @param {Map|Set|null} matches plan keys that match the query; null without one
+ * @param {string[]|undefined} sec the Sections filter (`f.sec`)
+ * @param {Map<string, Set<string>>|null} planSections plan key -> its
+ *   sections; null until loaded (the section filter waits for it)
+ * @returns {((key: string) => boolean)|null} null when neither applies
+ */
+export function planTest(matches, sec, planSections) {
+  const need = sec?.length && planSections ? sec : null
+  if (!matches && !need) return null
+  return (k) => (!matches || matches.has(k)) && (!need || need.every((s) => planSections.get(k)?.has(s)))
+}
+
+/**
  * The courses in the filter that match, with counts.
  * @param {object} model from `buildModel`
  * @param {{inst, y0, y1, st, subj, nus, lvl, cr, lang, sec}} f the filters (url.js);
@@ -107,7 +123,7 @@ export function filterView(model, f, matches, planSections = null) {
   const st = f.st.length ? new Set(f.st) : null
   const attrs = Object.entries(COURSE_FILTERS).map(([k, get]) => ({ k, get, set: f[k]?.length ? new Set(f[k]) : null }))
   const sec = f.sec?.length && planSections ? f.sec : null
-  const planOk = (k) => (!matches || matches.has(k)) && (!sec || sec.every((s) => planSections.get(k)?.has(s)))
+  const planOk = planTest(matches, sec, planSections)
   const rows = []
   const counts = { courses: 0, versions: 0, courseYears: 0, withPlan: 0, matching: 0 }
   const facets = Object.fromEntries(['st', 'sec', ...attrs.map((a) => a.k)].map((k) => [k, new Map()]))
@@ -130,11 +146,11 @@ export function filterView(model, f, matches, planSections = null) {
       if (st && ![...cy.studyTypes].some((t) => st.has(t))) continue
       n++
       if (cy.plans.size) withPlan++
-      if ((matches || sec) && [...cy.plans].some(planOk)) matching++
+      if (planOk && [...cy.plans].some(planOk)) matching++
     }
     const inYears = c.versions.filter((v) => overlaps(v, y0, y1) && (!matches || matches.has(v.key)))
     const versions = sec ? inYears.filter((v) => planOk(v.key)) : inYears
-    const hit = matches || sec ? versions.length > 0 : true
+    const hit = planOk ? versions.length > 0 : true
     if (n && hit) attrs.forEach((a, i) => (!fails.length || fails[0] === a) && add(facets[a.k], vals[i]))
     if (fails.length) continue
     for (const [t, [cys, wp]] of types) {

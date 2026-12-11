@@ -294,6 +294,8 @@ const D = {
   't.wait': ['The trend shows when the search has run.', 'Trenden vises når søket har kjørt.'],
   't.noYears': ['No course-years in the filter.', 'Ingen emneår i filteret.'],
   't.headQ': ['Share of course-years with a plan whose plan matches', 'Andel emneår med plan der planen treffer'],
+  't.headSec': ['and has the section(s) {s}', 'og har seksjonen(e) {s}'],
+  't.headSecOnly': ['Share of course-years with a plan whose plan has the section(s) {s}', 'Andel emneår med plan der planen har seksjonen(e) {s}'],
   't.headCov': ['Coverage: share of course-years with a plan', 'Dekning: andel emneår med plan'],
   't.sub': ['Course-years in force in the filter, by year.', 'Emneår i filteret, per år.'],
   't.subQ': [

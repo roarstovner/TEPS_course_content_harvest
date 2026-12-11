@@ -4,7 +4,7 @@
 // heatmap term x institution x year, counted as the trend view counts.
 
 import { toCsv } from '../download/encode.js'
-import { yearFilter } from './model.js'
+import { planTest, yearFilter } from './model.js'
 import { add, blank, eachCourseYear, share } from './trend.js'
 
 const asList = (v) => (v == null ? [] : Array.isArray(v) ? v.map(String) : [String(v)])
@@ -134,15 +134,19 @@ export function saveLists(lists, store) {
  * filters, years, study types) counted as the trend view counts them, overall
  * and per institution.
  * @param {(Set<string>|null)[]} sets per term the plan keys that match (null: not run)
+ * @param {Map<string, Set<string>>|null} planSections for the Sections
+ *   filter (`f.sec`), as in `trend`: a plan matches a term when it is in its
+ *   set and has every ticked section
  * @returns {{years: number[], institutions: string[], terms: ({all: object[], inst: Map<string, object[]>}|null)[]}}
  *   points `{year, n, withPlan, matching}`, one per year
  */
-export function termMatrix(model, f, sets) {
+export function termMatrix(model, f, sets, planSections = null) {
   const { y0, y1 } = yearFilter(model, f)
   const years = []
   for (let y = y0; y <= y1; y++) years.push(y)
   const row = () => years.map(blank)
   const terms = sets.map((s) => (s ? { all: row(), inst: new Map() } : null))
+  const oks = sets.map((s) => s && planTest(s, f.sec, planSections))
   const institutions = new Set()
   eachCourseYear(model, f, (c, cy) => {
     institutions.add(c.institution)
@@ -150,9 +154,9 @@ export function termMatrix(model, f, sets) {
     sets.forEach((s, t) => {
       if (!s) return
       const m = terms[t]
-      add(m.all[i], cy, s)
+      add(m.all[i], cy, oks[t])
       if (!m.inst.has(c.institution)) m.inst.set(c.institution, row())
-      add(m.inst.get(c.institution)[i], cy, s)
+      add(m.inst.get(c.institution)[i], cy, oks[t])
     })
   })
   return { years, institutions: [...institutions].sort(), terms }

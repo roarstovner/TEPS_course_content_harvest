@@ -8,7 +8,7 @@
   import { num, pct } from './format.js'
   import { t as tr } from './i18n.js'
 
-  let { model, view, s = $bindable(), q, excl, matches, meta, worker, onopen } = $props()
+  let { model, view, s = $bindable(), q, excl, matches, planSections, meta, worker, onopen } = $props()
 
   let hits = $state.raw(null) // the sample; null while drawing
   let total = $state(0)
@@ -30,7 +30,7 @@
   })
 
   const instNames = $derived(Object.fromEntries((meta?.institutions ?? []).map((i) => [i.code, i.institution_name])))
-  const plans = $derived(q && view ? selection(model, view, s, matches, instNames).plans : null)
+  const plans = $derived(q && view ? selection(model, view, s, matches, instNames, planSections).plans : null)
   let reqId = 0
   $effect(() => {
     const [size, seed] = [s.sample, s.seed]

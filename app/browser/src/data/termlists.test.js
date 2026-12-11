@@ -142,6 +142,17 @@ describe('term matrix', () => {
     expect(termMatrix(model, { ...f, inst: ['ntnu'], y0: 2021 }, [new Set()]).institutions).toEqual(['ntnu'])
   })
 
+  it('applies the Sections filter: a plan matches a term when it also has every ticked section', () => {
+    const ps = new Map([['uio_A_p1', new Set(['practice'])], ['ntnu_N_q1', new Set(['outcomes'])]])
+    const sets = [new Set(['uio_A_p2']), new Set(['uio_A_p1', 'ntnu_N_q1'])]
+    const m = termMatrix(model, { ...f, sec: ['practice'] }, sets, ps)
+    expect(nums(m.terms[0].all)).toEqual([[1, 1, 0], [3, 2, 0]]) // p2 lacks practice
+    expect(nums(m.terms[1].all)).toEqual([[1, 1, 1], [3, 2, 1]]) // q1 lacks it
+    expect(nums(m.terms[1].inst.get('ntnu'))).toEqual([[0, 0, 0], [1, 1, 0]])
+    // no section ticked: as without the sections
+    expect(termMatrix(model, f, sets, ps)).toEqual(termMatrix(model, f, sets))
+  })
+
   it('exports the matrix as CSV, one row per term, institution and year', () => {
     const terms = [{ id: 'a', label: 'A', query: 'a' }, { id: 'b', label: 'B', query: 'b' }]
     const m = termMatrix(model, f, [new Set(['uio_A_p2']), null])

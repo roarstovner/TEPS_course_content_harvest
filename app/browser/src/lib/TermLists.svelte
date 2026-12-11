@@ -9,7 +9,7 @@
   import { num, pct } from './format.js'
   import { t as tr } from './i18n.js'
 
-  let { model, s = $bindable(), meta, worker, plansReady, onpick } = $props()
+  let { model, s = $bindable(), meta, worker, plansReady, planSections, onpick } = $props()
 
   let lists = $state(loadLists())
   let stored = $state(true) // false when the browser does not keep them
@@ -115,7 +115,7 @@
     )
   })
   const ready = $derived(run?.sig === sig)
-  const matrix = $derived(ready ? termMatrix(model, s, run.results.map((r) => r.keys ?? null)) : null)
+  const matrix = $derived(ready ? termMatrix(model, s, run.results.map((r) => r.keys ?? null), planSections) : null)
 
   // the heatmap's rows and the scale of its cells
   const rows = $derived(
