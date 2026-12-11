@@ -98,7 +98,7 @@
   // in the header's section when one is chosen (a term's own prefix wins)
   const queries = $derived(terms.map((t) => inSection(t.query, s.in)))
   const sig = $derived(JSON.stringify([queries, s.scope, s.scope === 'words' ? s.n : null]))
-  let run = $state.raw(null) // {sig, results: [{keys: Set} | {error}], ms}
+  let run = $state.raw(null) // {sig, results: [{keys: Set} | {error}]}
   let running = $state(false)
   $effect(() => {
     const [k, qs, scope, n] = [sig, queries, s.scope, s.n]
@@ -108,7 +108,8 @@
     worker.call('terms', { queries: $state.snapshot(qs), scope, n }).then(
       (r) => {
         if (r.superseded || k !== sig) return
-        run = { sig: k, results: r.results.map((x) => (x.keys ? { keys: new Set(x.keys) } : x)), ms: performance.now() - t0 }
+        run = { sig: k, results: r.results.map((x) => (x.keys ? { keys: new Set(x.keys) } : x)) }
+        console.debug(`term lists: ${qs.length} terms in ${Math.round(performance.now() - t0)} ms`)
         running = false
       },
       (e) => ((error = String(e?.message ?? e)), (running = false)),
@@ -155,7 +156,7 @@
   <p class="note sub">{tr('tl.scope')}</p>
   <p class="note sub">
     {tr('tl.intro1')} <code>dybdelæring OR "deep learning"</code>{tr('tl.intro2')}{#if !stored}<strong class="fail">{tr('sc.notStored')}</strong
-      >{/if}{tr('tl.intro3')} <code>LK20_terms.yaml</code> (README "Term Lists").
+      >{/if}{tr('tl.intro3')} <code>LK20_terms.yaml</code>.
   </p>
   {#if error}<p class="fail" role="alert">{error}</p>{/if}
 
@@ -171,7 +172,7 @@
         <span class="note">{tr('tl.cells')}</span>
         <label><input type="radio" bind:group={s.tval} value="share" /> {tr('tl.share')}</label>
         <label><input type="radio" bind:group={s.tval} value="count" /> {tr('tl.cy')}</label>
-        <span class="note">{#if running || !ready}{tr('tl.running', { n: terms.length })}{:else}{num(Math.round(run.ms))} ms{/if}</span>
+        {#if running || !ready}<span class="note">{tr('tl.running', { n: terms.length })}</span>{/if}
         <button class="dlbutton" onclick={exportCsv} disabled={!matrix}>{tr('sc.export')}</button>
       </div>
       <p class="note sub">

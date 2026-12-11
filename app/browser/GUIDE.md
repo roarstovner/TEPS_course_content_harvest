@@ -192,13 +192,31 @@ whatever you search for.
 **Which plan is in force in a year** depends on the site (*Plan years* in
 the Coverage view):
 
-- *URL year*: the site keeps a page per academic year. An autumn course
+- *Year in the web address*: the site keeps a page per academic year. An autumn course
   reads the plan of its academic year, a spring or summer course the
   academic year that began the autumn before.
-- *Current only*: the site shows only the plan in force (flagged in the
+- *Only the plan in force*: the site shows only the plan in force (flagged in the
   Coverage view). A harvest counts only for the academic year
   it was made in, so such a site has plans only for the years it was
   harvested, and earlier years have no plan.
+
+**Why a course-year has no plan** (Coverage's last column, and the tooltip
+of a year without a plan in the list's year strip; the code in brackets is
+the one in the tooltip and the downloads, `no_plan_reason`):
+
+- *no web address found* (`no URL`): the site has no page for the course in
+  that year, or the harvest could not find its address.
+- *page not found* (`404`): the site answered that the page does not exist.
+- *page could not be fetched* (`fetch error`): another error, such as a
+  timeout or a server error.
+- *page without a plan* (`page, no plan`): a page was fetched, but it holds
+  no plan (an empty shell or another page).
+- *page not harvested* (`no page`): the address is known, but no harvest
+  fetched it in that year (mostly sites that show only the plan in force).
+- *not recorded*: no reason in the data.
+
+A course taught in two semesters can fail in two ways; both are shown,
+joined by "+".
 
 ## The Views
 
@@ -248,8 +266,8 @@ not the search, with the filters applied.
   click *compare*, then pick an older version as B.
 - **Term lists**: named lists of terms, each a query, run as a heatmap of
   terms (or terms per institution) by year. Import and export them as YAML
-  (the format of `LK20_terms.yaml`; see the README's
-  [Term Lists](README.md#term-lists)). Lists are kept in this browser only:
+  (the format of `LK20_terms.yaml`; see
+  [Term Lists](README.md#term-lists) in the developer notes). Lists are kept in this browser only:
   send the YAML file along with a link. Example: *new list*, then *add the
   current query* after searching [`samisk OR urfolk`](?q=samisk%20OR%20urfolk).
 

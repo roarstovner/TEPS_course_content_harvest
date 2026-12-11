@@ -9,7 +9,7 @@
   // matching counts are links (2026-12-11).
   import { coverage, sectionCoverage } from '../data/trend.js'
   import { num, pct } from './format.js'
-  import { local, t } from './i18n.js'
+  import { local, reasonLabel, t } from './i18n.js'
 
   let { model, f = $bindable(), meta, planSections, matches, queryOn, onpick } = $props()
 
@@ -31,7 +31,8 @@
   const total = $derived(
     rows.reduce((t, r) => ({ n: t.n + r.n, withPlan: t.withPlan + r.withPlan, matching: t.matching + r.matching }), { n: 0, withPlan: 0, matching: 0 }),
   )
-  const BASIS = { url: 'cov.url', current: 'cov.current' }
+  // plan_year_basis (data/codes.csv): label and tooltip
+  const BASIS = { url: ['cov.url', 'cov.urlTitle'], current: ['cov.current', 'cov.currentTitle'] }
   const secName = (x) => local(x, 'label')
 </script>
 
@@ -65,7 +66,7 @@
         {#if bySection}
           <th class="num" title={t('cov.versionsTitle')}>{t('cov.versions')}</th>
           {#each meta.sections as x (x.code)}
-            <th class="num" class:cur={f.in === x.code} title="{secName(x)} ({x.query}:)"><abbr title={secName(x)}>{x.query}</abbr></th>
+            <th class="num" class:cur={f.in === x.code} title="{secName(x)} ({x.query}:)">{secName(x)}</th>
           {/each}
         {:else}
           <th title={t('cov.planYearsTitle')}>{t('cov.planYears')}</th>
@@ -102,10 +103,13 @@
               </td>
             {/each}
           {:else}
-            <td class:flag={i?.plan_year_basis === 'current'}>{BASIS[i?.plan_year_basis] ? t(BASIS[i.plan_year_basis]) : (i?.plan_year_basis ?? '')}</td>
+            {@const b = BASIS[i?.plan_year_basis]}
+            <td class:flag={i?.plan_year_basis === 'current'} title={b ? `${t(b[1])} (${i.plan_year_basis})` : undefined}
+              >{b ? t(b[0]) : (i?.plan_year_basis ?? '')}</td
+            >
             <td class="reasons">
-              {#each r.reasons.slice(0, 3) as [reason, n], k (reason)}{k ? ' · ' : ''}<span
-                  >{reason ?? t('src.notRecorded')} <span class="note">{num(n)}</span></span
+              {#each r.reasons.slice(0, 3) as [reason, n], k (reason)}{k ? ' · ' : ''}<span title={reason ?? undefined}
+                  >{reasonLabel(reason)} <span class="note">{num(n)}</span></span
                 >{/each}{#if r.reasons.length > 3}{' · …'}{/if}
             </td>
           {/if}

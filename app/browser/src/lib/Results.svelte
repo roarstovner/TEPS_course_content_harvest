@@ -4,7 +4,7 @@
   // matching version.
   import { yearStrip } from '../data/model.js'
   import { num } from './format.js'
-  import { t } from './i18n.js'
+  import { reasonLabel, t } from './i18n.js'
 
   let { rows, y0, y1, matches, active, selectedKey, worker, q, excl, onopen } = $props()
 
@@ -80,7 +80,7 @@
       <span class="strip" aria-hidden="true">
         {#each yearStrip(c, y0, y1, matchedKeys(r)) as cell (cell.year)}<i
             class={cell.state}
-            title={cell.state === 'none' ? t('r.noPlan', { y: cell.year, r: cell.reason ?? t('r.noReason') }) : cell.year}
+            title={cell.state === 'none' ? t('r.noPlan', { y: cell.year, r: cell.reason ? t('r.code', { r: reasonLabel(cell.reason), c: cell.reason }) : reasonLabel(null) }) : cell.year}
           ></i>{/each}
       </span>
       {#if k}<span class="kwic">…{tail(k.before)}<mark class="t{k.term % 6}">{k.match}</mark>{k.after}…</span>{/if}

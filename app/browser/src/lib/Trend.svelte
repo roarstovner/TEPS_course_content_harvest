@@ -25,8 +25,9 @@
       ? [{ key: null, label: tr('t.allLabel'), points: t.total }]
       : t.series.map((s) => ({
           ...s,
-          label: s.other ? tr('t.others') : by === 'inst' ? s.key.toUpperCase() + (current.has(s.key) ? '*' : '') : s.key,
-          title: s.other ? tr('t.othersTitle') : by === 'st' ? stName.get(s.key) : meta.institutions.find((i) => i.code === s.key)?.institution_name,
+          // study types by name, the DBH code in the tooltip
+          label: s.other ? tr('t.others') : by === 'inst' ? s.key.toUpperCase() + (current.has(s.key) ? '*' : '') : (stName.get(s.key) ?? s.key),
+          title: s.other ? tr('t.othersTitle') : by === 'st' ? s.key : meta.institutions.find((i) => i.code === s.key)?.institution_name,
         })),
   )
   const value = (p) => (matchOn ? share(p.matching, p.withPlan) : share(p.withPlan, p.n))

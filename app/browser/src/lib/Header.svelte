@@ -87,7 +87,7 @@
     <WordForms forms={result.forms} excl={state.excl} ontoggle={toggleForm} />
   {/if}
 
-  <div class="counts">
+  <div class="counts" title={queryOn && result ? t('c.ms', { n: Math.round(result.ms) }) : undefined}>
     <!-- the counts are announced; the loading notes are not -->
     <span aria-live="polite" aria-atomic="true">
       {#if counts}
@@ -103,12 +103,13 @@
     </span>
     {#if waiting}<span class="note">· {t('c.waiting')}</span>
     {:else if searching}<span class="note">· {t('c.searching')}</span>
-    {:else if queryOn && result}<span class="note">· {Math.round(result.ms)} ms</span>{/if}
+    {/if}
     {#each loading as f (f)}
-      <span class="note">· {t('c.loading', { f, a: mb(progress[f].loaded), b: mb(progress[f].total) })}</span>
+      <span class="note">· {t('c.loading', { f: t(`c.f.${f}`), a: mb(progress[f].loaded), b: mb(progress[f].total) })}</span>
     {/each}
     {#if progress.plans && !loading.length && !plansReady}<span class="note">· {t('c.preparing')}</span>{/if}
     {#if sectionsLoading && !sectionsLoaded}<span class="note">· {t('c.sections')}</span>{/if}
-    {#if error}<span class="fail" role="alert">· {error}</span>{/if}
+    <!-- the technical detail in the tooltip (and the console, App.svelte `fail`) -->
+    {#if error}<span class="fail" role="alert" title={error}>· {t('c.failed')}</span>{/if}
   </div>
 </header>

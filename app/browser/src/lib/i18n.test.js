@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, expect, it } from 'vitest'
 import { num, pct } from './format.js'
-import { SHORTCUTS, setLang, t } from './i18n.js'
+import { REASONS, SHORTCUTS, reasonLabel, setLang, t } from './i18n.js'
 
 afterEach(() => setLang('en'))
 
@@ -29,4 +29,26 @@ it('fills in parameters and formats numbers in the language', () => {
   expect(t('r.hits', { n: 3 })).toBe('3 treff')
   expect(pct(1, 3)).toBe('33,3 %')
   expect(num(1234)).toBe((1234).toLocaleString('nb'))
+})
+
+it('labels every no-plan reason the pipeline sets, in both languages', () => {
+  // the codes of plan_gaps() in R/pipeline.R: `~ "code"` in its case_when
+  const r = readFileSync(new URL('../../../../R/pipeline.R', import.meta.url), 'utf8')
+  const body = r.slice(r.indexOf('plan_gaps <- function'), r.indexOf('cy <- x'))
+  const codes = [...body.matchAll(/~ "([^"]+)"/g)].map((m) => m[1]).filter((c) => c !== 'plan')
+  expect(codes.length).toBeGreaterThanOrEqual(5)
+  expect(Object.keys(REASONS).sort()).toEqual([...codes].sort())
+  for (const lang of ['en', 'nb']) {
+    setLang(lang)
+    for (const c of codes) expect(reasonLabel(c), `${lang} ${c}`).not.toBe(c)
+  }
+})
+
+it('labels each part of a combined reason, and falls back to an unknown code', () => {
+  expect(reasonLabel('404 + page, no plan')).toBe('page not found + page without a plan')
+  expect(reasonLabel('404 + some new code')).toBe('page not found + some new code')
+  expect(reasonLabel(null)).toBe('not recorded')
+  setLang('nb')
+  expect(reasonLabel('no URL')).toBe('fant ingen nettadresse')
+  expect(reasonLabel(null)).toBe('ikke registrert')
 })

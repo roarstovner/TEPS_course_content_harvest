@@ -63,6 +63,28 @@ export const NB_VALUES = {
   },
 }
 
+/** Plain labels of the no-plan reasons in the data (`no_plan_reason`, set
+ *  by plan_gaps() in R/pipeline.R): [English, Norwegian]. A course-year whose
+ *  offerings (semesters) failed in different ways has the codes joined by
+ *  " + ". The codes stay in tooltips and downloads (2026-12-11). */
+export const REASONS = {
+  'no URL': ['no web address found', 'fant ingen nettadresse'], // no page for that year, or URL discovery found none
+  404: ['page not found', 'siden finnes ikke'], // the site answered 404
+  'fetch error': ['page could not be fetched', 'siden kunne ikke hentes'], // another error: timeout, 403, 500, ...
+  'page, no plan': ['page without a plan', 'side uten plan'], // a shell or another page, not the plan
+  'no page': ['page not harvested', 'siden ble ikke høstet'], // a web address, but no harvest fetched it (a site that shows only the current plan, in a year without a harvest)
+}
+
+/** The plain label of a no-plan reason code (each part of a combined code);
+ *  an unknown code as it is; none recorded: "not recorded". */
+export const reasonLabel = (code) =>
+  code == null
+    ? t('src.notRecorded')
+    : code
+        .split(' + ')
+        .map((c) => REASONS[c]?.[lang === 'nb' ? 1 : 0] ?? c)
+        .join(' + ')
+
 /** The keyboard shortcuts, for the overlay: [keys, dictionary key]. */
 export const SHORTCUTS = {
   general: [
@@ -132,6 +154,14 @@ const D = {
   'c.waiting': ['search runs when the plan text has loaded', 'søket kjøres når planteksten er lastet'],
   'c.searching': ['searching…', 'søker…'],
   'c.loading': ['loading {f} {a} / {b}', 'laster {f} {a} / {b}'],
+  // what each data file holds, for the loading notes
+  'c.f.courses': ['the courses', 'emnene'],
+  'c.f.course_years': ['the course-years', 'emneårene'],
+  'c.f.programmes': ['the programmes', 'studieprogrammene'],
+  'c.f.plans': ['the plan text', 'planteksten'],
+  'c.f.sections': ['the sections', 'seksjonene'],
+  'c.ms': ['search took {n} ms', 'søket tok {n} ms'],
+  'c.failed': ['Loading or searching the data failed; reloading the page may help.', 'Lasting eller søk i dataene mislyktes; å laste siden på nytt kan hjelpe.'],
   'c.preparing': ['preparing text…', 'klargjør teksten…'],
   'c.sections': ['loading sections…', 'laster seksjonene…'],
   'wf.none': ['no match', 'ingen treff'],
@@ -146,16 +176,16 @@ const D = {
   'r.hits': ['{n} hits', '{n} treff'],
   'r.versions': ['{n} versions', '{n} versjoner'],
   'r.noPlan': ['{y}: taught, no plan ({r})', '{y}: undervist, ingen plan ({r})'],
-  'r.noReason': ['reason not recorded', 'årsak ikke registrert'],
+  'r.code': ['{r}; code "{c}"', '{r}; kode «{c}»'],
   'r.more': ['Show more ({n} left)', 'Vis flere ({n} igjen)'],
 
   // filters
   'f.label': ['Filters', 'Filtre'],
   'f.data': ['Data', 'Data'],
   'f.data_te': ['Teacher education', 'Lærerutdanning'],
-  'f.data_te_title': ['The teacher-education frame, loaded at once', 'Lærerutdanningsrammen, lastet med én gang'],
+  'f.data_te_title': ['Courses of the five-year teacher-education master programmes', 'Emner i de femårige masterprogrammene i lærerutdanning'],
   'f.data_all': ['All courses', 'Alle emner'],
-  'f.data_all_title': ['Every harvested course, loaded per study type', 'Alle høstede emner, lastet per studietype'],
+  'f.data_all_title': ['Every course of the harvested institutions, of every study type', 'Alle emner ved de høstede institusjonene, av alle studietyper'],
   'f.years': ['Years', 'År'],
   'f.from': ['From year', 'Fra år'],
   'f.to': ['To year', 'Til år'],
@@ -173,7 +203,7 @@ const D = {
   'f.filterValues': ['Filter {n} values', 'Filtrer {n} verdier'],
   'f.filterAria': ['Filter {t}', 'Filtrer {t}'],
   'st.title': ['Study type', 'Studietype'],
-  'st.te': ['Teacher education (TE frame)', 'Lærerutdanning (LU-rammen)'],
+  'st.te': ['Five-year teacher education', 'Femårig lærerutdanning'],
   'st.all': ['All study types', 'Alle studietyper'],
   'st.allTitle': ['Every course, to search them all: loads {mb}; a desktop browser', 'Alle emner, for å søke i alle: laster {mb}; en nettleser på PC'],
   'st.filter': ['Filter {n} study types', 'Filtrer {n} studietyper'],
@@ -289,8 +319,10 @@ const D = {
   'cov.planYearsTitle': ['How the years of a plan were found', 'Hvordan årene til en plan ble funnet'],
   'cov.common': ['Most common reasons for no plan', 'Vanligste årsaker til manglende plan'],
   'cov.cellTitle': ['{k} of {n} plan versions have {s}', '{k} av {n} planversjoner har {s}'],
-  'cov.url': ['URL year', 'år i URL'],
-  'cov.current': ['current only*', 'bare gjeldende*'],
+  'cov.url': ['year in the web address', 'år i nettadressen'],
+  'cov.urlTitle': ["The page's web address holds the year", 'Sidens nettadresse har året'],
+  'cov.current': ['only the plan in force*', 'bare gjeldende plan*'],
+  'cov.currentTitle': ['The site shows only the plan in force', 'Nettstedet viser bare gjeldende plan'],
   'cov.all': ['All', 'Alle'],
   'cov.foot': ['* The site shows only the current plan; earlier years come from earlier harvests.', '* Nettstedet viser bare gjeldende plan; tidligere år kommer fra tidligere høstinger.'],
 

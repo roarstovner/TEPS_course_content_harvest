@@ -69,7 +69,7 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   types (table 347 `Studiumkode`: GLU 1-7, lektor, nursing, law, ...),
   grouped, with counts. A course-year belongs to a study type when DBH
   registers the course under a programme of that type in that year. The
-  preset "Teacher education (TE frame)" ticks the study types of the
+  preset "Five-year teacher education" ticks the study types of the
   teacher-ed frame.
 - **Say which institutions a study type leaves out** (2026-11-27, so that a
   filter's coverage is honest: law without Høyskolen Kristiania is not all
@@ -144,7 +144,19 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   come in both languages from `meta.json`; numbers follow the language
   (`1 234,5 %`). Not translated: the plans, the user guide (`GUIDE.md`,
   English only, marked `lang="en"`), the query parser's error messages,
-  coverage reasons from the data, and downloads (column names, CSV text).
+  and downloads (column names, CSV text).
+- **Plain labels, not pipeline codes** (2026-12-11, UI audit; reverses
+  "coverage reasons from the data are not translated"; decided by the
+  supervisor while the user was away, reversible). The users read course
+  plans; they do not run the harvest. The no-plan reasons (`no_plan_reason`)
+  and the plan-year basis (`plan_year_basis`) show plain labels in both
+  languages (`REASONS` and `reasonLabel()` in `src/lib/i18n.js`; a combined
+  code such as `404 + page, no plan` labels each part; an unknown code shows
+  as it is). The codes stay in the tooltips and the downloads. Loading notes
+  say what loads ("the plan text"), not the file; a failed load or search
+  says so in a sentence, with the technical message in its tooltip and the
+  console. No timing on screen: the search time is in the counts line's
+  tooltip, the term lists' in `console.debug`.
 - **WCAG 2.1 AA** (2026-11-26): visible focus on everything that takes it, a
   skip link to the results, labels on every control, the counts line as a
   polite live region, dialogs as native modal `<dialog>` (Esc closes, the
@@ -368,8 +380,8 @@ such as "lese- og skrivevansker".
   the courses matching the query and every other filter (its own ignored).
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
-  the courses and the coverage of its course-years, and the presets "Teacher
-  education (TE frame)", "All study types" (sharded data: every shard,
+  the courses and the coverage of its course-years, and the presets "Five-year
+  teacher education", "All study types" (sharded data: every shard,
   Decisions) and "Clear"; types without courses in this data are
   greyed and folded in their group (the all-courses data adds them). In
   sharded data a type not loaded shows, in italics, its courses in the whole
@@ -407,7 +419,7 @@ such as "lese- og skrivevansker".
   filter whose plan matches the query, out of those with a plan (a
   course-year matches when any of its plans does); one line overall, per
   institution or per study type (`by`; a course-year counts in each of its
-  study types), at most 8 lines (the largest 7 by course-years with a plan,
+  study types; a type by its name, the DBH code on hover), at most 8 lines (the largest 7 by course-years with a plan,
   the rest under "others", each course-year once); under it the coverage per
   year as bars, so missing plans are not read as absence; with neither a
   query nor a ticked Sections filter the lines are the coverage. A tooltip gives the counts (matching / with a
@@ -416,7 +428,7 @@ such as "lese- og skrivevansker".
   and shows the list. Coverage: per institution the course-years, those with
   a plan, the share, how plan years were found (`plan_year_basis`; sites that
   show only the current plan are flagged) and the most common no-plan
-  reasons; a cell without a plan in the year strip gives its reason on hover.
+  reasons, as plain labels with the code on hover; a cell without a plan in the year strip gives its reason on hover.
   With a query or a ticked Sections filter, also per institution the
   course-years that match (`planTest`, as in the list and Trend) and their
   share of those with a plan, so the *All* row equals the counts line's "M
@@ -428,7 +440,7 @@ such as "lese- og skrivevansker".
   `trend()` does, on each change of the filters or the matches.
   With *sections in the plans* (`cov=sections`) the last columns are instead
   the plan versions of the course-years in the filter (each once) and, per
-  section, the share of them that have it (the sections index the Sections
+  section (headed by its name, its query prefix on hover), the share of them that have it (the sections index the Sections
   filter uses; shares under half marked, the section of the *in* control
   highlighted), so that a user sees what a section search cannot find; a
   share sets the institution and the Sections filter and shows the list

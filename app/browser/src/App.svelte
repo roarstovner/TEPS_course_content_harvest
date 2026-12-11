@@ -41,6 +41,12 @@
   let planSections = $state.raw(null) // plan key -> Set of its sections
   let progress = $state({}) // file -> {loaded, total}
   let error = $state(null)
+  // a failed load or search: the header says so in plain words, with the
+  // technical detail in its tooltip and the console (2026-12-11)
+  function fail(e) {
+    console.error(e)
+    error = String(e?.message ?? e)
+  }
   let result = $state.raw(null) // {q, excl, matches: Map, ms, forms}
   let searching = $state(false)
   let active = $state(0) // keyboard cursor in the results
@@ -79,7 +85,7 @@
         plansMeta = []
       }
     } catch (e) {
-      error = String(e?.message ?? e)
+      fail(e)
     }
   })
 
@@ -118,7 +124,7 @@
           tables = mergeShard(tables, ...shards)
           baseModel = { ...buildModel({ ...tables, year: meta.uncovered?.year }), programmes: tables.programmes }
         })
-        .catch((e) => (error = String(e?.message ?? e)))
+        .catch(fail)
     })
   })
 
@@ -140,7 +146,7 @@
       indexPending = 0
     } else if (e.type === 'sectionsLoading') [sectionsLoading, sectionsLoaded] = [true, false]
     else if (e.type === 'sections') sectionsLoaded = true
-    else if (e.type === 'error') error = e.message
+    else if (e.type === 'error') fail(e.message)
   }
 
   // versions are attached once the worker has sent the plans' metadata
@@ -188,7 +194,7 @@
       } catch (e) {
         if (id === searchId) {
           searching = false
-          error = String(e?.message ?? e)
+          fail(e)
         }
       }
     }, 150)
