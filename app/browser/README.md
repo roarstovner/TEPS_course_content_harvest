@@ -372,6 +372,48 @@ occurs 122 times, *fremmedspråkdidaktikk* 14 times, *utforsking* is in 1,421
 plans and *utforskning* in 850, and 91% of the plans have a split compound
 such as "lese- og skrivevansker".
 
+## Look and Voice
+
+The browser should feel like a reading room, not an admin console
+(2026-12-14: the user found it harsh, technical and intimidating; usability
+and legibility come first, formality does not). The readers are researchers,
+teacher educators and students who want to know what courses say. Frontend
+work follows this section and the `frontend-design` skill.
+
+- **Voice.** Speak to the reader as *du* / *you*, in plain verbs and
+  sentence case. Friendly, never jokey: no jokes, exclamation marks or
+  apologies. Name things by what the reader knows (plans, courses, years,
+  institutions), not by how the data are built (files, shards, frames,
+  codes). Say first what the reader can do, and leave definitions to
+  tooltips, disclosures and the guide. An empty or failed state says what
+  happened and what to try. Norwegian is written as Norwegian (bokmål),
+  not translated from English.
+- **Numbers keep their coverage** (Decisions), told as sentences rather than
+  strings of clauses joined by dots.
+- **Type.** The UI uses Atkinson Hyperlegible Next, a typeface made for
+  legibility, at 15 px with 1.5 line height. Plan text uses Literata, a
+  serif made for long reading on screens, at 16-17 px with 1.6 line height
+  and lines under about 75 characters. Both are self-hosted
+  (`@fontsource-variable`), so the page asks no font service and sends
+  visitors' addresses nowhere. There is no monospace except in query syntax.
+  Course codes use the UI face with tabular figures.
+- **Colour.** Cool paper and blue-black ink, with one accent, "fjord"
+  (light / dark): paper `#fbfcfc` / `#121619`, panel `#eef2f4` / `#1a2125`,
+  ink `#17222b` / `#e3e8eb`, muted ink `#4d5964` / `#9eabb4`, fjord
+  `#12607a` / `#6cbfd6`, fjord wash `#dfedf2` / `#17303a`, control borders
+  `#7d8a94` / `#6f7d87`. All of these keep WCAG 2.1 AA: text 4.5:1 and
+  borders 3:1 on paper, panel and wash. The data colours (year strip,
+  trend lines, sections) keep their own tokens.
+- **Where the character goes.** The plan text and the marks of the search
+  are the memorable part: a well-set page with highlighter-like marks. The
+  chrome around them stays quiet: no ALL-CAPS labels, no strings of meta
+  joined with middle dots, no cards with shadows, one weight of border, and
+  buttons ranked so that the main action stands out.
+- **Hierarchy.** Show what the reader looks for first, in the most prominent
+  place (a course's name before its codes). Show what a first visit needs
+  (the search box) and fold the rest (options of AND and section) behind a
+  control that says what it holds.
+
 ## Layout
 
 - **Header:** a top line with the app's name (the page's `h1`, a link to
