@@ -137,19 +137,37 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   empty tree meant "all" in the teacher-ed data but "none" here, so the same
   boxes should mean the same in both; loading everything on one click would
   crash a phone, and unticking 63 of 64 boxes to read one type is no choice.
-- **The bare URL opens About the data** (2026-12-11, the user's idea, so
-  that the facts of the data as a whole, such as the coverage and the
-  institutions not harvested, sit on a first page from which one clicks
-  through to the browser). Only the address without parameters opens it;
-  every address with parameters opens what it names, as before, so
-  permalinks and the guide's examples are unchanged. So that clearing the
-  search and filters inside the app stays in the list, the list writes
-  `view=list` when nothing else is written, and About writes no `view` when
-  nothing else is written (`?view=about` beside other state). Entering or
-  leaving About pushes a history entry, so Back returns to it. About does not
-  gate the browser and does not replace its numbers: coverage per selection
-  stays in Institutions and Trend (every number is shown with its coverage).
-  Cost: a bookmark of the bare address is one click further from the list.
+- **The bare URL opens the front page** (2026-12-14; About the data from
+  2026-12-11, the user's idea, so that the facts of the data as a whole sit
+  on a first page from which one clicks through to the browser). The front
+  page (`home`) has the search box, the data in one line with a link to About
+  the data, example searches and the views of Search; About the data keeps
+  the facts and tables and is now always `view=about`. Only the address
+  without parameters opens the front page; every address with parameters
+  opens what it names, as before, so permalinks and the guide's examples are
+  unchanged. So that clearing the search and filters inside the app stays in
+  the list, the list writes `view=list` when nothing else is written, and the
+  front page writes no `view` when nothing else is written (`?view=home`
+  beside other state). Going to another page pushes a history entry, so Back
+  returns to it. Neither page gates the browser nor replaces its numbers:
+  coverage per selection stays in Institutions and Trend (every number is
+  shown with its coverage). Cost: a bookmark of the bare address is one click
+  further from the list. URL changes of 2026-12-14 (the site was not yet
+  published, so without aliases): the bare URL is the front page, not About;
+  About is `view=about` also when nothing else is written (it was the bare
+  URL); `view=home` is new.
+- **Four pages in the header** (2026-12-14, after the sister project's
+  browser, so that a first visit sees where it can go): *Front page*,
+  *Search*, *About the data* and *Help*, real links with `aria-current`.
+  *Search* is the browser itself: the filters, the view tabs and the panes;
+  its link returns to the view of Search used last. The views of a selection
+  stay tabs inside Search, not pages. The pages take the whole width,
+  without filters, tabs or search row. *Keys* left the header: the shortcuts
+  open with `?` and from Help. The data set and data version, beside the
+  app's name from 2026-12-11 so that every view and every screenshot says
+  which data it shows, moved to the top of the filter column (every view of
+  Search has it), quietly in grey; the front page and About the data state
+  them in their text.
 - **The Coverage view is called Institutions** (2026-12-14, renamed by the
   user). Since 2026-12-11 the view shows the search's matches per
   institution beside the coverage, so it is about institutions, not only
@@ -338,7 +356,7 @@ Precisely (`src/search/`):
   to æ, ø and å: use `(?<!\p{L})økonomi(?!\p{L})`.
 - A section prefix can apply to a group, `outcomes:(lesing OR skriving)`; a
   prefix inside the group wins.
-- The header's *in* control (one section instead of the full plan) puts
+- The *in* control of *Search options* (one section instead of the full plan) puts
   that section's prefix on the whole query (`inSection()` in `parse.js`):
   `samisk content:urfolk` in learning outcomes runs as
   `outcomes:(samisk content:urfolk)`, so a term's own prefix wins for its
@@ -447,7 +465,7 @@ work follows this section and the `frontend-design` skill.
   chrome around them stays quiet: no ALL-CAPS labels, no strings of meta
   joined with middle dots, no cards with shadows, one weight of border, and
   buttons ranked so that the main action stands out: the main action of a
-  page (*Download*; *Search* in About) is a filled heather button
+  page (*Download*; *Search* on the front page) is a filled heather button
   (`.dlbutton.primary`), the others outlined. Search marks have a
   slight radius and padding that reaches into the neighbouring space, so
   the text does not move; each term keeps its colour (`--m0` to `--m5`).
@@ -460,17 +478,23 @@ work follows this section and the `frontend-design` skill.
 ## Layout
 
 - **Header:** a top line with the app's name (the page's `h1`, a link to
-  About the data), the data set and the data version (the date of
-  `meta.version`; the full version and the build time on hover), so that
-  every view, and a screenshot of it, says which data it shows; at the
-  right *About the data*, *Help*, *Keys*, the language and the switch
-  between light and dark (Look and Voice). Below it, on
-  every view but About: search box, scope of AND, search in the full plan or one
-  section (*in*, a select of the sections; in the URL as `in=outcomes`;
-  above, Query Syntax), the word forms of each term, and a line of counts in
-  two groups (2026-12-11), each a sentence or two (2026-12-14, Look and
-  Voice): the result ("312 courses match (1,204 plan versions), in 12.9% of
-  course-years with a plan (980 of 7,600)."; without a match test "4,399
+  the front page), the pages *Front page*, *Search*, *About the data* and
+  *Help* (`nav`, links with `aria-current`; Decisions, "Four pages in the
+  header"), and at the right the language and the switch between light and
+  dark (Look and Voice). Below it, on the views of Search only: the search
+  box, *Search options* and *Download* (the main action, filled). *Search
+  options* folds the scope of AND and the section searched (*in*, a select
+  of the sections; in the URL as `in=outcomes`; above, Query Syntax): a
+  button with `aria-expanded` that opens a line with the two selects, and
+  names what is set when either is not at its default ("Search options: same
+  sentence, in learning outcomes"), so the state is never hidden
+  (2026-12-14). Then the word forms, one line per term: the term, its number
+  of word forms and their matches, how many are left out (bold, in
+  `--warn`), and *Show word forms*, which opens that term's checkboxes
+  (2026-12-14; two terms filled 4-5 lines of chips before). Then a line of
+  counts in two groups (2026-12-11), each a sentence or two (2026-12-14, Look
+  and Voice): the result ("312 courses match (1,204 plan versions), in 12.9%
+  of course-years with a plan (980 of 7,600)."; without a match test "4,399
   courses with 17,172 plan versions."), then, after a rule and in grey, the
   coverage it rests on ("71% of 10,700 course-years have a plan. In 2024:
   8.2% match, 75% have a plan."; the match share is of the course-years with
@@ -483,9 +507,12 @@ work follows this section and the `frontend-design` skill.
   years or fewer filters."
   The years run by default from the first year with a plan in the data (2007
   in the teacher-ed data) to the last; earlier DBH years can be selected.
-- **Left:** filters, each a collapsible section: the data set (links to
-  *Teacher education* and *All courses*, `data=all` in the URL, shown when
-  the site has both: the page checks for the other `meta.json`; a link
+- **Left:** filters, each a collapsible section: the data set, with the
+  data version under it in grey (the date of `meta.version`; the full
+  version and the build time on hover; Decisions, "Four pages in the
+  header"), and links to
+  *Teacher education* and *All courses* (`data=all` in the URL) when
+  the site has both (the page checks for the other `meta.json`; a link
   reloads the page and keeps the filters and query; with no type ticked it
   writes no `st`, so the all-courses data arrive with every type ticked),
   years, study type tree (`st` in the URL; empty means all in the
@@ -523,8 +550,8 @@ work follows this section and the `frontend-design` skill.
   courses of them (Decisions, "Say which institutions a study type leaves
   out").
 - **Headings** (2026-12-11): the app's name is the only `h1`, each view's
-  name an `h2` (the guide in Help is shifted one level down, its title the
-  `h2`), so no level is skipped.
+  and page's name an `h2` (the guide in Help is shifted one level down, its
+  title the `h2`), so no level is skipped.
 - **Colours for warnings:** `--warn` (amber) for warnings and low values
   (the large-load warning, the screening view's note that tags are not kept,
   section shares under half, which are also bold), `--error` for errors.
@@ -536,11 +563,21 @@ work follows this section and the `frontend-design` skill.
 - **Tabs:** above the middle pane, the views of the selection (List, Trend,
   Institutions, Screening, Compare), then, after a gap and a thin vertical rule
   (presentational, `aria-hidden`), *Term lists*, a tool that runs its own
-  terms rather than the search (2026-12-11).
-- **Middle:** results, one row per course: institution, code, name, a strip
-  of the years with the matching versions marked and, beside it, the hits
-  and matching versions ("1 hit · 2 versions"). A span of years that is one
-  year shows as that year ("2018", `yearSpan()` in `format.js`).
+  terms rather than the search (2026-12-11). Underlined like the pages above
+  them (the current one in ink over a heather bar), at 13.5 px with little
+  padding, so that all six fit in Norwegian at 1280 x 800 with a course open
+  (*Termlister* was cut off before); in a narrower pane they wrap onto a
+  second line (2026-12-14).
+- **Middle:** results, one row per course: the course's name first, larger
+  and semibold; under it, in grey, the institution and the course code; then
+  a strip of the years with the matching versions marked, the first and last
+  year at its ends (left out where the pane is too narrow for them and the
+  hits, a container query), and beside it the hits and matching versions
+  ("1 hit, 2 versions"); then the keyword in context (2026-12-14: the name
+  first, and cells of 10 x 10 px instead of 9 x 6; a row is 88 px high with
+  a query, 84 before, since the name now has the row's width and rarely
+  wraps). A span of years that is one year shows as that year ("2018",
+  `yearSpan()` in `format.js`).
 - **Right:** the course: full plan with the matches marked and a coloured
   margin showing which section each line went to (a dotted mark for lines in
   no section; a legend, which can switch it off); tabs for sections (those
@@ -633,7 +670,7 @@ work follows this section and the `frontend-design` skill.
   guarded, a warning when the browser does not keep them), imported from and
   exported to YAML (below, "Term Lists"). The list is run in the worker, a
   term at a time in chunks of plans, with the scope of AND of the header, as
-  a heatmap (in the section of the header's *in* control, when one is
+  a heatmap (in the section of the *in* control of *Search options*, when one is
   chosen): rows a term, or a term per institution (`trows=inst`); columns
   the years of the filter; cells the share of the course-years with a plan
   whose plan matches the term, or their number (`tval=count`), counted as
@@ -671,11 +708,21 @@ work follows this section and the `frontend-design` skill.
   and keep the rows by those keys; the query is not re-run, so hits are
   rebuilt as the plans they are in. The worker builds the file (it holds the
   text) and the page saves it.
-- **About the data** (`view=about`; the bare URL, Decisions): the whole
-  width under the header's top line, without the filters, tabs or search
-  row; headed sections and tables. A paragraph on what the data are; a
-  search box of its own (submitting sets the query and shows the list) and
-  *Browse the courses*; the data sets this site has with their courses,
+- **Front page** (`home`; the bare URL, Decisions): the whole width under
+  the header's top line, without the filters, tabs or search row. A heading,
+  one line on what the browser does, a search box (submitting sets the query
+  and shows the list) and *Browse the courses*; example searches as links
+  (queries of the guide and of Query Syntax: they set the query as the
+  guide's links do and keep the filters); the data in one line from
+  `meta.counts` (data set, courses, plan versions, institutions, and the
+  share of the course-years with a plan, all years counted, so the line keeps
+  its coverage) with a link to About the data and the data version; and the
+  views Trend, Institutions, Compare and Term lists, each with a line on what
+  it shows. Its links carry the current state; `/` goes to its search box
+  (2026-12-14; plain for now).
+- **About the data** (`view=about`): a page like the front page, with
+  headed sections and tables. A paragraph on what the data are;
+  the data sets this site has with their courses,
   plan versions, institutions and study types (the other data set's
   `meta.json` is fetched for it) and a link that opens the other one's About;
   the data version and build time; the coverage: in unsharded data the
@@ -690,17 +737,20 @@ work follows this section and the `frontend-design` skill.
   code, counted in unsharded data (a combined reason under each part); links
   to the guide and to the data files, data notes and methods (the guide's
   repository links, `href()` of `markdown.js`). Its links go to views
-  carrying the current state; `/` goes to its search box.
-- **Help:** the header's *Help* button (`Esc` goes back to the view it came
-  from) shows the user guide, `GUIDE.md`, in the middle pane (`view=help`). The guide is the one source, read on GitHub
+  carrying the current state. Its search box moved to the front page
+  (2026-12-14).
+- **Help** (`view=help`): a page (in the middle pane until 2026-12-14) with
+  the user guide, `GUIDE.md`, its contents and a *Keyboard shortcuts* button
+  that opens the `?` dialog; `Esc` goes back to the view it came from. The
+  guide is the one source, read on GitHub
   too; its example queries are links (`?q=...`) that in the app set the
   query, scope, section searched (*in*), sections filter, view and its
   settings, and keep the other filters.
 - **State in the URL**, so every view can be bookmarked and cited.
 - **Keyboard:** `/` search, `j`/`k` next and previous course (the row takes
   the focus, so a screen reader reads it; `↓`/`↑` too on a row), `Enter`
-  open, `Esc` back (the focus returns to the course's row), `?` (or the
-  header's *Keys*) a dialog listing the keys in the UI language, with a
+  open, `Esc` back (the focus returns to the course's row), `?` (or
+  *Keyboard shortcuts* in Help) a dialog listing the keys in the UI language, with a
   button to the guide; in Screening the keys above. No key acts while the focus
   is in a field or a dialog.
 
@@ -784,7 +834,7 @@ maps, folded strings and quoting that a small parser would get wrong.
     (`sectionCoverage()`).
   - `filters.js`: the course filters (institution, subject, NUS subject
     group, level, credits, language), their values and readable names.
-  - `url.js`: the state in the URL (the bare URL is About; data set, query, scope, section searched, excluded forms, filters,
+  - `url.js`: the state in the URL (the bare URL is the front page; the views of Search and the pages; data set, query, scope, section searched, excluded forms, filters,
     course, version, tab, compared version, view, trend lines, coverage
     columns, screening
     sample size and seed, the plans or year compared, the term list and
@@ -817,14 +867,16 @@ maps, folded strings and quoting that a small parser would get wrong.
   in the filters (the page sends their keys).
 - `src/App.svelte`: loading, state, URL, keyboard, the panes, the UI
   language (the page re-renders under `{#key lang}` when it changes).
-- `src/lib/`: components: `Header` (search box, scope, counts), `WordForms`,
+- `src/lib/`: components: `Header` (the pages, search box, search options,
+  counts), `WordForms` (a line per term, its forms folded),
   `Filters` (with `StudyTypes`, the study type tree, and `CheckList`, a
   collapsible checkbox filter with counts),
   `Results`, `CourseView` (with `PlanText`, the plan with the section
   margin, `Versions`, the comparison, and `Source`); `format.js` (numbers,
   marked text); `diff.js` (word-level comparison, and its two sides for the
   compare view; jsdiff is loaded on first use, a separate chunk of 22 kB); `Download` (the download dialog);
-  `About` (About the data, the page of the bare URL), `StudyTypeChoice` (the
+  `Home` (the front page, the page of the bare URL), `About` (About the
+  data), `StudyTypeChoice` (the
   study types to load, all courses with nothing loaded),
   `Trend` (plain SVG, colours from CSS custom properties), `Institutions` (the
   Institutions view) and
@@ -833,7 +885,7 @@ maps, folded strings and quoting that a small parser would get wrong.
   sections), `TermLists` (term lists and the heatmap; the worker runs the
   terms), `Shortcuts` (the `?` dialog), `i18n.js` (the UI strings in English
   and Norwegian, the language, the keyboard shortcuts; its test checks that
-  every key a component uses exists in both), `Help` (the user guide, `GUIDE.md` imported as text and rendered by
+  every key a component uses exists in both), `Help` (the Help page: the user guide, `GUIDE.md` imported as text and rendered by
   `markdown.js`, a small renderer of the Markdown the guide uses; its test
   checks that every example link of the guide parses).
 - `src/download/`: downloads, with tests (`download.test.js`). `table.js`: the

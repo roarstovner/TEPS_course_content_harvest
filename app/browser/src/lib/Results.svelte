@@ -80,18 +80,20 @@
       aria-current={c.key === selectedKey ? 'true' : undefined}
       onclick={() => onopen(c)}
     >
-      <span class="inst">{c.institution}</span>
-      <span class="code">{c.course_code}</span>
+      <!-- the name first, then where it is taught (2026-12-14: show first what the reader looks for) -->
       <span class="name">{c.course_name}</span>
-      <!-- the hits beside the strip, near the course's name (2026-12-11, UI audit) -->
+      <span class="meta"><span class="inst">{c.institution}</span> <span class="code">{c.course_code}</span></span>
+      <!-- the hits beside the strip (2026-12-11, UI audit); the first and last year at its ends -->
       <span class="stripline">
-      <span class="strip" aria-hidden="true">
-        {#each yearStrip(c, y0, y1, matchedKeys(r)) as cell (cell.year)}<i
-            class={cell.state}
-            title={cell.state === 'none' ? t('r.noPlan', { y: cell.year, r: cell.reason ? t('r.code', { r: reasonLabel(cell.reason), c: cell.reason }) : reasonLabel(null) }) : cell.year}
-          ></i>{/each}
-      </span>
-      {#if matches}<span class="hits" title={t('r.defHits')}>{t(r.hits === 1 ? 'r.hit' : 'r.hits', { n: num(r.hits) })}{#if r.versions.length > 1}{' · '}{t('r.versions', { n: r.versions.length })}{/if}</span>{/if}
+        <span class="strip" aria-hidden="true">
+          <span class="yr">{y0}</span>
+          {#each yearStrip(c, y0, y1, matchedKeys(r)) as cell (cell.year)}<i
+              class={cell.state}
+              title={cell.state === 'none' ? t('r.noPlan', { y: cell.year, r: cell.reason ? t('r.code', { r: reasonLabel(cell.reason), c: cell.reason }) : reasonLabel(null) }) : cell.year}
+            ></i>{/each}
+          {#if y1 !== y0}<span class="yr">{y1}</span>{/if}
+        </span>
+        {#if matches}<span class="hits" title={t('r.defHits')}>{t(r.hits === 1 ? 'r.hit' : 'r.hits', { n: num(r.hits) })}{#if r.versions.length > 1}{', '}{t('r.versions', { n: r.versions.length })}{/if}</span>{/if}
       </span>
       {#if k}<span class="kwic">…{tail(k.before)}<mark class="t{k.term % 6}">{k.match}</mark>{k.after}…</span>{/if}
     </button></li>

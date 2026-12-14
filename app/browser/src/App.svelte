@@ -7,7 +7,7 @@
   import { startWorker } from './data/client.js'
   import { addPlans, buildModel, filterView, pickVersion } from './data/model.js'
   import { DATASETS, allTypes, mergeShard, planLoad } from './data/shards.js'
-  import { applyExample, decodeState, encodeState } from './data/url.js'
+  import { PAGES, SEARCH_VIEWS, applyExample, decodeState, encodeState } from './data/url.js'
   import { versionId } from './data/keys.js'
   import Header from './lib/Header.svelte'
   import Filters from './lib/Filters.svelte'
@@ -21,6 +21,7 @@
   import TermLists from './lib/TermLists.svelte'
   import Help from './lib/Help.svelte'
   import About from './lib/About.svelte'
+  import Home from './lib/Home.svelte'
   import StudyTypeChoice from './lib/StudyTypeChoice.svelte'
   import Shortcuts from './lib/Shortcuts.svelte'
   import { initialLang, setLang, t } from './lib/i18n.js'
@@ -248,25 +249,35 @@
     active = 0
   })
 
+  // the pages (front page, About the data, Help) take the whole width; the
+  // views of Search have the filters and tabs (2026-12-14)
+  const page = $derived(PAGES.includes(s.view))
+  const pageOf = (v) => (PAGES.includes(v) ? v : 'search')
+  // the view of Search used last, to which the Search link returns
+  let searchView = $state(SEARCH_VIEWS.includes(untrack(() => s.view)) ? untrack(() => s.view) : 'list')
+  $effect(() => {
+    if (SEARCH_VIEWS.includes(s.view)) searchView = s.view
+  })
+
   // state -> URL: replace while typing, push when a course is opened or
-  // closed and on entering or leaving About (Back returns to it)
+  // closed and on going to another page (Back returns to it)
   let urlCourse = untrack(() => s.course)
-  let urlAbout = untrack(() => s.view === 'about')
+  let urlPage = untrack(() => pageOf(s.view))
   $effect(() => {
     const qs = encodeState({ ...s, excl })
     if (`?${qs}` === location.search || (!qs && !location.search)) return
     const url = qs ? `?${qs}` : location.pathname
-    const about = s.view === 'about'
-    if (s.course !== urlCourse || about !== urlAbout) history.pushState(null, '', url)
+    const pg = pageOf(s.view)
+    if (s.course !== urlCourse || pg !== urlPage) history.pushState(null, '', url)
     else history.replaceState(null, '', url)
     urlCourse = s.course
-    urlAbout = about
+    urlPage = pg
   })
   function onPopState() {
     const d = decodeState(location.search)
     if (d.st === null && meta) d.st = allTypes(meta)
     urlCourse = d.course
-    urlAbout = d.view === 'about'
+    urlPage = pageOf(d.view)
     Object.assign(s, d)
   }
 
@@ -324,13 +335,15 @@
     s.st = allTypes(meta)
     accepted = meta.shards.reduce((a, x) => a + (x.bytes ?? 0), 0)
   }
-  // the user guide: opened from the header or with `?`, closed back to the
-  // view it was opened from
+  // the user guide: opened from the header or the shortcuts, closed (Esc)
+  // back to the view it was opened from
   let helpFrom = 'list'
   function toggleHelp() {
     if (s.view === 'help') s.view = helpFrom
     else [helpFrom, s.view] = [s.view, 'help']
   }
+  // a page link of the header
+  const go = (v) => (v === 'help' ? s.view !== 'help' && toggleHelp() : (s.view = v))
 
   // j/k: the cursor moves and the row takes the focus (screen readers follow)
   async function move(i) {
@@ -356,15 +369,17 @@
       keysOpen = true
       return
     }
+    if (e.key === '/' && searchBox) {
+      e.preventDefault()
+      searchBox.focus()
+      return
+    }
     if (!view) return
     const n = view.rows.length
     const row = el instanceof Element ? el.closest('.row') : null
     const onRow = !!row
     const cur = row ? Number(row.dataset.i) : active
-    if (e.key === '/') {
-      e.preventDefault()
-      searchBox?.focus()
-    } else if (s.view === 'screen') return // the screening view has its own keys
+    if (s.view === 'screen') return // the screening view has its own keys
     else if (s.view !== 'list') return
     else if ((e.key === 'j' || (e.key === 'ArrowDown' && onRow)) && n) move(Math.min(n - 1, cur + 1))
     else if ((e.key === 'k' || (e.key === 'ArrowUp' && onRow)) && n) move(Math.max(0, cur - 1))
@@ -377,8 +392,8 @@
 <svelte:window onkeydown={onKey} onpopstate={onPopState} />
 
 {#key lang}
-<a class="skip" href="#results" onclick={(e) => (e.preventDefault(), resultsPane?.focus())}>{t('app.skip')}</a>
-<div class="app" class:withcourse={showCourse} class:aboutpage={s.view === 'about'}>
+<a class="skip" href="#results" onclick={(e) => (e.preventDefault(), resultsPane?.focus())}>{t(page ? 'app.skipPage' : 'app.skip')}</a>
+<div class="app" class:withcourse={showCourse} class:page>
   <Header
     bind:state={s}
     bind:input={searchBox}
@@ -396,10 +411,8 @@
     {sectionsLoading}
     sections={meta?.sections ?? []}
     {error}
-    {meta}
-    onabout={() => (s.view = 'about')}
-    onhelp={toggleHelp}
-    onkeys={() => (keysOpen = true)}
+    {searchView}
+    ongo={go}
     onlang={switchLang}
     {dlWait}
     ondownload={dlWait ? null : () => (downloadOpen = true)}
@@ -410,14 +423,18 @@
   {#if keysOpen}
     <Shortcuts bind:open={keysOpen} onguide={() => s.view !== 'help' && toggleHelp()} />
   {/if}
-  {#if s.view === 'about'}
-    {#if meta}
-      <main class="aboutpane" id="results" tabindex="-1" bind:this={resultsPane}>
-        <About {meta} {model} {datasets} bind:s bind:input={searchBox} onhelp={toggleHelp} />
-      </main>
-    {:else if !error}
-      <p class="loading" role="status">{t('app.loading')}</p>
-    {/if}
+  {#if page}
+    <main class="pagepane" id="results" tabindex="-1" bind:this={resultsPane}>
+      {#if s.view === 'home'}
+        <Home {meta} bind:s bind:input={searchBox} />
+      {:else if s.view === 'help'}
+        <Help onexample={(h) => applyExample(s, h)} onkeys={() => (keysOpen = true)} />
+      {:else if meta}
+        <About {meta} {model} {datasets} bind:s onhelp={toggleHelp} />
+      {:else if !error}
+        <p class="loading" role="status">{t('app.loading')}</p>
+      {/if}
+    </main>
   {:else if model}
     <aside class="filters" aria-label={t('f.label')}>
       <Filters
@@ -435,15 +452,13 @@
     </aside>
     <main class="results" id="results" tabindex="-1" bind:this={resultsPane}>
       <nav class="viewtabs" aria-label={t('app.views')}>
-        {#each ['list', 'trend', 'institutions', 'screen', 'compare', 'terms'] as v (v)}
+        {#each SEARCH_VIEWS as v (v)}
           <!-- Term lists is a tool, not a view of the selection: set apart (2026-12-11) -->
           {#if v === 'terms'}<span class="tabsep" aria-hidden="true"></span>{/if}
           <button class:current={s.view === v} aria-pressed={s.view === v} onclick={() => (s.view = v)}>{t(`view.${v}`)}</button>
         {/each}
       </nav>
-      {#if s.view === 'help'}
-        <Help onexample={(h) => applyExample(s, h)} />
-      {:else if s.view === 'trend'}
+      {#if s.view === 'trend'}
         <Trend {model} f={s} {matches} {planSections} {queryOn} q={result?.q} {meta} bind:by={s.by} onpick={pick} />
       {:else if s.view === 'institutions'}
         <Institutions {model} bind:f={s} {meta} {planSections} {matches} {queryOn} onpick={pick} />

@@ -1,11 +1,11 @@
 <script>
-  // About the data: the page of the bare URL (2026-12-11). The facts of the
+  // About the data (2026-12-11; the page of the bare URL until 2026-12-14,
+  // when the front page took that place and its search box). The facts of the
   // data set as a whole, not of a selection: what it holds and its version,
   // the overall coverage (by year where the whole data are loaded, that is
   // the teacher-ed frame), the institutions harvested with how their plan
   // years are found, those not harvested, what the no-plan reasons mean, and
   // links. Coverage per selection stays in the browser (Institutions, Trend).
-  import { untrack } from 'svelte'
   import { fetchMeta } from '../data/load.js'
   import { DATASETS } from '../data/shards.js'
   import { DATA, defaultState, encodeState } from '../data/url.js'
@@ -14,7 +14,7 @@
   import { mb, num, pct } from './format.js'
   import { REASONS, local, reasonLabel, reasonNote, t } from './i18n.js'
 
-  let { meta, model, datasets = [], s = $bindable(), input = $bindable(), onhelp } = $props()
+  let { meta, model, datasets = [], s = $bindable(), onhelp } = $props()
 
   // the other data set's meta, for its size (when this site has both)
   let others = $state.raw({})
@@ -39,13 +39,6 @@
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return
     e.preventDefault()
     s.view = v
-  }
-
-  let text = $state(untrack(() => s.q))
-  function search(e) {
-    e.preventDefault()
-    s.q = text
-    s.view = 'list'
   }
 
   // coverage of the whole data: the course-years from the first year with a
@@ -107,11 +100,6 @@
 <article class="about">
   <h2>{t('h.about')}</h2>
   <p class="lead">{t('ab.intro')}</p>
-  <form class="aboutsearch" role="search" onsubmit={search}>
-    <input bind:this={input} bind:value={text} type="search" placeholder={t('h.placeholder')} aria-label={t('h.search')} spellcheck="false" autocomplete="off" />
-    <button type="submit" class="dlbutton primary">{t('h.search')}</button>
-    <a href={url({ ...s, view: 'list' })} onclick={go('list')}>{t('ab.browse')}</a>
-  </form>
 
   <h3>{t('ab.data')}</h3>
   <table class="progs">

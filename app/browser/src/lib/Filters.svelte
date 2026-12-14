@@ -45,15 +45,21 @@
   }
 </script>
 
-{#if datasets.length > 1}
-  <fieldset class="datasets">
-    <legend>{t('f.data')}</legend>
+<!-- the data set and its version, quietly, so that every view of Search and
+     a screenshot of it says which data it shows (2026-12-11; beside the app's
+     name until 2026-12-14) -->
+<fieldset class="datasets">
+  <legend>{t('f.data')}</legend>
+  {#if datasets.length > 1}
     <!-- a link, not a toggle: the page loads the other data set afresh, keeping the filters and query -->
     {#each datasets as d (d)}
       <a href="?{encodeState(switchData(state, d))}" aria-current={d === state.data ? 'true' : undefined} title={t(`f.data_${d}_title`)}>{t(`f.data_${d}`)}</a>
     {/each}
-  </fieldset>
-{/if}
+  {:else}<span title={t(`f.data_${state.data}_title`)}>{t(`f.data_${state.data}`)}</span>{/if}
+  <small class="dataver" title={t('h.versionTitle', { v: meta.version, b: meta.built_at?.slice(0, 16).replace('T', ' ') ?? '' })}
+    >{t('h.version', { v: meta.version.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? meta.version })}</small
+  >
+</fieldset>
 
 <!-- no years until courses are loaded (all courses, none picked yet) -->
 {#if model.courses.length}

@@ -2,18 +2,21 @@ import { describe, expect, it } from 'vitest'
 import { applyExample, decodeState, defaultState, encodeState, switchData } from './url.js'
 
 describe('URL state', () => {
-  it('writes only the view for the default list; the bare URL is About', () => {
+  it('writes only the view for the default list; the bare URL is the front page', () => {
     expect(encodeState(defaultState())).toBe('view=list')
     expect(decodeState('view=list')).toEqual(defaultState())
-    expect(decodeState('')).toEqual({ ...defaultState(), view: 'about' })
-    expect(decodeState('?')).toEqual({ ...defaultState(), view: 'about' })
+    expect(decodeState('')).toEqual({ ...defaultState(), view: 'home' })
+    expect(decodeState('?')).toEqual({ ...defaultState(), view: 'home' })
   })
 
-  it('opens About on the bare URL only; any parameter opens what it names', () => {
-    // About writes nothing more than it must: the bare URL, or its view beside other state
-    expect(encodeState({ ...defaultState(), view: 'about' })).toBe('')
-    expect(encodeState({ ...defaultState(), view: 'about', q: 'samisk' })).toBe('q=samisk&view=about')
-    expect(decodeState('q=samisk&view=about')).toEqual({ ...defaultState(), q: 'samisk', view: 'about' })
+  it('opens the front page on the bare URL only; any parameter opens what it names', () => {
+    // the front page writes nothing more than it must: the bare URL, or its view beside other state
+    expect(encodeState({ ...defaultState(), view: 'home' })).toBe('')
+    expect(encodeState({ ...defaultState(), view: 'home', q: 'samisk' })).toBe('q=samisk&view=home')
+    expect(decodeState('q=samisk&view=home')).toEqual({ ...defaultState(), q: 'samisk', view: 'home' })
+    // About the data (the bare URL until 2026-12-14) always names itself
+    expect(encodeState({ ...defaultState(), view: 'about' })).toBe('view=about')
+    expect(decodeState('view=about')).toEqual({ ...defaultState(), view: 'about' })
     expect(decodeState('data=all&view=about')).toMatchObject({ data: 'all', view: 'about', st: null })
     // permalinks and the guide's examples: the browser, as before
     expect(decodeState('q=samisk')).toEqual({ ...defaultState(), q: 'samisk' })
@@ -31,7 +34,7 @@ describe('URL state', () => {
     expect(encodeState(cleared)).toBe('view=list')
     expect(decodeState(encodeState(cleared)).view).toBe('list')
     // so does every view left with nothing else to write
-    for (const view of ['trend', 'institutions', 'screen', 'compare', 'terms', 'help']) {
+    for (const view of ['trend', 'institutions', 'screen', 'compare', 'terms', 'help', 'about']) {
       expect(decodeState(encodeState({ ...defaultState(), view })).view, view).toBe(view)
     }
   })
@@ -143,6 +146,9 @@ describe('URL state', () => {
     // a link to About the data opens it and keeps the query and filters
     applyExample(s, '?view=about')
     expect(s).toMatchObject({ view: 'about', q: 'samisk', by: 'inst', sec: ['learning_outcomes'], inst: ['uit'] })
+    // so does a link to the front page
+    applyExample(s, '?view=home')
+    expect(s).toMatchObject({ view: 'home', q: 'samisk', inst: ['uit'] })
   })
 
   it('keeps the section searched, by its name, in every view', () => {

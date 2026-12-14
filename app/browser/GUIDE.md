@@ -1,8 +1,11 @@
 # User Guide
 
 A quick guide to the course plan browser: how to search, what the numbers
-mean, and what each view does. *Help* in the header opens it, `Esc` closes
-it. The browser speaks English or Norwegian: the button at the right of the
+mean, and what each view does. *Help* at the top opens it, `Esc` closes
+it. The top line has four pages: *Front page* (the browser's name leads
+there too; an address without parameters opens it), with a search box and
+examples; *Search*, the browser itself, with the filters and the views;
+*About the data*; and *Help*. The browser speaks English or Norwegian: the button at the right of the
 header switches (the plans and this guide are not translated). The examples are links: in the browser they run the query
 and keep your other filters; the line under the search box then gives the
 counts in the data the browser holds. The precise rules are in the
@@ -10,8 +13,7 @@ counts in the data the browser holds. The precise rules are in the
 
 ## The Data
 
-[*About the data*](?view=about) (the browser's name at the top left, or the
-link beside *Help*; an address without parameters opens it) gives the facts
+[*About the data*](?view=about) (at the top, beside *Search*) gives the facts
 of the data set as a whole: what it holds and its version, the coverage by
 year, the institutions harvested and how their plan years are found, those
 not harvested, and what each reason for a missing plan means. In short:
@@ -75,14 +77,16 @@ included. Terms separated by spaces must all match (AND).
 - In a regular expression `\b` fails next to æ, ø and å: write
   `(?<!\p{L})økonomi(?!\p{L})` instead.
 
-**Check the word forms.** Under the search box each term lists the words it
-matched, with the number of plans. Untick a form to drop it: `samisk`
+**Check the word forms.** Under the search box each term has a line with
+the number of words it matched and their matches; *Show word forms* lists
+them, each with the number of plans. Untick a form to drop it: `samisk`
 also matches *samiskfaget* and *samisk-norsk*; if you meant only the
-adjective, untick the rest (or search `"samisk"`). Unticked forms are kept in
-the link and in downloads.
+adjective, untick the rest (or search `"samisk"`). The term's line then says
+how many are left out. Unticked forms are kept in the link and in downloads.
 
 **Where must all terms occur?** The setting *all terms in the same ...*
-beside the search box (the scope of AND):
+under *Search options* beside the search box (the scope of AND; the button
+names it when it is not *plan*):
 
 | Scope | [`samisk urfolk`](?q=samisk%20urfolk) in the same ... |
 |---|---|
@@ -100,7 +104,8 @@ every section cannot match there. NOT is always tested on the whole plan.
 
 Two ways, which give the same result:
 
-- **The *in* control** beside the search box: *full plan* (default) or one
+- **The *in* control** under *Search options* beside the search box (the
+  button names the section when one is set): *full plan* (default) or one
   section. The whole query then searches that section. It stays in the link
   (`in=outcomes`) and applies in every view: the counts, Trend, Screening,
   Compare, Term lists and downloads.
@@ -295,14 +300,16 @@ search, with the filters applied.
   list*, then *Add the current query* after searching
   [`samisk OR urfolk`](?q=samisk%20OR%20urfolk).
 
-**About the data** is not a tab but the data's front page (see
-[The Data](#the-data)): the browser's name at the top left, or the link
-beside *Help*. It has a search box of its own, which shows the results in
-the list, and *Browse the courses*. An address without parameters opens it;
-every link with parameters, like the examples here, opens the view it names.
+**The front page and About the data** are not tabs but pages at the top
+(see [The Data](#the-data)). The front page has a search box, which shows
+the results in the list, *Browse the courses*, example searches and links to
+the views. An address without parameters opens it; every link with
+parameters, like the examples here, opens the view it names. *Search* at the
+top returns to the view you used last.
 
 Every view is in the address bar: copy the link to cite or share exactly
-what you see. The data version is beside the browser's name on every view.
+what you see. The data set and its version are at the top of the filters on
+every view of Search.
 
 ## Downloads
 
@@ -329,7 +336,7 @@ the row in `truncated`.
 | `↓` / `↑` | the same, when a course in the list has the focus |
 | `Enter` | open the course |
 | `Esc` | leave the search box; close a dialog, the course or this guide |
-| `?` | list the keyboard shortcuts (also *Keys* in the header) |
+| `?` | list the keyboard shortcuts (also *Keyboard shortcuts* at the top of Help) |
 | Screening: `j` / `k`, `i` / `e` / `m`, `n`, `o` | next / previous hit; include / exclude / maybe; note; open the plan |
 
 The keys do nothing while you type in a field; `Esc` leaves it.

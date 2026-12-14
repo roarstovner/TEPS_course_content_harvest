@@ -139,6 +139,13 @@ export const SHORTCUTS = {
 const D = {
   'app.title': ['Course Plan Browser', 'Emneplanleser'],
   'app.skip': ['Skip to the results', 'Hopp til resultatene'],
+  'app.skipPage': ['Skip to the content', 'Hopp til innholdet'],
+  // the pages, in the header (2026-12-14)
+  'nav.label': ['Pages', 'Sider'],
+  'nav.home': ['Front page', 'Forside'],
+  'nav.search': ['Search', 'Søk'],
+  'nav.homeTitle': ['Go to the front page', 'Gå til forsiden'],
+  'nav.searchTitle': ['The courses, with your search and filters', 'Emnene, med søket og filtrene dine'],
   'app.views': ['View', 'Visning'],
   'app.loading': ['Loading the courses…', 'Laster inn emnene…'],
   'x.show': ['Show', 'Vis'],
@@ -167,6 +174,15 @@ const D = {
   'h.search': ['Search', 'Søk'],
   'h.placeholder': ['Search the course plans, e.g. fremmedspråk* morsmål*  (key: /)', 'Søk i emneplanene, f.eks. fremmedspråk* morsmål*  (tast: /)'],
   'h.scope': ['all terms in the same', 'alle termer i samme'],
+  // the scope of AND and the section searched, folded behind a button that says what is set (2026-12-14)
+  'h.options': ['Search options', 'Søkevalg'],
+  'h.optionsOn': ['Search options: {o}', 'Søkevalg: {o}'],
+  'h.optionsTitle': [
+    'How near each other the terms must be, and whether to search the whole plan or one section',
+    'Hvor nær hverandre termene må stå, og om du søker i hele planen eller i én seksjon',
+  ],
+  'h.optSame': ['same {s}', 'samme {s}'],
+  'h.optWords': ['within {n} words', 'innenfor {n} ord'],
   'h.scopeAria': ['Scope of AND', 'Rekkevidde for AND'],
   'scope.plan': ['plan', 'plan'],
   'scope.section': ['section', 'seksjon'],
@@ -187,14 +203,13 @@ const D = {
   'h.dlSearching': ['You can download once the search is done', 'Du kan laste ned når søket er ferdig'],
   'h.help': ['Help', 'Hjelp'],
   'h.helpTitle': ['User guide', 'Brukerveiledning'],
-  'h.keys': ['Keys', 'Taster'],
   'h.keysTitle': ['Keyboard shortcuts (?)', 'Hurtigtaster (?)'],
   'h.about': ['About the data', 'Om dataene'],
   'h.aboutTitle': [
     'What is in the data, how complete it is and where it comes from',
     'Hva dataene inneholder, hvor komplette de er og hvor de kommer fra',
   ],
-  'h.version': ['data version {v}', 'dataversjon {v}'],
+  'h.version': ['Data version {v}', 'Dataversjon {v}'],
   'h.versionTitle': ['Data version {v}, built {b}', 'Dataversjon {v}, bygget {b}'],
   'h.lang': ['Norsk', 'English'],
   'h.langTitle': ['Bytt språk til norsk', 'Switch the language to English'],
@@ -240,8 +255,11 @@ const D = {
   'c.sections': ['Loading the sections…', 'Laster inn seksjonene…'],
   'wf.none': ['no match', 'ingen treff'],
   'wf.title': ['{c} matches in {p} plans', '{c} treff i {p} planer'],
-  'wf.fewer': ['fewer', 'færre'],
-  'wf.more': ['+{n} more', '+{n} til'],
+  'wf.line': ['{f} word forms, {c} matches', '{f} ordformer, {c} treff'],
+  'wf.line1': ['1 word form, {c} matches', '1 ordform, {c} treff'],
+  'wf.off': ['{n} left out', '{n} utelatt'],
+  'wf.show': ['Show word forms', 'Vis ordformene'],
+  'wf.hide': ['Hide word forms', 'Skjul ordformene'],
   'wf.label': ['Word forms of {t}: untick one to leave it out', 'Ordformer av {t}: fjern krysset for å utelate en'],
 
   // results
@@ -424,7 +442,37 @@ const D = {
     '* Nettstedet viser bare gjeldende plan, så tidligere år kommer fra tidligere høstinger.',
   ],
 
-  // About the data (the page of the bare URL)
+  // the front page (the page of the bare URL, 2026-12-14)
+  'home.title': ['What do the course plans say?', 'Hva står det i emneplanene?'],
+  'home.lead': [
+    'Search the course plans of Norwegian universities and university colleges, follow them year by year, and download what you find.',
+    'Søk i emneplanene til norske universiteter og høgskoler, følg dem år for år, og last ned det du finner.',
+  ],
+  'home.facts': [
+    '{d}: {c} courses and {p} plan versions from {i} institutions. {pc} of their course-years, all years counted, have a plan.',
+    '{d}: {c} emner og {p} planversjoner fra {i} institusjoner. {pc} av emneårene, alle år regnet med, har plan.',
+  ],
+  'home.more': ['More about the data', 'Mer om dataene'],
+  'home.try': ['Try an example', 'Prøv et eksempel'],
+  'home.views': ['More ways to look', 'Flere måter å se på'],
+  'home.trend': [
+    'How the share of plans that match your search changes, year by year, overall or per institution.',
+    'Hvordan andelen planer som passer til søket ditt endrer seg, år for år, samlet eller per institusjon.',
+  ],
+  'home.institutions': [
+    'Each institution: how many of its course-years have a plan, and how many match.',
+    'Hver institusjon: hvor mange av emneårene som har plan, og hvor mange som passer.',
+  ],
+  'home.compare': [
+    'Two plans side by side, or one year of plans across the institutions.',
+    'To planer side om side, eller ett års planer på tvers av institusjonene.',
+  ],
+  'home.terms': [
+    'A list of terms run at once, each term by year as a heatmap.',
+    'En liste med termer kjørt samlet, hver term per år som et varmekart.',
+  ],
+
+  // About the data
   'ab.intro': [
     "Read and search the course plans (emneplaner) of Norwegian universities and university colleges, year by year. The plans come from the institutions' web pages and are matched to the courses that DBH, the Database for Statistics on Higher Education, lists for each year, so you see each version of a plan with the years it was in force. Staff names, e-mail addresses and phone numbers are removed as far as the program finds them, and so are the pages' menus and other boilerplate. Otherwise the text is as published.",
     'Her kan du lese og søke i emneplanene til norske universiteter og høgskoler, år for år. Planene er hentet fra institusjonenes nettsider og koblet til emnene som DBH, Database for statistikk om høyere utdanning, har registrert hvert år, så du ser hver versjon av en plan med årene den gjaldt. Navn på ansatte, e-postadresser og telefonnumre er fjernet så langt programmet finner dem, og det samme er sidenes menyer og annen standardtekst. Ellers står teksten slik den ble publisert.',
