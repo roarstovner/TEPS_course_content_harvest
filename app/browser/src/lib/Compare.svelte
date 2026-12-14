@@ -211,13 +211,13 @@
   .pick select { font-size: 12px; max-width: 14em; }
   .phead { margin-top: 4px; }
   .inst { color: var(--fg-2); font-size: 12px; }
-  .code { font: 12px var(--mono); }
+  .code { font-size: 13px; font-variant-numeric: tabular-nums; }
   .cbox { flex: 1; overflow: auto; padding: 8px 12px 24px; min-height: 0; }
   /* the plan with its section margin: the legend above, the text scrolling below */
   .cbox.planbox { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
   .cbox.planbox :global(.legend) { flex: none; padding: 6px 12px 4px 18px; border-bottom: 1px solid var(--line); }
   .cbox.planbox :global(.ptext) { padding: 8px 12px 24px 18px; }
-  .cbox .plantext { font-size: 14px; }
+  .cbox .plantext { font-size: 16px; }
   article + article { border-top: 1px solid var(--line); margin-top: 10px; }
   h4 { font-size: 13px; font-weight: 600; margin: 8px 0 4px; }
   @media (max-width: 900px) {

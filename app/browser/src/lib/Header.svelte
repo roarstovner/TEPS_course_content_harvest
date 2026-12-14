@@ -109,7 +109,7 @@
           {#each sections as x (x.code)}<option value={x.code} title="{other(x, 'label')} ({x.query}:)">{local(x, 'label').toLowerCase()}</option>{/each}
         </select>
       </label>
-      <button type="button" class="dlbutton" onclick={ondownload} disabled={!ondownload} title={t(dlWait ?? 'h.downloadTitle')}>{t('h.download')}</button>
+      <button type="button" class="dlbutton primary" onclick={ondownload} disabled={!ondownload} title={t(dlWait ?? 'h.downloadTitle')}>{t('h.download')}</button>
     </div>
 
     {#if err}

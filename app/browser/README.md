@@ -186,7 +186,9 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   skip link to the results, labels on every control, the counts line as a
   polite live region, dialogs as native modal `<dialog>` (Esc closes, the
   focus returns), text at 4.5:1 and control borders at 3:1 in both themes
-  (`--ctl`, `--tag-*`, `--cell-max` in `app.css`). Graphics at 3:1
+  (`--ctl`, `--tag-*`, `--cell-max` in `app.css`; rechecked on the palette
+  of Look and Voice, 2026-12-14: the light `--tag-include` and `--cell-max`
+  and the dark `--tag-*` were adjusted). Graphics at 3:1
   (2026-11-27): the year strip's cells and the coverage bars on `--bg`,
   `--bg-2` and `--accent-bg` (`--cell-plan` darker; a year without a plan
   keeps its pale fill inside a 3:1 outline, `--cell-none-edge`, so it differs
@@ -390,25 +392,45 @@ work follows this section and the `frontend-design` skill.
   not translated from English.
 - **Numbers keep their coverage** (Decisions), told as sentences rather than
   strings of clauses joined by dots.
-- **Type.** The UI uses Atkinson Hyperlegible Next, a typeface made for
-  legibility, at 15 px with 1.5 line height. Plan text uses Literata, a
-  serif made for long reading on screens, at 16-17 px with 1.6 line height
-  and lines under about 75 characters. Both are self-hosted
-  (`@fontsource-variable`), so the page asks no font service and sends
-  visitors' addresses nowhere. There is no monospace except in query syntax.
-  Course codes use the UI face with tabular figures.
+- **Type.** The UI uses Lexend, a typeface made for reading ease and common
+  in education, at 14 px with 1.5 line height (Lexend is wide and reads
+  larger than most faces at the same size; 14 px keeps the 260 px filter
+  column, the header rows and the result rows on their lines at 1280 x 800). It replaced
+  Atkinson Hyperlegible Next on 2026-12-14, whose slashed zero no OpenType
+  feature removes, so that in Norwegian text "2007" and "80,5 %" read as
+  "2ØØ7" and "8Ø,5"; Lexend's zero is a plain oval. Plan text (the course
+  pane's plan, sections and versions, and Compare's columns) uses Literata,
+  a serif made for long reading on screens, at 16-16.5 px with 1.6 line
+  height and lines under about 75 characters. The tokens are `--font`,
+  `--serif` and `--mono` in `app.css`. Both faces are self-hosted
+  (`@fontsource-variable`, the weight axis only, loaded per Unicode
+  subset), so the page asks no font service and sends visitors' addresses
+  nowhere. There is no monospace except in query syntax (the query error,
+  keys, a term's key above its word forms, the term lists' queries).
+  Course codes, data versions and numbers use the UI face with tabular
+  figures.
 - **Colour.** Cool paper and blue-black ink, with one accent, "fjord"
-  (light / dark): paper `#fbfcfc` / `#121619`, panel `#eef2f4` / `#1a2125`,
-  ink `#17222b` / `#e3e8eb`, muted ink `#4d5964` / `#9eabb4`, fjord
-  `#12607a` / `#6cbfd6`, fjord wash `#dfedf2` / `#17303a`, control borders
-  `#7d8a94` / `#6f7d87`. All of these keep WCAG 2.1 AA: text 4.5:1 and
-  borders 3:1 on paper, panel and wash. The data colours (year strip,
-  trend lines, sections) keep their own tokens.
+  (light / dark): paper `#fbfcfc` / `#121619` (`--bg`), panel `#eef2f4` /
+  `#1a2125` (`--bg-2`), ink `#17222b` / `#e3e8eb` (`--fg`), muted ink
+  `#4d5964` / `#9eabb4` (`--fg-2`), fjord `#12607a` / `#6cbfd6`
+  (`--accent`), fjord wash `#dfedf2` / `#17303a` (`--accent-bg`), control
+  borders `#7a8791` / `#6f7d87` (`--ctl`; light darkened from `#7d8a94`,
+  which had 2.95:1 on the wash), and a quiet rule between regions, `#d5dde1`
+  / `#2c363c` (`--line`, not a control border). Text on a filled fjord
+  (the main action, a chosen segment, a badge) is `--on-accent`, the paper.
+  All of these keep WCAG 2.1 AA: text 4.5:1 and borders 3:1 on paper,
+  panel and wash. The data colours (year strip, trend lines, sections) keep
+  their own tokens; the year strip's match is the fjord (`--cell-match`).
 - **Where the character goes.** The plan text and the marks of the search
   are the memorable part: a well-set page with highlighter-like marks. The
   chrome around them stays quiet: no ALL-CAPS labels, no strings of meta
   joined with middle dots, no cards with shadows, one weight of border, and
-  buttons ranked so that the main action stands out.
+  buttons ranked so that the main action stands out: the main action of a
+  page (*Download*; *Search* in About) is a filled fjord button
+  (`.dlbutton.primary`), the others outlined. Search marks have a
+  slight radius and padding that reaches into the neighbouring space, so
+  the text does not move; each term keeps its colour (`--m0` to `--m5`).
+  Institution codes stay in capitals: they are acronyms, not labels.
 - **Hierarchy.** Show what the reader looks for first, in the most prominent
   place (a course's name before its codes). Show what a first visit needs
   (the search box) and fold the rest (options of AND and section) behind a

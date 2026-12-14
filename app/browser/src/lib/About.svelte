@@ -109,7 +109,7 @@
   <p class="lead">{t('ab.intro')}</p>
   <form class="aboutsearch" role="search" onsubmit={search}>
     <input bind:this={input} bind:value={text} type="search" placeholder={t('h.placeholder')} aria-label={t('h.search')} spellcheck="false" autocomplete="off" />
-    <button type="submit" class="dlbutton">{t('h.search')}</button>
+    <button type="submit" class="dlbutton primary">{t('h.search')}</button>
     <a href={url({ ...s, view: 'list' })} onclick={go('list')}>{t('ab.browse')}</a>
   </form>
 

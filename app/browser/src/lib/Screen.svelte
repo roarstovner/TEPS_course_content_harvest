@@ -177,7 +177,7 @@
 </div>
 
 <style>
-  .seed { width: 7em; font-family: var(--mono); }
+  .seed { width: 7em; font-variant-numeric: tabular-nums; }
   .tally { font-size: 13px; margin: 4px 0 8px; }
   .card { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 4px; padding: 8px 12px; margin-bottom: 10px; max-width: 80ch; }
   .card.include { border-left-color: var(--c3); }
