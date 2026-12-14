@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser voice: rewrite UI text in en + nb (du/you, plain, sentence case, counts as sentences, empty/failed states say what to try; D2 Dekning name) (#689)
 - Browser look: fonts and colour tokens (Atkinson Hyperlegible Next UI, Literata plan text, fjord palette, sentence-case labels) (#688)
 - Browser UI audit: information architecture (global views vs. search) and AI tells (#678)
 - Browser: small fixes — wording, empty states, accessibility (#686)
