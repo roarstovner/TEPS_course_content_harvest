@@ -107,6 +107,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser: friendlier look and voice (less technical, more legible) (#687)
+- Browser first page and states: About leads with the search and example searches; placeholder list while loading (#691)
 - Browser hierarchy: course name first in result rows, search options folded, one Help menu, quieter sidebar (#690)
 - Browser theme toggle: light / dark / follow system, remembered, no flash on load (#692)
 - Browser voice: rewrite UI text in en + nb (du/you, plain, sentence case, counts as sentences, empty/failed states say what to try; D2 Dekning name) (#689)
