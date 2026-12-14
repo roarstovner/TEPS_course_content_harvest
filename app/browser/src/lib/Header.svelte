@@ -1,8 +1,9 @@
 <script>
   // The app's name (a link to About the data), the data set and its version,
-  // the links About / Help / Keys / language; below, on every view but
+  // the links About / Help / Keys / language and the colour theme; below, on every view but
   // About, the search box, scope of AND, the section searched, word forms
   // and the counts line.
+  import ThemeSwitch from './ThemeSwitch.svelte'
   import WordForms from './WordForms.svelte'
   import { mb, num, pct } from './format.js'
   import { local, other, t, tParts } from './i18n.js'
@@ -77,6 +78,7 @@
       <button type="button" class="dlbutton" aria-pressed={state.view === 'help'} onclick={onhelp} title={t('h.helpTitle')}>{t('h.help')}</button>
       <button type="button" class="dlbutton" onclick={onkeys} title={t('h.keysTitle')} aria-keyshortcuts="?">{t('h.keys')}</button>
       <button type="button" class="dlbutton langbtn" id="lang-toggle" onclick={onlang} lang={t('h.lang') === 'Norsk' ? 'nb' : 'en'} title={t('h.langTitle')} aria-label={t('h.langTitle')}>{t('h.lang')}</button>
+      <ThemeSwitch />
     </span>
   </div>
 

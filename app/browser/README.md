@@ -417,24 +417,37 @@ work follows this section and the `frontend-design` skill.
   keys, a term's key above its word forms, the term lists' queries).
   Course codes, data versions and numbers use the UI face with tabular
   figures.
-- **Colour.** Cool paper and blue-black ink, with one accent, "fjord"
-  (light / dark): paper `#fbfcfc` / `#121619` (`--bg`), panel `#eef2f4` /
-  `#1a2125` (`--bg-2`), ink `#17222b` / `#e3e8eb` (`--fg`), muted ink
-  `#4d5964` / `#9eabb4` (`--fg-2`), fjord `#12607a` / `#6cbfd6`
-  (`--accent`), fjord wash `#dfedf2` / `#17303a` (`--accent-bg`), control
-  borders `#7a8791` / `#6f7d87` (`--ctl`; light darkened from `#7d8a94`,
-  which had 2.95:1 on the wash), and a quiet rule between regions, `#d5dde1`
-  / `#2c363c` (`--line`, not a control border). Text on a filled fjord
-  (the main action, a chosen segment, a badge) is `--on-accent`, the paper.
-  All of these keep WCAG 2.1 AA: text 4.5:1 and borders 3:1 on paper,
-  panel and wash. The data colours (year strip, trend lines, sections) keep
-  their own tokens; the year strip's match is the fjord (`--cell-match`).
+- **Colour.** Heather (*lyng*), the browser's own colour (2026-12-14, chosen
+  by the user from three directions tried on the app: a softened blue, pine
+  green and heather; the first palette, a cool blue "fjord", read as
+  technical, and its dark theme, near-black with bright cyan, as garish; the
+  sister project's colours were not to be reused). Paper with a hint of
+  heather and plum-black ink (light / dark): paper `#fcfbfc` / `#1e1c22`
+  (`--bg`), panel `#f4f2f5` / `#26232b` (`--bg-2`), ink `#231f29` /
+  `#e2dee8` (`--fg`), muted ink `#5d5766` / `#a9a2b3` (`--fg-2`), heather
+  `#6a4787` / `#c3a6dd` (`--accent`), heather wash `#eee7f4` / `#362c42`
+  (`--accent-bg`), control borders `#878191` / `#847e8e` (`--ctl`), and a
+  quiet rule between regions, `#e3dfe6` / `#37333e` (`--line`, not a control
+  border). The dark theme is plum-grey, not near-black, with softened
+  marks and section colours. Text on a filled heather (the main action, a
+  chosen segment, a badge) is `--on-accent`, the paper. All of these keep
+  WCAG 2.1 AA: text 4.5:1 and borders 3:1 on paper, panel and wash. The
+  data colours (year strip, trend lines, sections) keep their own tokens;
+  the year strip's match is the heather (`--cell-match`).
+- **Light and dark** (2026-12-14, the user's request): a switch in the
+  header, *Light* / *Dark*. Without a choice the page follows the system
+  setting, also when it changes; a choice is kept in the browser
+  (localStorage `teps-courses-theme`, guarded), and choosing the same as the
+  system forgets it. The theme is `data-theme` on `<html>`, set by a script
+  in `index.html` before the first paint, so the page never flashes in the
+  wrong theme (`lib/theme.svelte.js`, `lib/ThemeSwitch.svelte`, the dark
+  tokens under `:root[data-theme='dark']` with `color-scheme`).
 - **Where the character goes.** The plan text and the marks of the search
   are the memorable part: a well-set page with highlighter-like marks. The
   chrome around them stays quiet: no ALL-CAPS labels, no strings of meta
   joined with middle dots, no cards with shadows, one weight of border, and
   buttons ranked so that the main action stands out: the main action of a
-  page (*Download*; *Search* in About) is a filled fjord button
+  page (*Download*; *Search* in About) is a filled heather button
   (`.dlbutton.primary`), the others outlined. Search marks have a
   slight radius and padding that reaches into the neighbouring space, so
   the text does not move; each term keeps its colour (`--m0` to `--m5`).
@@ -450,7 +463,8 @@ work follows this section and the `frontend-design` skill.
   About the data), the data set and the data version (the date of
   `meta.version`; the full version and the build time on hover), so that
   every view, and a screenshot of it, says which data it shows; at the
-  right *About the data*, *Help*, *Keys* and the language. Below it, on
+  right *About the data*, *Help*, *Keys*, the language and the switch
+  between light and dark (Look and Voice). Below it, on
   every view but About: search box, scope of AND, search in the full plan or one
   section (*in*, a select of the sections; in the URL as `in=outcomes`;
   above, Query Syntax), the word forms of each term, and a line of counts in

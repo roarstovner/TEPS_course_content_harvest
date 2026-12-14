@@ -1,21 +1,22 @@
 :root {
-  /* cool paper and blue-black ink, one accent, fjord (README, Look and Voice) */
-  --bg: #fbfcfc;
-  --bg-2: #eef2f4;
-  --fg: #17222b;
-  --fg-2: #4d5964;
+  /* paper with a hint of heather, plum-black ink, one accent, heather (lyng);
+     README, Look and Voice */
+  --bg: #fcfbfc;
+  --bg-2: #f4f2f5;
+  --fg: #231f29;
+  --fg-2: #5d5766;
   /* a quiet rule between regions; not a control border */
-  --line: #d5dde1;
+  --line: #e3dfe6;
   /* borders of form controls: 3:1 on --bg and --bg-2 (WCAG 1.4.11) */
-  --ctl: #7a8791;
-  --accent: #12607a;
-  --accent-bg: #dfedf2;
+  --ctl: #878191;
+  --accent: #6a4787;
+  --accent-bg: #eee7f4;
   /* text on a filled --accent (the main action, a chosen segment): 4.5:1 */
   --on-accent: var(--bg);
   /* year strip and coverage bars: --cell-plan, --cell-none-edge (the outline
      of a year without a plan) and --cell-match at 3:1 on --bg, --bg-2 and
      --accent-bg (WCAG 1.4.11) */
-  --cell-plan: #7e8792;
+  --cell-plan: #86808f;
   --cell-none: #e8d9cf;
   --cell-none-edge: #bd7446;
   --cell-match: var(--accent);
@@ -27,15 +28,15 @@
   /* the darkest heatmap cell, as a share of --cell-match over --bg, so that
      --fg on any cell stays at 4.5:1 or more */
   --cell-max: 0.68;
-  --m0: #fde68a;
-  --m1: #bfdbfe;
-  --m2: #bbf7d0;
-  --m3: #fbcfe8;
-  --m4: #ddd6fe;
-  --m5: #fed7aa;
+  --m0: #fbe7a1;
+  --m1: #d3e3f6;
+  --m2: #d0ecdb;
+  --m3: #f4d8e6;
+  --m4: #e3ddf6;
+  --m5: #f6dcc3;
   /* sections, in the order of meta.sections */
-  --s0: #2b6cb0; --s1: #d0661c; --s2: #2f8f4e; --s3: #c2306a;
-  --s4: #7b4fc4; --s5: #13909b; --s6: #a07d12; --s7: #8b5a3c;
+  --s0: #3f6fa3; --s1: #bd6a2e; --s2: #3d8456; --s3: #ad4470;
+  --s4: #7458ab; --s5: #2a8189; --s6: #8f7320; --s7: #85604a;
   --ins: #d6f5dc; --del: #fbdcdc;
   /* trend lines, in order (a validated categorical palette, with --c3, --c4,
      --c5 and --c-other darkened to 3:1 on --bg, WCAG 1.4.11); others grey */
@@ -46,38 +47,40 @@
   --font: 'Lexend Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --serif: 'Literata Variable', Georgia, 'Times New Roman', serif;
   --mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  color-scheme: light dark;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #121619;
-    --bg-2: #1a2125;
-    --fg: #e3e8eb;
-    --fg-2: #9eabb4;
-    --line: #2c363c;
-    --ctl: #6f7d87;
-    --accent: #6cbfd6;
-    --accent-bg: #17303a;
-    --cell-plan: #737e8d;
-    --cell-none: #5a4436;
-    --cell-none-edge: #b07a58;
-    --cell-match: var(--accent);
-    --error: #f2948c;
-    --warn: #e8a25a;
-    --tag-include: #2bb07e; --tag-exclude: #ee7474; --tag-maybe: #d08a00;
-    --cell-max: 0.48;
-    --m0: #6b5a12;
-    --m1: #1e3a66;
-    --m2: #14532d;
-    --m3: #6b2148;
-    --m4: #3f2f7a;
-    --m5: #7a3a10;
-    --s0: #6ea8ee; --s1: #f29b55; --s2: #62c486; --s3: #ee7aa8;
-    --s4: #ae90f2; --s5: #4fc6cf; --s6: #d8b74c; --s7: #c79574;
-    --ins: #173d22; --del: #4a1d1d;
-    --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500;
-    --c5: #d55181; --c6: #0ca30c; --c7: #9085e9; --c8: #e66767; --c-other: #6f6f69;
-  }
+/* the dark theme: data-theme on <html>, set by index.html before the first
+   paint and by the header's switch (lib/theme.svelte.js); color-scheme so
+   that native controls and scrollbars follow */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #1e1c22;
+  --bg-2: #26232b;
+  --fg: #e2dee8;
+  --fg-2: #a9a2b3;
+  --line: #37333e;
+  --ctl: #847e8e;
+  --accent: #c3a6dd;
+  --accent-bg: #362c42;
+  --cell-plan: #837d8c;
+  --cell-none: #5a4436;
+  --cell-none-edge: #b07a58;
+  --cell-match: var(--accent);
+  --error: #f2948c;
+  --warn: #e8a25a;
+  --tag-include: #2bb07e; --tag-exclude: #ee7474; --tag-maybe: #d08a00;
+  --cell-max: 0.46;
+  --m0: #544d2c;
+  --m1: #2f445c;
+  --m2: #2e4d3f;
+  --m3: #543245;
+  --m4: #403a62;
+  --m5: #5a4230;
+  --s0: #8fb3d9; --s1: #d6a479; --s2: #8ec29f; --s3: #d394b2;
+  --s4: #b3a2db; --s5: #82bfc4; --s6: #c9b577; --s7: #bb9c88;
+  --ins: #173d22; --del: #4a1d1d;
+  --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500;
+  --c5: #d55181; --c6: #0ca30c; --c7: #9085e9; --c8: #e66767; --c-other: #6f6f69;
 }
 
 * { box-sizing: border-box; }
@@ -157,7 +160,7 @@ a.dlbutton[aria-current] { background: var(--accent-bg); border-color: var(--acc
 .dlbutton { border: 1px solid var(--ctl); background: var(--bg); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
 .dlbutton:hover:not(:disabled) { border-color: var(--fg-2); }
 .dlbutton:disabled { opacity: 0.5; cursor: default; }
-/* the main action of a page (Download; Search in About): filled fjord */
+/* the main action of a page (Download; Search in About): filled heather */
 .dlbutton.primary { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
 .dlbutton.primary:hover:not(:disabled) { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 88%, var(--fg)); }
 .searchrow .n { width: 5em; }
@@ -438,3 +441,14 @@ dialog.dl .buttons button:disabled { opacity: 0.5; cursor: default; }
 .langbtn { font-size: 13px; }
 /* read by screen readers only */
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the colour theme in the header: a quiet segmented pair, the theme in use
+   filled with the heather wash (lib/ThemeSwitch.svelte) */
+.theme-switch { display: inline-flex; align-self: center; border: 1px solid var(--ctl); border-radius: 4px; background: var(--bg); overflow: hidden; }
+.theme-switch button { display: inline-flex; align-items: center; gap: 5px; padding: 1px 9px 1px 8px; border: 0; background: none; font-size: 13px; cursor: pointer; }
+.theme-switch button + button { border-left: 1px solid var(--ctl); }
+.theme-switch button:hover:not([aria-pressed='true']) { background: var(--bg-2); }
+/* pressed: the wash and an inset heather edge, so it differs by more than fill */
+.theme-switch button[aria-pressed='true'] { background: var(--accent-bg); color: var(--fg); box-shadow: inset 0 0 0 1px var(--accent); }
+.theme-switch button:focus-visible { outline-offset: -2px; }
+.theme-switch svg { width: 14px; height: 14px; flex: none; }
