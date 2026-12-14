@@ -42,6 +42,18 @@
      --c5 and --c-other darkened to 3:1 on --bg, WCAG 1.4.11); others grey */
   --c1: #2a78d6; --c2: #eb6834; --c3: #00a672; --c4: #cc8200;
   --c5: #db6f98; --c6: #008300; --c7: #6250d6; --c8: #e34948; --c-other: #92928c;
+  /* the front page's band: deep heather with light text (README, Look and
+     Voice); text 4.5:1 and borders, bars and focus 3:1 on --band and --band-2;
+     the search field inside it is paper and ink (dark: the panel) */
+  --band: #45305a;
+  --band-2: #553f6b;
+  --band-fg: #f6f1f9;
+  --band-fg-2: #d6c9e1;
+  --band-accent: #e3cdf2;
+  --band-ctl: #a690ba;
+  --band-field: #fcfbfc;
+  --band-field-fg: #231f29;
+  --band-field-fg-2: #5d5766;
   /* the UI face, made for reading ease, with a plain zero; the serif for plan text only; the
      monospace for query syntax only (README, Look and Voice) */
   --font: 'Lexend Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
@@ -81,6 +93,16 @@
   --ins: #173d22; --del: #4a1d1d;
   --c1: #3987e5; --c2: #d95926; --c3: #199e70; --c4: #c98500;
   --c5: #d55181; --c6: #0ca30c; --c7: #9085e9; --c8: #e66767; --c-other: #6f6f69;
+  /* the band: a muted heather, lighter than the paper but not glaring */
+  --band: #3a2b49;
+  --band-2: #47375a;
+  --band-fg: #ebe5f1;
+  --band-fg-2: #c8bbd4;
+  --band-accent: #d9c0ec;
+  --band-ctl: #9883ab;
+  --band-field: #26232b;
+  --band-field-fg: #e2dee8;
+  --band-field-fg-2: #a9a2b3;
 }
 
 * { box-sizing: border-box; }
@@ -431,24 +453,65 @@ del { background: var(--del); text-decoration: line-through; text-decoration-col
 .about .progs td:last-child { white-space: normal; }
 .about .progs th .note { font-weight: normal; }
 .about .means { min-width: 30ch; max-width: 56ch; }
-/* the front page (2026-12-14): plain for now, the column of About */
-.home { padding: 20px 24px 48px; max-width: 880px; }
-.home h2 { font-size: 24px; line-height: 1.25; margin: 8px 0 6px; }
-.home .lead { font-size: 15px; margin: 0 0 14px; max-width: 70ch; }
-.homesearch { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
-.homesearch input { flex: 1; min-width: min(320px, 100%); padding: 8px 12px; font-size: 16px; }
-.homesearch .primary { padding: 7px 18px; }
-.examples { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: baseline; margin: 12px 0 0; }
-.examples ul { display: contents; list-style: none; }
-.pill { display: inline-block; border: 1px solid var(--ctl); border-radius: 999px; padding: 1px 11px; font-size: 13.5px; color: var(--fg); text-decoration: none; background: var(--bg); }
+/* the front page (2026-12-14): a band in deep heather across the width with
+   the question (in the plans' serif), the search, examples and the data;
+   inside it the tokens its children use are the band's */
+.home { padding: 0 0 48px; }
+.band {
+  --fg: var(--band-fg); --fg-2: var(--band-fg-2); --accent: var(--band-accent); --ctl: var(--band-ctl);
+  --accent-bg: var(--band-2); --on-accent: var(--band); --line: var(--band-2);
+  background: var(--band); color: var(--fg); padding: 36px 24px 30px;
+}
+.bandin { max-width: 1120px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 24px 56px; align-items: end; }
+@media (max-width: 900px) { .bandin { grid-template-columns: minmax(0, 1fr); } }
+.home h2 { font: 500 clamp(26px, 3.4vw, 36px)/1.2 var(--serif); margin: 0 0 8px; letter-spacing: -0.005em; }
+.home .lead { font-size: 15.5px; color: var(--fg-2); margin: 0 0 18px; max-width: 62ch; }
+.homesearch { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.homesearch input { flex: 1; min-width: min(320px, 100%); padding: 10px 14px; font-size: 16.5px; background: var(--band-field); color: var(--band-field-fg); border-color: var(--band-ctl); border-radius: 6px; }
+.homesearch input::placeholder { color: var(--band-field-fg-2); }
+.homesearch .primary { padding: 9px 20px; border-radius: 6px; font-size: 15px; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.pill { display: inline-block; border: 1px solid var(--ctl); border-radius: 999px; padding: 2px 12px; font-size: 13.5px; color: var(--fg); text-decoration: none; background: none; cursor: pointer; }
 .pill:hover { border-color: var(--accent); background: var(--accent-bg); }
-.facts { margin: 18px 0 0; }
-.facts a, .facts .note { margin-left: 6px; }
-.home h3 { font-size: 15px; margin: 28px 0 6px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
-.homeviews { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 8px 0; }
+.pill:disabled { opacity: 0.6; cursor: default; }
+/* the random course: an action, not a search; set apart by its wash */
+.pill.random { background: var(--accent-bg); border-color: var(--accent); }
+/* the data: a sentence, the coverage by year, the link; the space is kept
+   while the data load, so nothing moves when they arrive */
+.bandfacts { font-size: 13.5px; }
+.bandfacts p { margin: 0; }
+.bandfacts .facts { min-height: 6em; display: flex; align-items: flex-end; color: var(--fg); }
+.bandfacts .note a { margin-right: 12px; }
+.bandfacts .note span { white-space: nowrap; }
+.yearcov { margin: 12px 0 10px; }
+.yearcov figcaption { color: var(--fg-2); margin-bottom: 4px; }
+/* a cell per year as in the year strip, filled from the foot by the share with a plan */
+.yearcov .cells { display: flex; gap: 3px; height: 40px; }
+.yearcov .cells span { flex: 1; display: flex; align-items: flex-end; background: var(--band-2); border-radius: 2px; overflow: hidden; }
+.yearcov .cells:empty { background: var(--band-2); border-radius: 2px; } /* while loading */
+.yearcov .cells i { display: block; width: 100%; background: var(--accent); }
+.yearcov .ends { display: flex; justify-content: space-between; min-height: 1.5em; color: var(--fg-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+.homebody { max-width: calc(1120px + 48px); margin: 0 auto; padding: 26px 24px 0; }
+.home h3 { font-size: 15px; margin: 0 0 8px; }
+.homeviews { display: grid; grid-template-columns: max-content 1fr; gap: 8px 20px; margin: 0 0 18px; }
 .homeviews dt { font-weight: 600; }
-.homeviews dd { margin: 0; color: var(--fg-2); max-width: 70ch; }
-@media (max-width: 640px) { .homeviews { grid-template-columns: 1fr; gap: 0; } .homeviews dd { margin-bottom: 8px; } }
+.homeviews dd { margin: 0; color: var(--fg-2); max-width: 75ch; }
+@media (max-width: 640px) {
+  .band { padding: 24px 16px 22px; }
+  .homebody { padding: 20px 16px 0; }
+  .homeviews { grid-template-columns: 1fr; gap: 0; }
+  .homeviews dd { margin-bottom: 8px; }
+}
+/* Search while the courses load: grey rows shaped like the result rows, with
+   a slow pulse unless reduced motion is asked for */
+.ghost { padding: 9px 12px 8px; border-bottom: 1px solid var(--line); }
+.ghost i { display: block; height: 9px; width: 38%; margin: 6px 0; border-radius: 4px; background: var(--line); }
+.ghost i:first-child { height: 13px; background: color-mix(in srgb, var(--line) 75%, var(--fg-2)); }
+.ghost i:last-child { width: 72%; }
+@media (prefers-reduced-motion: no-preference) {
+  .ghost { animation: ghost 2.4s ease-in-out infinite alternate; }
+}
+@keyframes ghost { to { opacity: 0.5; } }
 .byyear caption { caption-side: top; text-align: left; font-size: 13px; padding-bottom: 2px; }
 .byyear th, .byyear td { padding: 2px 8px 2px 0; }
 .about .byyear tbody th { color: var(--fg-2); white-space: nowrap; }

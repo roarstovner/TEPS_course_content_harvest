@@ -426,7 +426,7 @@
   {#if page}
     <main class="pagepane" id="results" tabindex="-1" bind:this={resultsPane}>
       {#if s.view === 'home'}
-        <Home {meta} bind:s bind:input={searchBox} />
+        <Home {meta} {model} {view} bind:s bind:input={searchBox} />
       {:else if s.view === 'help'}
         <Help onexample={(h) => applyExample(s, h)} onkeys={() => (keysOpen = true)} />
       {:else if meta}
@@ -511,7 +511,12 @@
       </section>
     {/if}
   {:else if !error}
-    <p class="loading" role="status">{t('app.loading')}</p>
+    <!-- the courses on their way: the panes as they will be, rows in outline -->
+    <aside class="filters" aria-hidden="true"></aside>
+    <main class="results" id="results" tabindex="-1" bind:this={resultsPane}>
+      <p class="loading" role="status">{t('app.loading')}</p>
+      {#each [62, 48, 70, 55, 66, 44] as w (w)}<div class="ghost" aria-hidden="true"><i style:width="{w}%"></i><i></i><i></i></div>{/each}
+    </main>
   {/if}
 </div>
 {/key}

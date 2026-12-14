@@ -286,7 +286,12 @@ courses, 32,424 plan versions, 19.3 MB), REALFAG, SAMVIT and TEKNOLOGI
 
 The page loads `meta.json`, `courses`, `course_years` and `programmes` first
 (well under 1 MB for the teacher-ed frame), shows the list, and loads the
-plan text in a Web Worker in the background. Of `sections.parquet` the
+plan text in a Web Worker in the background. Until the courses are in,
+Search shows its panes as they will be: an empty filter column and, under
+"Loading the courses…", a few grey rows shaped like the result rows, with a
+slow pulse unless the reader asks for reduced motion (2026-12-14; a blank
+pane with one line before). The front page needs no data to show its band
+and search box. Of `sections.parquet` the
 worker reads at first only which sections each plan has (the sections
 filter); their text is read on first need: a query with a section prefix or the *in* control,
 the section scope of AND, the Sections tab or margin of an opened plan, a
@@ -460,6 +465,28 @@ work follows this section and the `frontend-design` skill.
   in `index.html` before the first paint, so the page never flashes in the
   wrong theme (`lib/theme.svelte.js`, `lib/ThemeSwitch.svelte`, the dark
   tokens under `:root[data-theme='dark']` with `color-scheme`).
+- **The front page's band** (2026-12-14, after the structure of the sister
+  project's front page, in colours of our own): a band across the width in
+  deep heather with light text, in both themes; in dark a muted heather,
+  lighter than the plum-grey paper but not glaring. Tokens in `app.css`
+  (light / dark): band `#45305a` / `#3a2b49` (`--band`), its wash
+  `#553f6b` / `#47375a` (`--band-2`: hover, the random pill, the tracks of
+  the coverage bars), text `#f6f1f9` / `#ebe5f1` (`--band-fg`), muted text
+  `#d6c9e1` / `#c8bbd4` (`--band-fg-2`), light heather `#e3cdf2` /
+  `#d9c0ec` (`--band-accent`: links, the focus ring, the bars, the filled
+  *Search*), borders `#a690ba` / `#9883ab` (`--band-ctl`), and the search
+  field inside it, `--band-field`, `--band-field-fg`, `--band-field-fg-2`
+  (paper and ink in light, the panel in dark). The band redefines `--fg`,
+  `--fg-2`, `--accent`, `--ctl`, `--accent-bg`, `--on-accent` and `--line`
+  for its children, so pills, links, the main button and the focus ring
+  need no rules of their own. Text 4.5:1 and borders, bars and focus 3:1
+  on the band and its wash; the field's edge 3:1 (its fill against the
+  band in light, its border in dark). The question is set in Literata, the
+  face of the plan text, since it asks what the plans say. The band's one
+  figure is data: the share of course-years with a plan by year, a cell per
+  year like the year strip, filled from the foot, with its caption, end
+  years and each year's numbers on hover. No gradients, shadows or
+  capitals.
 - **Where the character goes.** The plan text and the marks of the search
   are the memorable part: a well-set page with highlighter-like marks. The
   chrome around them stays quiet: no ALL-CAPS labels, no strings of meta
@@ -708,18 +735,28 @@ work follows this section and the `frontend-design` skill.
   and keep the rows by those keys; the query is not re-run, so hits are
   rebuilt as the plans they are in. The worker builds the file (it holds the
   text) and the page saves it.
-- **Front page** (`home`; the bare URL, Decisions): the whole width under
-  the header's top line, without the filters, tabs or search row. A heading,
-  one line on what the browser does, a search box (submitting sets the query
-  and shows the list) and *Browse the courses*; example searches as links
-  (queries of the guide and of Query Syntax: they set the query as the
-  guide's links do and keep the filters); the data in one line from
-  `meta.counts` (data set, courses, plan versions, institutions, and the
-  share of the course-years with a plan, all years counted, so the line keeps
-  its coverage) with a link to About the data and the data version; and the
-  views Trend, Institutions, Compare and Term lists, each with a line on what
-  it shows. Its links carry the current state; `/` goes to its search box
-  (2026-12-14; plain for now).
+- **Front page** (`home`; the bare URL, Decisions; 2026-12-14): the whole
+  width under the header's top line, without the filters, tabs or search
+  row. At the top the band (Look and Voice), in two columns that stack
+  below 900 px: the question, one line on what the browser does, a large
+  search box (submitting sets the query and shows the list) with *Search*
+  and *Browse the courses*; example searches as pills (they set the query as
+  the guide's links do and keep the filters), chosen for teacher-education
+  research and each with hits in the teacher-ed data on 2026-12-14
+  (assessment, digital competence, inclusion, reading, Sami, research-based
+  teaching, one in the outcomes section, one with a wildcard); and *Random
+  course*, which opens a course with a plan drawn from the courses of the
+  current selection (all of them on a first visit; its tooltip says so) in
+  Search. Beside them the data in one sentence (data set, courses, plan
+  versions, institutions, and the coverage computed as About the data does:
+  the course-years from the first year with a plan, so the app shows one
+  figure; in sharded data `meta.counts`, all years), the coverage by year as
+  a small strip, *More about the data* and the data version. The band and
+  search box render before the data arrive; the sentence and strip have
+  their space reserved, so nothing moves when they do. Below the band the
+  views Trend, Institutions, Compare, Screening and Term lists, a line
+  each, and a line pointing to About the data and Help. Its links carry the
+  current state; `/` goes to its search box.
 - **About the data** (`view=about`): a page like the front page, with
   headed sections and tables. A paragraph on what the data are;
   the data sets this site has with their courses,
