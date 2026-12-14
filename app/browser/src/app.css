@@ -175,6 +175,7 @@ a.dlbutton[aria-current] { background: var(--accent-bg); border-color: var(--acc
 /* the result, then, set apart, the coverage it rests on (2026-12-11) */
 .cgroups { display: inline-flex; flex-wrap: wrap; align-items: baseline; row-gap: 2px; }
 .cctx { color: var(--fg-2); border-left: 1px solid var(--ctl); margin-left: 12px; padding-left: 12px; }
+.counts > .note, .counts > .fail { margin-left: 12px; } /* the loading notes, set apart from the counts */
 
 /* filters */
 fieldset { border: 0; padding: 0; margin: 0 0 14px; }
@@ -307,7 +308,7 @@ del { background: var(--del); text-decoration: line-through; text-decoration-col
 
 /* middle pane views: list, trend, coverage */
 .viewtabs { position: sticky; top: 0; z-index: 2; display: flex; gap: 2px; padding: 6px 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
-.viewtabs button { border: 1px solid transparent; border-bottom: 0; background: none; padding: 3px 9px; white-space: nowrap; cursor: pointer; border-radius: 4px 4px 0 0; color: var(--fg-2); }
+.viewtabs button { border: 1px solid transparent; border-bottom: 0; background: none; padding: 3px 7px; white-space: nowrap; cursor: pointer; border-radius: 4px 4px 0 0; color: var(--fg-2); }
 .viewtabs button.current { border-color: var(--line); background: var(--bg); color: var(--fg); margin-bottom: -1px; }
 .viewtabs .tabsep { width: 1px; margin: 5px 8px 6px; background: var(--line); }
 .trend { padding: 8px 16px 32px; }

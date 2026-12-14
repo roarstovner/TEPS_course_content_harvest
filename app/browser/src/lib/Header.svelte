@@ -5,7 +5,7 @@
   // and the counts line.
   import WordForms from './WordForms.svelte'
   import { mb, num, pct } from './format.js'
-  import { local, other, t } from './i18n.js'
+  import { local, other, t, tParts } from './i18n.js'
   import { encodeState } from '../data/url.js'
 
   let {
@@ -60,6 +60,8 @@
 
 <!-- a failed load: the page again, which takes the files already loaded
      from the browser's cache and fetches only the rest (2026-12-11) -->
+<!-- a string with its `bold` parameters in <strong> (i18n.js tParts) -->
+{#snippet parts(key, params, bold)}{#each tParts(key, params, bold) as [x, b], i (i)}{#if b}<strong>{x}</strong>{:else}{x}{/if}{/each}{/snippet}
 {#snippet retry()}<button type="button" class="dlbutton retry" title={t('c.retryTitle')} onclick={() => location.reload()}>{t('c.retry')}</button>{/snippet}
 
 <header class="header">
@@ -127,36 +129,39 @@
 
     <div class="counts" title={queryOn && result ? t('c.ms', { n: Math.round(result.ms) }) : undefined}>
       <!-- the counts are announced; the loading notes are not. Two groups
-           (2026-12-11): the result, then the coverage it rests on -->
+           (2026-12-11): the result, then the coverage it rests on; each a
+           sentence or two (2026-12-14) -->
       <span class="cgroups" aria-live="polite" aria-atomic="true">
         {#if counts}
           {@const match = (queryOn && result) || (!queryOn && latest)}
+          {@const one = counts.courses === 1}
           <span
-            ><strong>{num(counts.courses)}</strong> {t('c.courses')}{#if plansReady}, <strong>{num(counts.versions)}</strong> {t('c.versions')}{/if}{#if match}; <strong
-                >{num(counts.matching)}</strong
-              >
-              {t('c.match', { w: num(counts.withPlan), p: pct(counts.matching, counts.withPlan) })}{/if}</span
+            >{@render parts(match ? (one ? 'c.courseMatches' : 'c.coursesMatch') : one ? 'c.course' : 'c.courses', { n: num(counts.courses) }, ['n'])}{#if plansReady}{@render parts(
+                match ? 'c.versionsMatch' : 'c.versions',
+                { n: num(counts.versions) },
+                ['n'],
+              )}{/if}{#if match}{@render parts('c.match', { p: pct(counts.matching, counts.withPlan), m: num(counts.matching), w: num(counts.withPlan) }, ['p'])}{/if}.</span
           >
           <span class="cctx"
-            >{t('c.coverage', { p: pct(counts.withPlan, counts.courseYears), n: num(counts.courseYears) })}{#if match && latest?.withPlan}{' · '}{t('c.latest', {
-                p: pct(latest.matching, latest.withPlan),
-                y: latest.year,
-                c: pct(latest.withPlan, latest.n),
-              })}{/if}</span
+            ><span title={t('c.covTitle')}>{t('c.coverage', { p: pct(counts.withPlan, counts.courseYears), n: num(counts.courseYears) })}</span
+            >{#if match && latest?.withPlan}{' '}<span title={t('c.latestTitle')}
+                >{t('c.latest', { p: pct(latest.matching, latest.withPlan), y: latest.year, c: pct(latest.withPlan, latest.n) })}</span
+              >{/if}</span
           >
         {:else if nothing}{t('c.nothing')}
         {/if}
       </span>
-      {#if waiting}<span class="note">· {t('c.waiting')}</span>
-      {:else if searching}<span class="note">· {t('c.searching')}</span>
+      {#if waiting}<span class="note">{t('c.waiting')}</span>
+      {:else if searching}<span class="note">{t('c.searching')}</span>
       {/if}
       {#each loading as f (f)}
-        <span class="note">· {t('c.loading', { f: t(`c.f.${f}`), a: mb(progress[f].loaded), b: mb(progress[f].total) })}</span>
+        <span class="note">{t('c.loading', { f: t(`c.f.${f}`), a: mb(progress[f].loaded), b: mb(progress[f].total) })}</span>
       {/each}
-      {#if progress.plans && !loading.length && !plansReady}<span class="note">· {t('c.preparing')}</span>{/if}
-      {#if sectionsLoading && !sectionsLoaded}<span class="note">· {t('c.sections')}</span>{/if}
+      {#if progress.plans && !loading.length && !plansReady}<span class="note">{t('c.preparing')}</span>{/if}
+      {#if !plansReady && !waiting && !state.q && (loading.length || progress.plans)}<span class="note">{t('c.typeAhead')}</span>{/if}
+      {#if sectionsLoading && !sectionsLoaded}<span class="note">{t('c.sections')}</span>{/if}
       <!-- the technical detail in the tooltip (and the console, App.svelte `fail`) -->
-      {#if error}<span class="fail" role="alert" title={error}>· {t('c.failed')} {@render retry()}</span>{/if}
+      {#if error}<span class="fail" role="alert" title={error}>{t('c.failed')} {@render retry()}</span>{/if}
     </div>
   {/if}
 </header>

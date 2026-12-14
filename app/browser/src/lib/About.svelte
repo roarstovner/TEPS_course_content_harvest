@@ -4,7 +4,7 @@
   // the overall coverage (by year where the whole data are loaded, that is
   // the teacher-ed frame), the institutions harvested with how their plan
   // years are found, those not harvested, what the no-plan reasons mean, and
-  // links. Coverage per selection stays in the browser (Coverage, Trend).
+  // links. Coverage per selection stays in the browser (Institutions, Trend).
   import { untrack } from 'svelte'
   import { fetchMeta } from '../data/load.js'
   import { DATASETS } from '../data/shards.js'
@@ -170,7 +170,7 @@
     </table>
     <p class="note">
       {t('ab.covSel')}
-      <a href={url({ ...s, view: 'coverage' })} onclick={go('coverage')}>{t('ab.covInst')}</a>,
+      <a href={url({ ...s, view: 'institutions' })} onclick={go('institutions')}>{t('ab.covInst')}</a>,
       <a href={url({ ...s, view: 'trend' })} onclick={go('trend')}>{t('ab.covYear')}</a>.
     </p>
   {:else if meta.shards}

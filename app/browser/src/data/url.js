@@ -7,7 +7,7 @@ import { sectionCode, sectionName } from '../search/parse.js'
 
 export const SCOPES = ['plan', 'section', 'paragraph', 'sentence', 'words']
 export const TABS = ['plan', 'sections', 'versions', 'source']
-export const VIEWS = ['list', 'trend', 'coverage', 'screen', 'compare', 'terms', 'help', 'about']
+export const VIEWS = ['list', 'trend', 'institutions', 'screen', 'compare', 'terms', 'help', 'about']
 export const COMPARE_MODES = ['pair', 'across']
 export const BY = ['all', 'inst', 'st']
 export const COVERAGE = ['plans', 'sections']
@@ -36,7 +36,7 @@ export const defaultState = () => ({
   cmp: null, // the version compared with it, tab 'versions' (versionId)
   view: 'list', // middle pane, one of VIEWS ('help': the user guide; 'about': About the data, the page of the bare URL)
   by: 'all', // trend lines: overall, per institution or per study type (BY)
-  cov: 'plans', // coverage: no-plan reasons ('plans') or the sections the plans have ('sections')
+  cov: 'plans', // Institutions view: no-plan reasons ('plans') or the sections the plans have ('sections')
   sample: 50, // screening: hits in the random sample
   seed: null, // screening: the sample's seed (data/screening.js)
   cm: 'pair', // compare: two plans side by side, or one year across institutions (COMPARE_MODES)
@@ -74,7 +74,7 @@ export function encodeState(s) {
   for (const k of ['nus', 'lvl', 'cr', 'lang', 'sec']) if (s[k].length) p.set(k, s[k].join(','))
   if (s.view !== 'list' && s.view !== 'about') p.set('view', s.view)
   if (s.view === 'trend' && s.by !== 'all') p.set('by', s.by)
-  if (s.view === 'coverage' && s.cov !== 'plans') p.set('cov', s.cov)
+  if (s.view === 'institutions' && s.cov !== 'plans') p.set('cov', s.cov)
   if (s.view === 'screen') {
     if (Number.isInteger(s.sample) && s.sample !== 50) p.set('sample', String(s.sample))
     if (s.seed) p.set('seed', s.seed)

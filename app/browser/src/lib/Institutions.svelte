@@ -1,5 +1,5 @@
 <script>
-  // Middle pane, coverage view: per institution in the filter, the
+  // Middle pane, Institutions view (until 2026-12-14 called Coverage): per institution in the filter, the
   // course-years, those with a plan, how the plan years were assigned, and
   // the most common reasons for a missing plan; with a query or ticked
   // sections, also the course-years that match (their total is the counts
@@ -39,7 +39,7 @@
 
 <div class="trend">
   <div class="viewhead">
-    <h2>{t('cov.title')}</h2>
+    <h2>{t('view.institutions')}</h2>
     <Segmented
       label={t('x.show')}
       name="cov"

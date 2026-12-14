@@ -148,8 +148,16 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   nothing else is written (`?view=about` beside other state). Entering or
   leaving About pushes a history entry, so Back returns to it. About does not
   gate the browser and does not replace its numbers: coverage per selection
-  stays in Coverage and Trend (every number is shown with its coverage).
+  stays in Institutions and Trend (every number is shown with its coverage).
   Cost: a bookmark of the bare address is one click further from the list.
+- **The Coverage view is called Institutions** (2026-12-14, renamed by the
+  user). Since 2026-12-11 the view shows the search's matches per
+  institution beside the coverage, so it is about institutions, not only
+  coverage; "coverage" stays the name of the measure (the share of
+  course-years with a plan). The URL key changed with it, `view=coverage` to
+  `view=institutions`, with no alias, since the site was not yet published:
+  an old link opens the list, as any unknown view does. `cov` (the no-plan
+  reasons or the sections) is unchanged.
 - **Search is loose by default and exact on request** (below), and every
   term shows the word forms it matched, so a query can be checked and
   reported.
@@ -446,11 +454,19 @@ work follows this section and the `frontend-design` skill.
   every view but About: search box, scope of AND, search in the full plan or one
   section (*in*, a select of the sections; in the URL as `in=outcomes`;
   above, Query Syntax), the word forms of each term, and a line of counts in
-  two groups (2026-12-11): the result ("312 courses, 1,204 plan versions; 980
-  of 7,600 course-years with a plan match (12.9%)"), then, after a rule and
-  in grey, the coverage it rests on ("coverage 71% of 10,700 course-years ·
-  in force in 2024: 8.2% match (coverage 75%)"; the share is of the
-  course-years with a plan in the last year of the filter).
+  two groups (2026-12-11), each a sentence or two (2026-12-14, Look and
+  Voice): the result ("312 courses match (1,204 plan versions), in 12.9% of
+  course-years with a plan (980 of 7,600)."; without a match test "4,399
+  courses with 17,172 plan versions."), then, after a rule and in grey, the
+  coverage it rests on ("71% of 10,700 course-years have a plan. In 2024:
+  8.2% match, 75% have a plan."; the match share is of the course-years with
+  a plan in the last year of the filter). What a course-year is, and what
+  the year's numbers are, are in tooltips. Loading notes are sentences
+  after it ("Loading the plan text (12.0 MB of 40.0 MB).", "You can type your
+  search meanwhile."). An empty list says why and what to try: with a query
+  "No courses match “…” in these years. Try fewer words, a wildcard
+  (vurder*) or more years.", else "No courses in this selection. Try more
+  years or fewer filters."
   The years run by default from the first year with a plan in the data (2007
   in the teacher-ed data) to the last; earlier DBH years can be selected.
 - **Left:** filters, each a collapsible section: the data set (links to
@@ -474,7 +490,7 @@ work follows this section and the `frontend-design` skill.
   the list and its counts with the latest-year share, Trend, Screening, Term
   lists and the downloads' matching columns; without a query a ticked section is the match, so
   Trend's lines and the counts line show the share of plans that have it.
-  Coverage counts plans, not matches, and is unchanged by it. Each value shows
+  The Institutions view's coverage counts plans, not matches, and is unchanged by it. Each value shows
   the courses matching the query and every other filter (its own ignored).
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
@@ -484,7 +500,8 @@ work follows this section and the `frontend-design` skill.
   Chromium on Linux has no Norwegian hyphenation), and the presets "Five-year
   teacher education", "All study types" (sharded data: every shard,
   Decisions) and "Clear"; types without courses in this data are
-  greyed and folded in their group (the all-courses data adds them). In
+  greyed and folded in their group under "N more in All courses" (the
+  all-courses data adds them). In
   sharded data a type not loaded shows, in italics, its courses in the whole
   data and the size of its shard, and a large selection waits above the
   tree for confirmation (Loading). Below
@@ -503,7 +520,7 @@ work follows this section and the `frontend-design` skill.
   it differs from the selection; how to operate it is in tooltips and the
   guide.
 - **Tabs:** above the middle pane, the views of the selection (List, Trend,
-  Coverage, Screening, Compare), then, after a gap and a thin vertical rule
+  Institutions, Screening, Compare), then, after a gap and a thin vertical rule
   (presentational, `aria-hidden`), *Term lists*, a tool that runs its own
   terms rather than the search (2026-12-11).
 - **Middle:** results, one row per course: institution, code, name, a strip
@@ -522,13 +539,13 @@ work follows this section and the `frontend-design` skill.
   lines are found in their plan, and 64% of the plan's lines are in a section
   (headings and course facts are not; 2026-11-19).
 - **Panes:** the course pane takes room only while a plan is open in the
-  list view; in Trend and Coverage, or with no course open, the middle pane
+  list view; in Trend and Institutions, or with no course open, the middle pane
   takes the width. In the plan tab the section legend sits above the text,
   which scrolls on its own, and the margin switch is remembered in the
   browser (localStorage; without storage it starts on). Below 1250 px the
   filters narrow; below 900 px an open course replaces the list; below 640 px
   the panes stack in one column and the page scrolls.
-- **Views** beside the list (List | Trend | Coverage | Screening | Compare |
+- **Views** beside the list (List | Trend | Institutions | Screening | Compare |
   Term lists, in the URL as `view`): trend: by year, the share of the course-years in force in the
   filter whose plan matches the query, out of those with a plan (a
   course-year matches when any of its plans does); one line overall, per
@@ -539,7 +556,8 @@ work follows this section and the `frontend-design` skill.
   query nor a ticked Sections filter the lines are the coverage. A tooltip gives the counts (matching / with a
   plan / all course-years), a table under the chart the numbers, and
   clicking a point, bar or cell sets the year (and institution or study type)
-  and shows the list. Coverage: per institution the course-years, those with
+  and shows the list. Institutions (`view=institutions`; Coverage until
+  2026-12-14): per institution the course-years, those with
   a plan, the share, how plan years were found (`plan_year_basis`; sites that
   show only the current plan are flagged) and the most common no-plan
   reasons, as plain labels with the code on hover; a cell without a plan in the year strip gives its reason on hover.
@@ -794,7 +812,8 @@ maps, folded strings and quoting that a small parser would get wrong.
   compare view; jsdiff is loaded on first use, a separate chunk of 22 kB); `Download` (the download dialog);
   `About` (About the data, the page of the bare URL), `StudyTypeChoice` (the
   study types to load, all courses with nothing loaded),
-  `Trend` (plain SVG, colours from CSS custom properties), `Coverage` and
+  `Trend` (plain SVG, colours from CSS custom properties), `Institutions` (the
+  Institutions view) and
   `Screen` (the screening view; the worker draws the sample from the hits),
   `Compare` (the compare view; the worker sends the texts with their
   sections), `TermLists` (term lists and the heatmap; the worker runs the

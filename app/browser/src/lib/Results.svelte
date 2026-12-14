@@ -62,11 +62,11 @@
 <div class="listhead">
   <div class="viewhead"><h2 id="list-head">{t('r.label')}</h2></div>
   <!-- the year strip's legend; the hits and versions of a row -->
-  <p class="def ykey">
-    {t('r.def')}{#if matches}<i class="match"></i>{t('r.kMatch')}{/if}<i class="plan"></i>{t('r.kPlan')}<i class="none"></i>{t('r.kNone')}<i></i>{t('r.kNot')}.{#if matches}{' '}{t('r.defHits')}{/if}
+  <p class="def ykey" title={matches ? t('r.defHits') : undefined}>
+    {t('r.def')}{#if matches}<i class="match"></i>{t('r.kMatch')}{/if}<i class="plan"></i>{t('r.kPlan')}<i class="none"></i>{t('r.kNone')}<i></i>{t('r.kNot')}.
   </p>
 </div>
-{#if !rows.length}<p class="hint">{t('r.none')}</p>{/if}
+{#if !rows.length}<p class="hint">{q ? t('r.noneQ', { q }) : t('r.none')}</p>{/if}
 <ul class="list" bind:this={list} aria-labelledby="list-head">
   {#each rows.slice(0, limit) as r, i (r.course.key)}
     {@const c = r.course}
@@ -91,7 +91,7 @@
             title={cell.state === 'none' ? t('r.noPlan', { y: cell.year, r: cell.reason ? t('r.code', { r: reasonLabel(cell.reason), c: cell.reason }) : reasonLabel(null) }) : cell.year}
           ></i>{/each}
       </span>
-      {#if matches}<span class="hits">{t(r.hits === 1 ? 'r.hit' : 'r.hits', { n: num(r.hits) })}{#if r.versions.length > 1}{' · '}{t('r.versions', { n: r.versions.length })}{/if}</span>{/if}
+      {#if matches}<span class="hits" title={t('r.defHits')}>{t(r.hits === 1 ? 'r.hit' : 'r.hits', { n: num(r.hits) })}{#if r.versions.length > 1}{' · '}{t('r.versions', { n: r.versions.length })}{/if}</span>{/if}
       </span>
       {#if k}<span class="kwic">…{tail(k.before)}<mark class="t{k.term % 6}">{k.match}</mark>{k.after}…</span>{/if}
     </button></li>

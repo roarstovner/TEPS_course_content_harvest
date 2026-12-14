@@ -15,7 +15,7 @@
   import CourseView from './lib/CourseView.svelte'
   import Download from './lib/Download.svelte'
   import Trend from './lib/Trend.svelte'
-  import Coverage from './lib/Coverage.svelte'
+  import Institutions from './lib/Institutions.svelte'
   import Screen from './lib/Screen.svelte'
   import Compare from './lib/Compare.svelte'
   import TermLists from './lib/TermLists.svelte'
@@ -274,7 +274,7 @@
     s.version = null
     s.course = course.key
   }
-  // a number in the trend or coverage view: its courses in the list
+  // a number in the Trend or Institutions view: its courses in the list
   function pick({ y0, y1, inst, st }) {
     if (y0 != null) [s.y0, s.y1] = [y0, y1]
     if (inst) s.inst = [inst]
@@ -435,7 +435,7 @@
     </aside>
     <main class="results" id="results" tabindex="-1" bind:this={resultsPane}>
       <nav class="viewtabs" aria-label={t('app.views')}>
-        {#each ['list', 'trend', 'coverage', 'screen', 'compare', 'terms'] as v (v)}
+        {#each ['list', 'trend', 'institutions', 'screen', 'compare', 'terms'] as v (v)}
           <!-- Term lists is a tool, not a view of the selection: set apart (2026-12-11) -->
           {#if v === 'terms'}<span class="tabsep" aria-hidden="true"></span>{/if}
           <button class:current={s.view === v} aria-pressed={s.view === v} onclick={() => (s.view = v)}>{t(`view.${v}`)}</button>
@@ -445,8 +445,8 @@
         <Help onexample={(h) => applyExample(s, h)} />
       {:else if s.view === 'trend'}
         <Trend {model} f={s} {matches} {planSections} {queryOn} q={result?.q} {meta} bind:by={s.by} onpick={pick} />
-      {:else if s.view === 'coverage'}
-        <Coverage {model} bind:f={s} {meta} {planSections} {matches} {queryOn} onpick={pick} />
+      {:else if s.view === 'institutions'}
+        <Institutions {model} bind:f={s} {meta} {planSections} {matches} {queryOn} onpick={pick} />
       {:else if s.view === 'screen'}
         <Screen {model} {view} bind:s q={matches ? result.q : ''} excl={result?.excl ?? {}} {matches} {planSections} {meta} {worker} onopen={openHit} />
       {:else if s.view === 'compare'}

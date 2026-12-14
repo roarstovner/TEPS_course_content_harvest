@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { afterEach, expect, it } from 'vitest'
 import { num, pct } from './format.js'
-import { REASONS, SHORTCUTS, reasonLabel, reasonNote, setLang, t } from './i18n.js'
+import { REASONS, SHORTCUTS, reasonLabel, reasonNote, setLang, t, tParts } from './i18n.js'
 
 afterEach(() => setLang('en'))
 
@@ -55,4 +55,13 @@ it('labels each part of a combined reason, and falls back to an unknown code', (
   setLang('nb')
   expect(reasonLabel('no URL')).toBe('fant ingen nettadresse')
   expect(reasonLabel(null)).toBe('ikke registrert')
+})
+
+it('splits a string into parts with its bold parameters marked, in either word order', () => {
+  const p = { p: '6.9%', m: '1,358', w: '19,778' }
+  const parts = tParts('c.match', p, ['p'])
+  expect(parts.map(([x]) => x).join('')).toBe(t('c.match', p))
+  expect(parts.filter(([, b]) => b)).toEqual([['6.9%', true]])
+  setLang('nb')
+  expect(tParts('c.match', p, ['p']).map(([x]) => x).join('')).toBe(t('c.match', p))
 })

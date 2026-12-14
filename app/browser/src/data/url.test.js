@@ -31,7 +31,7 @@ describe('URL state', () => {
     expect(encodeState(cleared)).toBe('view=list')
     expect(decodeState(encodeState(cleared)).view).toBe('list')
     // so does every view left with nothing else to write
-    for (const view of ['trend', 'coverage', 'screen', 'compare', 'terms', 'help']) {
+    for (const view of ['trend', 'institutions', 'screen', 'compare', 'terms', 'help']) {
       expect(decodeState(encodeState({ ...defaultState(), view })).view, view).toBe(view)
     }
   })
@@ -101,7 +101,7 @@ describe('URL state', () => {
   it('drops N outside the words scope, empty exclusions and the version without a course', () => {
     const s = { ...defaultState(), n: 4, excl: { a: [] }, version: 'x' }
     expect(encodeState(s)).toBe('view=list')
-    expect(encodeState({ ...defaultState(), view: 'coverage', by: 'st' })).toBe('view=coverage')
+    expect(encodeState({ ...defaultState(), view: 'institutions', by: 'st' })).toBe('view=institutions')
     expect(encodeState({ ...defaultState(), sample: 20, seed: '42' })).toBe('view=list')
   })
 
@@ -162,12 +162,14 @@ describe('URL state', () => {
     expect(t.in).toBeNull()
   })
 
-  it('keeps the section coverage in the coverage view', () => {
-    const s = { ...defaultState(), view: 'coverage', cov: 'sections' }
-    expect(encodeState(s)).toBe('view=coverage&cov=sections')
+  it('keeps the section coverage in the Institutions view', () => {
+    const s = { ...defaultState(), view: 'institutions', cov: 'sections' }
+    expect(encodeState(s)).toBe('view=institutions&cov=sections')
     expect(decodeState(encodeState(s))).toEqual(s)
     expect(encodeState({ ...s, view: 'list' })).toBe('view=list')
-    expect(decodeState('view=coverage&cov=x').cov).toBe('plans')
+    expect(decodeState('view=institutions&cov=x').cov).toBe('plans')
+    // the old name of the view (until 2026-12-14) has no alias: the list
+    expect(decodeState('view=coverage').view).toBe('list')
   })
 
   it('falls back to defaults on invalid values', () => {

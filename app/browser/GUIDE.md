@@ -44,7 +44,7 @@ not harvested, and what each reason for a missing plan means. In short:
   size and the memory the tab will need, since it can make the tab slow or
   crash it, phones especially. *Load every study type* (or *All study
   types* above the tree) loads all the data, about 150 MB: it needs a
-  desktop browser and about 2.6 GB of memory (3.8 GB after a search in the
+  computer, not a phone, and about 2.6 GB of memory (3.8 GB after a search in the
   sections); a search then takes under a second, the first one in the
   sections about 15 seconds.
 - More: [what the data files hold](../../docs/data-files.md),
@@ -147,7 +147,7 @@ have a reading list or a practice section, and some institutions have none.
 of [`samisk`](?q=samisk), and says nothing about an institution whose plans
 have no reading list. Before you compare institutions on a section search:
 
-- Open [section coverage](?view=coverage&cov=sections) (Coverage, *sections
+- Open [section coverage](?view=institutions&cov=sections) (Institutions, *sections
   in the plans*): per institution, the share of the plan versions in the
   filter that have each section. A low share means the section search sees
   few of that institution's plans.
@@ -169,10 +169,12 @@ Trend and the counts line show the share of plans that have the sections.
 ## What the Numbers Mean
 
 The line under the search box has two parts. First the result, with
-made-up numbers *600 courses, 2,200 plan versions; 2,500 of 19,500
-course-years with a plan match (12.8%)*; then, set apart in grey, the
-coverage it rests on: *coverage 79.5% of 24,500 course-years · in force in
-2026: 11.8% match (coverage 90.0%)*.
+made-up numbers *600 courses match (2,200 plan versions), in 12.8% of
+course-years with a plan (2,500 of 19,500).*, then, set apart in grey, the
+coverage it rests on: *79.5% of 24,500 course-years have a plan. In 2026:
+11.8% match, 90.0% have a plan.* Without a query it reads *4,400 courses
+with 17,000 plan versions.* and the coverage. Hover over the coverage for
+what a course-year is.
 
 - **Courses**: an institution and a course code. A course matches when one
   of its plan versions in force in the selected years matches.
@@ -186,26 +188,26 @@ coverage it rests on: *coverage 79.5% of 24,500 course-years · in force in
 - **Coverage**: the share of course-years that have a plan. Read every
   share with its coverage: a low coverage means the share rests on few
   plans.
-- **In force in YEAR**: the match share and the coverage of the last year of
+- **In YEAR**: the match share and the coverage of the last year of
   the filter.
 
-The Coverage view shows these numbers per institution: *Matching* and
+The Institutions view shows these numbers per institution: *Matching* and
 *Match share* beside the coverage, and its *All* row adds up to this line.
 Coverage itself does not change with the query: a plan is there or not
 whatever you search for.
 
 **Which plan is in force in a year** depends on the site (*Plan years* in
-the Coverage view; *About the data* lists the institutions of each kind):
+the Institutions view; *About the data* lists the institutions of each kind):
 
 - *From the address*: the year is in the page's web address; the site keeps a page per academic year. An autumn course
   reads the plan of its academic year, a spring or summer course the
   academic year that began the autumn before.
 - *Current plan only*: the site shows only the plan in force now (flagged
-  with * in the Coverage view). A harvest counts only for the academic year
+  with * in the Institutions view). A harvest counts only for the academic year
   it was made in, so such a site has plans only for the years it was
   harvested, and earlier years have no plan.
 
-**Why a course-year has no plan** (Coverage's last column, and the tooltip
+**Why a course-year has no plan** (the Institutions view's last column, and the tooltip
 of a year without a plan in the list's year strip; *About the data* counts
 them over the whole data; the code in brackets is the one in the tooltip and
 the downloads, `no_plan_reason`):
@@ -231,7 +233,7 @@ then a line saying what its numbers are; a number that lists courses says so
 in its tooltip. Each keeps the query and the filters, and each applies them,
 except where the view says so in a line in italics under that one: *Compare*
 with two plans takes any two plans, whatever the filters, and the search
-only marks its words in the text; Coverage's *sections in the plans* leaves
+only marks its words in the text; the Institutions view's *sections in the plans* leaves
 out the search and the *Sections* filter. *Term lists*, set apart at the end
 of the row, is a tool rather than a view: it runs the list's terms, not the
 search, with the filters applied.
@@ -251,7 +253,7 @@ search, with the filters applied.
   show coverage. Click a point or a bar (or a cell of the *Table*) to list
   its courses. Example:
   [`samisk` per institution](?q=samisk&view=trend&by=inst).
-- **Coverage**: per institution, course-years, those with a plan, the share,
+- **Institutions**: per institution, course-years, those with a plan, the share,
   how plan years are found, and the most common reasons for a missing plan.
   With a query or a ticked *Sections* filter, also *Matching* (course-years
   whose plan matches) and *Match share* (of those with a plan); click a
@@ -260,10 +262,10 @@ search, with the filters applied.
   matching courses. *Show* switches to *sections in the plans*: the share of
   the plan versions that have each section (the search is not applied
   there); without a query, click a share to list those courses (it ticks the
-  section in the *Sections* filter). Shares under half are in bold. Example: [open it](?view=coverage)
+  section in the *Sections* filter). Shares under half are in bold. Example: [open it](?view=institutions)
   before comparing institutions,
-  [`samisk` per institution](?q=samisk&view=coverage), and
-  [section coverage](?view=coverage&cov=sections) before a section search.
+  [`samisk` per institution](?q=samisk&view=institutions), and
+  [section coverage](?view=institutions&cov=sections) before a section search.
 - **Screening**: a random sample of hits (each match with 80 characters of
   context), drawn with a seed so it can be redrawn and cited. Tag each hit
   include (`i`), exclude (`e`) or maybe (`m`), add a note (`n`), open the
