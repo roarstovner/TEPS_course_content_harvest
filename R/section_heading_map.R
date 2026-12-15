@@ -270,6 +270,10 @@ section_heading_patterns <- tibble::tribble(
   "arbeidsmåter",                          "teaching_methods",       FALSE,
   "arbeidsmåtar",                          "teaching_methods",       FALSE,
   "praktisk organisering",                 "teaching_methods",       FALSE,
+  # uis: AI as study support, after "Arbeidsformer", also when the block ends
+  # in a sentence on assessed work (2026-12-15); stays as a line (`label`)
+  "bruk av ki som studiestøtte i studiearbeidet", "teaching_methods", TRUE,
+  "using ai to support learning and study activities", "teaching_methods", TRUE,
   # uia: what students do with the subject during placement. Practicum is a
   # teaching method in the codebook, so praksis stays there; the text under
   # these headings is also the overlay section practice (`practice` below).
@@ -341,13 +345,14 @@ section_heading_patterns <- tibble::tribble(
 )
 
 # Headings that name one part of their section (exam aids, exam language, rules
-# for absence, the grading scale, the AI category, whether prior knowledge is
-# required or recommended) stay as a line of it (sectionize()), since the text
-# under them ("Ingen", "Alle", "Norsk.", "A-F", "K3", "Liste A", "Calculator",
-# "Engelsk 1, 2, 3 og 4") says nothing without them. "Grading scale",
-# "Vurderingsuttrykk", "Permitted support material" and fjellhaug's aid lists
-# since 2026-11-26, and the prerequisite headings (the coding of
-# the plans asked whether a prerequisite is required or recommended).
+# for absence, the grading scale, the AI category or guidance, whether prior
+# knowledge is required or recommended) stay as a line of it (sectionize()),
+# since the text under them ("Ingen", "Alle", "Norsk.", "A-F", "K3", "Liste
+# A", "Calculator", "Engelsk 1, 2, 3 og 4") says nothing without them.
+# "Grading scale", "Vurderingsuttrykk", "Permitted support material" and
+# fjellhaug's aid lists since 2026-11-26, and the prerequisite headings (the
+# coding of the plans asked whether a prerequisite is required or
+# recommended).
 section_heading_patterns$label <- section_heading_patterns$pattern %in% c(
   "hjelpemidler til eksamen", "hjelpemiddel til eksamen", "hjelpemidler ved eksamen",
   "hjelpemiddel ved eksamen", "tillatte hjelpemidler", "tillatte hjelpemiddel",
@@ -356,6 +361,7 @@ section_heading_patterns$label <- section_heading_patterns$pattern %in% c(
   "undervisnings- og eksamensspråk", "language of instruction and examination",
   "fravær fra obligatorisk aktivitet", "praksisstudier", "omfang av praksisstudier",
   "karakterskala", "om bruk av ki", "kildehenvisning og ki", "grading scale", "vurderingsuttrykk",
+  "bruk av ki som studiestøtte i studiearbeidet", "using ai to support learning and study activities",
   "permitted support material", "hjelpemiddelliste ved eksamen", "hjelpemiddeliste ved eksamen",
   "krav til forkunnskaper", "krav til forkunnskapar", "anbefalte forkunnskaper", "anbefalte forkunnskap",
   "anbefalt forkunnskap", "tilrådde forkunnskap", "tilrådd forkunnskap", "absolutte forkunnskap",

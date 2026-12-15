@@ -3099,3 +3099,15 @@ test_that("uis: 'Kildehenvisning og KI' inside the coursework block opens assess
   expect_match(s[["assessment"]], "Kildehenvisning og KI\n\nAlle innleveringsoppgaver skal være resultat")
   expect_equal(match_heading_to_section("Kildehenvisning og KI"), "assessment")
 })
+
+test_that("uis: AI as study support is teaching methods, whole and with its heading (2026-12-15)", {
+  ai <- "KI kan brukes som læringsstøtte. All bruk av KI i vurdert arbeid skal følge emnets retningslinjer."
+  for (h in c("Bruk av KI som studiestøtte i studiearbeidet", "Using AI to support learning and study activities")) {
+    page <- function(before) sections_of(paste0("<main><h2>Vurdering</h2><p>Skriftlig eksamen.</p>", before, "<h2>", h,
+                                                "</h2><p>", ai, "</p><h2>Åpent for</h2><p>Fysikk - master</p></main>"), html_cfg())
+    s <- page("<h2>Arbeidsformer</h2><p>Forelesninger.</p>")
+    expect_equal(s[["teaching_methods"]], paste0("Forelesninger.\n\n", h, "\n", ai))
+    expect_equal(s[["assessment"]], "Skriftlig eksamen.")
+    expect_equal(page("")[["teaching_methods"]], paste0(h, "\n", ai))   # no "Arbeidsformer" on the page
+  }
+})

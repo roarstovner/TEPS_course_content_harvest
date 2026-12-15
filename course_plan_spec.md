@@ -86,8 +86,11 @@ not overlap; `practice` does (below). Where the line runs:
   grading scale, the exam language and the permitted aids, with their heading
   ("Hjelpemidler til eksamen" over "Ingen" says that no aids are permitted;
   over only "-" or "Ikke relevant" it says nothing and goes). It also holds rules for the use of
-  AI and for plagiarism, and temporary changes to any of these (COVID). An
-  exam tab or exam table on the page counts too, with its header row.
+  AI and for plagiarism, and temporary changes to any of these (COVID).
+  Guidance on AI as study support under a heading of its own (UiS's "Bruk av
+  KI som studiestøtte i studiearbeidet") is teaching methods, whole, also
+  when its last sentence is on assessed work. An exam tab or exam table on
+  the page counts too, with its header row.
   Logistics stay out: when, where and how to register (dates, rooms, exam
   systems, exam sessions, registration, resit and appeal rules, the examiner
   arrangement, the assessment semester).

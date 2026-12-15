@@ -3902,3 +3902,26 @@ notice, 306 plans a pointer (62 practice sections, of a pointer only, go);
 Nord 24 plans (9 prerequisites sections go); UiA 21 sentences move, UiT 29,
 and UiS's "Kildehenvisning og KI" in 25 plans.
 No other institution's sections change. *Since:* 2026-11-29.
+
+**UiS's guidance on AI as study support is teaching methods, whole.** UiS's
+pages for 2026 have a block "Bruk av KI som studiestøtte i studiearbeidet" (on
+English pages "Using AI to support learning and study activities"), mostly
+right after the working methods: how students may use AI to learn the subject,
+often closed by a sentence on assessed work ("All bruk av KI i vurdert arbeid
+skal følge emnets retningslinjer ..."). The heading was not in the heading
+map, so its text was only in `course_plan`. Now the whole block is in teaching
+methods, with its heading as a line. *Why:* it is about the study work and
+stands with the working methods; the heading tells the guidance from the
+teaching itself. *Rejected:* assessment, which holds the rules for the use of
+AI in the exam ("Kildehenvisning og KI", NMBU's "Om bruk av KI"): the block is
+mostly not about the exam; splitting off the last sentence to assessment: it
+only points to the course's rules or says that the use must be declared, and
+is worded for each course. *Consequence* (the plans of the build of
+2026-12-02, all courses): 344 UiS plans, all of 2026, gain the block in
+teaching methods (317 with the Norwegian heading, 27 with the English one); 30
+of them had no teaching methods before (the 27 English pages, whose heading
+"Method of work" is not in the heading map, and 3 others). Two plans whose
+block only forbids AI in the reflective part of the report (ENP300, PET695)
+follow the same rule. No plan in the teacher-ed frame has the block, and no
+other section or institution changes. *Since:* 2026-12-15, in the data from
+the next build.

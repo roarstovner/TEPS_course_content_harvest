@@ -367,25 +367,27 @@ heading (“Hjelpemidler til eksamen”, “Eksamensspråk”, “Karakterskala�
 “Om bruk av KI”, “Fravær fra obligatorisk aktivitet”; since 2026-11-26
 also “Grading scale”, “Vurderingsuttrykk”, nhh’s “Permitted Support
 Material” and fjellhaug’s “Hjelpemiddel(l)iste ved eksamen”; since
-2026-11-26 also the prerequisite headings that say whether prior
-knowledge is required or recommended: “Krav til forkunnskaper/-ar”,
-“Forkunnskapskrav”, “Anbefalte forkunnskaper”, “Tilrådde forkunnskapar”,
-“Absolutte forkunnskaper”, “Obligatoriske forkunnskaper”, “Forutsatte
-forkunnskaper”, “Required/Recommended prerequisites”, “Recommended
-previous knowledge”, “Formal prerequisite knowledge”, hvl’s “Entry
-requirements”; not “Forkunnskaper”, “Forkrav” or “Prerequisites”, which
-only name the section) stays as a line of its section, since the text
-under it (“Ingen”, “Norsk.”, “A-F”, “Liste A”, “Engelsk 1, 2, 3 og 4”)
-says nothing alone; with nothing but a dash or pointer under it (“N/A”),
-it goes, and so does a prerequisite label over “Ingen”, the placeholder
-it is in prerequisites. A label line whose text the cleanup took (an
-admission sentence) or the anonymizer took (uis’s PDF page break, “side
-1” and the running header, under “Forkunnskapskrav Ingen”; 2026-11-27)
-goes too (`.drop_empty_labels()`, again after anonymization in
-`partition_sections()`). An English heading maps as its Norwegian
-counterpart on the same site: on UiA’s and NIH’s English-tree pages
-(since 2026-11-23) “Examination requirements” (“Vilkår for å gå opp til
-eksamen”) to coursework requirements, ahead of the substring
+2026-12-15 uis’s “Bruk av KI som studiestøtte i studiearbeidet” and
+“Using AI to support learning and study activities”, in teaching
+methods; since 2026-11-26 also the prerequisite headings that say
+whether prior knowledge is required or recommended: “Krav til
+forkunnskaper/-ar”, “Forkunnskapskrav”, “Anbefalte forkunnskaper”,
+“Tilrådde forkunnskapar”, “Absolutte forkunnskaper”, “Obligatoriske
+forkunnskaper”, “Forutsatte forkunnskaper”, “Required/Recommended
+prerequisites”, “Recommended previous knowledge”, “Formal prerequisite
+knowledge”, hvl’s “Entry requirements”; not “Forkunnskaper”, “Forkrav”
+or “Prerequisites”, which only name the section) stays as a line of its
+section, since the text under it (“Ingen”, “Norsk.”, “A-F”, “Liste A”,
+“Engelsk 1, 2, 3 og 4”) says nothing alone; with nothing but a dash or
+pointer under it (“N/A”), it goes, and so does a prerequisite label over
+“Ingen”, the placeholder it is in prerequisites. A label line whose text
+the cleanup took (an admission sentence) or the anonymizer took (uis’s
+PDF page break, “side 1” and the running header, under “Forkunnskapskrav
+Ingen”; 2026-11-27) goes too (`.drop_empty_labels()`, again after
+anonymization in `partition_sections()`). An English heading maps as its
+Norwegian counterpart on the same site: on UiA’s and NIH’s English-tree
+pages (since 2026-11-23) “Examination requirements” (“Vilkår for å gå
+opp til eksamen”) to coursework requirements, ahead of the substring
 “examination”; “Assessment/exam”, “Prerequisite” and “Core literature”
 (“Vurdering/eksamen”, “Forkrav”, “Kjernelitteratur”) to assessment,
 prerequisites and reading list (all exact rows). “Admission Requirement

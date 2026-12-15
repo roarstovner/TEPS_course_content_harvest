@@ -308,7 +308,9 @@ aids, exam language, grading scale and AI rules stay in assessment. A `label`
 heading ("Hjelpemidler til eksamen", "Eksamensspråk", "Karakterskala", "Om bruk
 av KI", "Fravær fra obligatorisk aktivitet"; since 2026-11-26 also "Grading
 scale", "Vurderingsuttrykk", nhh's "Permitted Support Material" and
-fjellhaug's "Hjelpemiddel(l)iste ved eksamen"; since 2026-11-26 also the
+fjellhaug's "Hjelpemiddel(l)iste ved eksamen"; since 2026-12-15 uis's "Bruk av
+KI som studiestøtte i studiearbeidet" and "Using AI to support learning and
+study activities", in teaching methods; since 2026-11-26 also the
 prerequisite headings that say whether prior knowledge is required or
 recommended: "Krav til forkunnskaper/-ar", "Forkunnskapskrav", "Anbefalte
 forkunnskaper", "Tilrådde forkunnskapar", "Absolutte forkunnskaper",
