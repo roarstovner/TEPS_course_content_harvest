@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Sections: UiS 'Method of work' unmapped; 'Om KI:' and nynorsk 'Kjeldehenvising og KI' miss the AI rule (#696)
 - Sections: UiS 'Bruk av KI som studiestøtte i studiearbeidet' is in no section (#693)
 - Browser: two scrollbars on About the data (#695)
 - Browser: friendlier look and voice (less technical, more legible) (#687)
