@@ -155,6 +155,9 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 3px;
 /* About the data: the whole width under the header */
 .app.page { grid-template: auto 1fr / 1fr; grid-template-areas: 'head' 'page'; }
 .pagepane { grid-area: page; overflow: auto; }
+/* the panes hold their absolutely placed children (.sr), which otherwise
+   stretch the page and give it a scrollbar of its own */
+.filters, .results, .course, .pagepane { position: relative; }
 @media (max-width: 640px) {
   .app, .app.withcourse { display: flex; flex-direction: column; height: auto; min-height: 100vh; }
   .filters { max-height: 40vh; border-right: 0; border-bottom: 1px solid var(--line); }
