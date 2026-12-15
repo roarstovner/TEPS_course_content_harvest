@@ -3097,7 +3097,21 @@ test_that("uis: 'Kildehenvisning og KI' inside the coursework block opens assess
   s <- stats::setNames(s$raw_text, s$section)
   expect_equal(s[["coursework_requirements"]], "To oppgaver må godkjennes.")
   expect_match(s[["assessment"]], "Kildehenvisning og KI\n\nAlle innleveringsoppgaver skal være resultat")
-  expect_equal(match_heading_to_section("Kildehenvisning og KI"), "assessment")
+  # "Om KI:" and nynorsk too, also as headings; the arbeidskrav after the AI
+  # text stays in coursework (2026-12-15)
+  for (h in c("Om KI:", "Kjeldehenvising og KI", "Kjeldetilvisingar og KI")) {
+    b$text[2] <- paste("To oppgaver må godkjennes.", h, "Om eksamen: https://www.uis.no/oppgaveskriving-og-eksamen",
+                       "Forberedelser og gjennomføring av praksis er obligatorisk.", sep = "\n\n")
+    s <- sectionize(.text_subheadings(b, "uis"))
+    s <- stats::setNames(s$raw_text, s$section)
+    expect_match(s[["coursework_requirements"]], "^To oppgaver må godkjennes\\.\\s+Forberedelser og gjennomføring av praksis er obligatorisk\\.$")
+    expect_match(s[["assessment"]], paste0("^", h, "\n\nOm eksamen: \\S+\\s+Hjemmeeksamen$"))
+  }
+  for (h in c("Kildehenvisning og KI", "Kjeldehenvising og KI", "Kjeldetilvising og KI", "Om KI", "Om KI:")) {
+    expect_equal(match_heading_to_section(h), "assessment")
+    expect_true(.is_label_heading(h))
+  }
+  expect_equal(match_heading_to_section("Method of work"), "teaching_methods")
 })
 
 test_that("uis: AI as study support is teaching methods, whole and with its heading (2026-12-15)", {

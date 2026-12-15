@@ -308,7 +308,8 @@ aids, exam language, grading scale and AI rules stay in assessment. A `label`
 heading ("Hjelpemidler til eksamen", "Eksamensspråk", "Karakterskala", "Om bruk
 av KI", "Fravær fra obligatorisk aktivitet"; since 2026-11-26 also "Grading
 scale", "Vurderingsuttrykk", nhh's "Permitted Support Material" and
-fjellhaug's "Hjelpemiddel(l)iste ved eksamen"; since 2026-12-15 uis's "Bruk av
+fjellhaug's "Hjelpemiddel(l)iste ved eksamen"; since 2026-12-15 uis's "Om
+KI:", "Kjeldehenvising og KI" and "Kjeldetilvising(ar) og KI", and "Bruk av
 KI som studiestøtte i studiearbeidet" and "Using AI to support learning and
 study activities", in teaching methods; since 2026-11-26 also the
 prerequisite headings that say whether prior knowledge is required or
@@ -403,7 +404,10 @@ emnet er mappevurdering ...") and the exam table's header row
 back to assessment, with the grading sentence after them (2026-11-26). uis's
 line "Kildehenvisning og KI" inside the coursework block opens assessment
 with the source-use and AI rules under it; a rule that can match inside a
-block (`(?m)^`) splits the block at its line (2026-11-29).
+block (`(?m)^`) splits the block at its line (2026-11-29). Since 2026-12-15
+"Om KI:", "Kjeldehenvising og KI" and "Kjeldetilvising(ar) og KI" do so too,
+also in PDF plans (the text fallback), and the practice requirement that
+follows the AI text in one plan goes back to coursework.
 
 `.clean_sections()` removes `.drop` rows, strips page widgets, pointers and
 stock logistics sentences from assessment/coursework (`.section_noise`: uib

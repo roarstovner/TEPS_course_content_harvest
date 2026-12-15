@@ -105,7 +105,13 @@ section_heading_patterns <- tibble::tribble(
   # exam allows; the spec puts AI rules in assessment design
   "om bruk av ki",                         "assessment",             TRUE,
   # uis: the source-use and AI rules after the coursework (2026-11-29)
+  # "Om KI:" and the nynorsk forms since 2026-12-15
   "kildehenvisning og ki",                 "assessment",             TRUE,
+  "kjeldehenvising og ki",                 "assessment",             TRUE,
+  "kjeldetilvising og ki",                 "assessment",             TRUE,
+  "kjeldetilvisingar og ki",               "assessment",             TRUE,
+  "om ki",                                 "assessment",             TRUE,
+  "om ki:",                                "assessment",             TRUE,
   "exam",                                  "assessment",             TRUE,   # himolde English pages
   "eksamensspråk",                         "assessment",             TRUE,   # uio, nla
   "language of examination",               "assessment",             TRUE,
@@ -267,6 +273,7 @@ section_heading_patterns <- tibble::tribble(
   "arbeidsform og organisering",           "teaching_methods",       FALSE,
   "arbeidsformer",                         "teaching_methods",       TRUE,   # uis PDFs
   "arbeidsform",                           "teaching_methods",       FALSE,
+  "method of work",                        "teaching_methods",       TRUE,   # uis English pages
   "arbeidsmåter",                          "teaching_methods",       FALSE,
   "arbeidsmåtar",                          "teaching_methods",       FALSE,
   "praktisk organisering",                 "teaching_methods",       FALSE,
@@ -361,6 +368,7 @@ section_heading_patterns$label <- section_heading_patterns$pattern %in% c(
   "undervisnings- og eksamensspråk", "language of instruction and examination",
   "fravær fra obligatorisk aktivitet", "praksisstudier", "omfang av praksisstudier",
   "karakterskala", "om bruk av ki", "kildehenvisning og ki", "grading scale", "vurderingsuttrykk",
+  "kjeldehenvising og ki", "kjeldetilvising og ki", "kjeldetilvisingar og ki", "om ki", "om ki:",
   "bruk av ki som studiestøtte i studiearbeidet", "using ai to support learning and study activities",
   "permitted support material", "hjelpemiddelliste ved eksamen", "hjelpemiddeliste ved eksamen",
   "krav til forkunnskaper", "krav til forkunnskapar", "anbefalte forkunnskaper", "anbefalte forkunnskap",

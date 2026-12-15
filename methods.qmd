@@ -3919,9 +3919,30 @@ only points to the course's rules or says that the use must be declared, and
 is worded for each course. *Consequence* (the plans of the build of
 2026-12-02, all courses): 344 UiS plans, all of 2026, gain the block in
 teaching methods (317 with the Norwegian heading, 27 with the English one); 30
-of them had no teaching methods before (the 27 English pages, whose heading
-"Method of work" is not in the heading map, and 3 others). Two plans whose
+of them had no teaching methods before: 3 that state none, and the 27 English
+pages, whose working methods come in with the next entry. Two plans whose
 block only forbids AI in the reflective part of the report (ENP300, PET695)
 follow the same rule. No plan in the teacher-ed frame has the block, and no
 other section or institution changes. *Since:* 2026-12-15, in the data from
 the next build.
+
+**UiS's "Method of work" is teaching methods, and the AI rule under "Om KI:"
+and the nynorsk labels is assessment.** UiS's English pages head the working
+methods "Method of work", which was not in the heading map, so their text was
+in no section. The stock text on independent work, source use and AI in exams
+was moved from coursework to assessment only under "Kildehenvisning og KI" on
+web pages (2026-11-29); now also under "Om KI:", "Kjeldehenvising og KI" and
+"Kjeldetilvising(ar) og KI", and in UiS's PDF plans. The label stays as a
+line. *Why:* the same text under another label belongs in the same section,
+and the spec puts rules for the use of AI in assessment. *Kept:* a requirement
+after the AI text stays in coursework ("Forberedelser og gjennomføring av
+praksis er obligatorisk.", MGL1064). *Rejected:* moving the same stock text
+where it has no label (58 coursework sections of 2026, 8 in the teacher-ed
+frame): it stands between the rules for the coursework, and in 15 of them
+attendance rules follow it. *Consequence* (the plans of the build of
+2026-12-02): 44 plans of 2026 get the text under "Method of work" in teaching
+methods, none in the teacher-ed frame, 17 of them without the AI guidance
+above; in 27 plans (24 in the teacher-ed frame) the AI text moves from
+coursework to assessment: 17 under "Om KI:", 6 under the nynorsk labels, 4 PDF
+plans of 2025 under "Kildehenvisning og KI". *Since:* 2026-12-15, in the data
+from the next build.

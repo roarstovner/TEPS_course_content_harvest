@@ -236,7 +236,7 @@ page_sections <- function(blocks, text, cfg) {
   if (identical(cfg$reader, "text")) blocks <- .text_blocks(text, cfg)
   out <- sectionize(.text_subheadings(blocks, cfg$institution))
   if (identical(cfg$reader, "html") && nrow(out) < 3) {
-    fallback <- sectionize(.text_blocks(text, cfg))
+    fallback <- sectionize(.text_subheadings(.text_blocks(text, cfg), cfg$institution))
     named <- blocks$section[blocks$role %in% c("heading", "sub")]
     if (nrow(fallback) > nrow(out) && !all(fallback$section %in% c(named, ".drop"))) out <- fallback
   }
@@ -265,11 +265,15 @@ page_sections <- function(blocks, text, cfg) {
 # sluttvurdering er det tre arbeidskrav" stays. uis writes its source-use and
 # AI rules as "Kildehenvisning og KI" over a paragraph in the coursework
 # block, at its start or after the coursework paragraphs (2026-11-29); the
-# spec puts them in assessment, and the label stays a line of it. A rule
-# that can match inside a block ("(?m)^") splits the block at its line.
+# spec puts them in assessment, and the label stays a line of it. Since
+# 2026-12-15 also under "Om KI:" and the nynorsk labels, and on the pages read
+# as text (uis PDFs); the practice requirement after the AI text (MGL1064)
+# goes back to coursework. A rule that can match inside a block ("(?m)^")
+# splits the block at its line.
 .text_subheading_rules <- list(
   fjellhaug = c(assessment = "^\\s*(?:Sluttvurdering\\b|(?:Vurderingsform|Form of assessment)\t)"),
-  uis = c(assessment = "(?m)^[ \t]*Kildehenvisning og KI[ \t]*$")
+  uis = c(assessment = "(?m)^[ \t]*(?:(?:Kildehenvisning|Kjelde(?:hen|til)vising(?:ar)?) og KI|Om KI:)[ \t]*$",
+          coursework_requirements = "(?:^|(?<=-og-eksamen\n\n))Forberedelser og gjennomføring av praksis er obligatorisk\\.")
 )
 .text_subheadings <- function(blocks, institution) {
   rules <- .text_subheading_rules[[institution %||% ""]]
