@@ -303,11 +303,12 @@ each course-year (target `offered`), and every offering gets
 its course-year’s counts, whether it had students (either count above
 0), and whether the year’s counts can still grow, which follows from the
 counts’ own date (the years after the last one whose autumn both tables
-have). A new snapshot gets a new date and the old ones stay. The
-snapshots keep DBH’s column names. `dbh_courses()` reads the latest (or
-the one of `date`), gives DBH’s columns the pipeline’s names
-(`DBH_COLUMNS`; see “Variables”) and adds `institution` and
-`course_code`:
+have). A new snapshot gets a new date and the old ones stay (when DBH
+has new rows in table 208: see [“The Yearly
+Harvest”](harvesting.md#the-yearly-harvest)). The snapshots keep DBH’s
+column names. `dbh_courses()` reads the latest (or the one of `date`),
+gives DBH’s columns the pipeline’s names (`DBH_COLUMNS`; see
+“Variables”) and adds `institution` and `course_code`:
 
 ``` r
 courses <- dbh_courses("teacher_ed")

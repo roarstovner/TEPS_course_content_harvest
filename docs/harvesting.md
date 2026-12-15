@@ -35,6 +35,19 @@ order:
       dplyr::count(Semester)
     ```
 
+    DBH updates table 208 after two annual reporting deadlines
+    (`dbh.hkdir.no`): **15 October** for the spring semester and **15
+    February** for the autumn semester (the main annual reporting
+    deadline, for public and private institutions). The API reflects
+    those institutional submissions rather than continuous updates, with
+    a short processing lag after each deadline (the snapshot of 16
+    October 2026 still had no 2026 rows; that of 8 November had them).
+    Most institutions already include autumn courses in the October
+    release, whereas some private institutions (in 2026 among others
+    Oslo Nye Høyskole and Høyskolen for yrkesfag) have spring only until
+    after the February deadline, so filter on `Institusjonskode` if you
+    are waiting on a specific institution’s autumn rows.
+
     Then, from the repository root, `Rscript data-raw/courses.R` writes
     `data/input/dbh_courses_{date}.parquet` and
     `dbh_programmes_{date}.parquet` (DBH’s whole tables 208 and 347; the
