@@ -2,7 +2,7 @@
 // page gets the plans' metadata, search results and the text of the plan it
 // shows; the text itself stays here (README "Data Contract"), each text once
 // (search/text.js `FoldedText`). The sections' text is read on first need:
-// a section-based query, the Sections tab or margin of an opened plan, a
+// a section-based query, where the matches are, the Sections tab or margin of an opened plan, a
 // section download. Searches and word forms run in chunks, so that a newer
 // request supersedes an older one (search/chunks.js). Sharded data (the
 // all-courses data, data/shards.js) come a shard at a time: each `load` adds
@@ -15,7 +15,7 @@
 // {type: 'sections', ms}, {type: 'error', message}. Requests ({id, type,
 // ...}) are answered with {id, result} or {id, error}.
 
-import { chunked, compileQuery, FoldedText, generations, highlights, kwic, mergeForms, pause, prepareDocs, search, wordForms } from './search/index.js'
+import { chunked, compileQuery, FoldedText, generations, highlights, kwic, matchPlaces, mergeForms, pause, prepareDocs, search, wordForms } from './search/index.js'
 import { fetchCached, parquetInfo, readParquet } from './data/load.js'
 import { planKey } from './data/keys.js'
 import { sampleIndices } from './data/screening.js'
@@ -31,6 +31,7 @@ let sectionsLoaded = false
 const newSearch = generations()
 const newForms = generations()
 const newTerms = generations()
+const newPlaces = generations()
 let scans = 0 // searches and word forms running
 
 // a search or word forms over plans in chunks; null when superseded
@@ -168,6 +169,15 @@ const handlers = {
     const parts = await scan(ds, (d) => wordForms(d, m), stale)
     return parts && mergeForms(parts)
   },
+  /** Where the matches of the plans `keys` are (those found): the counts of
+   *  `matchPlaces`; null when superseded. Reads the sections' text. */
+  async places({ q, excl, keys }) {
+    const stale = newPlaces()
+    const m = await ready(q, 'section')
+    const ds = keys.map((k) => byKey.get(k)).filter(Boolean)
+    const parts = await scan(ds, (d) => matchPlaces(d, m, { excludedForms: excl }), stale)
+    return parts && parts.reduce((a, b) => a.map((n, i) => n + b[i]))
+  },
   /** The plans each query of a term list matches, over all plans (the page
    *  applies the filters): {results: [{keys} | {error}]}, or {superseded:
    *  true} when a newer run came first. Runs in chunks like `search`. */
@@ -192,6 +202,7 @@ const handlers = {
   cancel() {
     newSearch()
     newForms()
+    newPlaces()
   },
   /** Keyword in context for some plans: {key: [{before, match, after, ...}]}. */
   async kwic({ q, excl, keys, max = 2 }) {

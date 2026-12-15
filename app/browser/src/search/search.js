@@ -1,6 +1,7 @@
 // Search over prepared plans: matching, word forms, keyword in context and
 // highlighting. Pure functions without DOM, for use in a Web Worker.
 
+import { sectionParts } from './parse.js'
 import { fold, FoldedText, formAt, isSpace, WORD } from './text.js'
 
 const folded = (t) => (t instanceof FoldedText ? t : new FoldedText(t))
@@ -40,15 +41,15 @@ function exclusions(terms, excludedForms) {
   })
 }
 
-// The texts a term is matched in, as [key, FoldedText]: its section (prefix,
-// or the search's section), else the plan text; in the section-based scopes
+// The texts of some sections of a plan, as [code, FoldedText], without those it lacks.
+const sectionTexts = (doc, codes) => codes.filter((c) => doc.sections[c]).map((c) => [c, doc.sections[c]])
+
+// The texts a term is matched in, as [key, FoldedText]: its section or
+// sections (prefix, or the search's section), else the plan text; in the section-based scopes
 // an unprefixed positive term is matched in every section.
 function textsOf(term, doc, section, perSection) {
   const code = term.section ?? section
-  if (code) {
-    const s = doc.sections[code]
-    return s ? [[code, s]] : []
-  }
+  if (code) return sectionTexts(doc, sectionParts(code))
   if (perSection && !term.negated) return Object.entries(doc.sections)
   return [['', doc]]
 }
@@ -232,6 +233,28 @@ function unitMatch(ast, terms, doc, tx, excl, scope, words, evalPlan) {
   return false
 }
 
+const SUBJECT = sectionParts('content_outcomes')
+const EXAM = ['assessment', 'coursework_requirements']
+
+/**
+ * Where matching plans have their matches: the number of `docs` with a match
+ * of any positive term in course content or learning outcomes; not there but
+ * in assessment or coursework requirements; only in other sections; in no
+ * section. Each plan counts once, in the first that fits. Needs the sections'
+ * text and a query that `hasPlaces` (parse.js).
+ * @returns {number[]} the four counts, whose sum is `docs.length`
+ */
+export function matchPlaces(docs, matcher, opts = {}) {
+  const excl = exclusions(matcher.terms, opts.excludedForms)
+  const terms = matcher.terms.filter((t) => !t.negated)
+  const n = [0, 0, 0, 0]
+  for (const doc of docs) {
+    const inAny = (codes) => terms.some((t) => count(t, sectionTexts(doc, codes), excl[t.id], true))
+    n[inAny(SUBJECT) ? 0 : inAny(EXAM) ? 1 : inAny(Object.keys(doc.sections)) ? 2 : 3]++
+  }
+  return n
+}
+
 /**
  * The words each term's matches fall in (see `formAt`), over all `docs`
  * (excluded forms are listed too, so that they can be ticked again).
@@ -326,7 +349,7 @@ export function highlights(text, matcher, opts = {}) {
   const src = new FoldedText(text)
   const hits = []
   for (const t of matcher.terms) {
-    if (t.negated || (section && t.section && t.section !== section)) continue
+    if (t.negated || (section && t.section && !sectionParts(t.section).includes(section))) continue
     for (const [, s, e] of hitList(t, [['', src]], excl[t.id])) hits.push([s, e, t.id])
   }
   hits.sort((a, b) => a[0] - b[0] || b[1] - a[1])

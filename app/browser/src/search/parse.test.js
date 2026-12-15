@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseQuery } from './parse.js'
+import { hasPlaces, parseQuery } from './parse.js'
 
 // compact rendering of an AST for assertions
 const show = (n) =>
@@ -55,6 +55,19 @@ describe('parseQuery', () => {
     expect(ast('praksis:(a OR content:b)')).toBe('OR(practice:a course_content:b)')
     expect(ast('-outcomes:praksis')).toBe('NOT(learning_outcomes:praksis)')
     expect(ast('foo:bar')).toBe('foo:bar') // not a section: a plain term
+  })
+  it('parses the prefix of content and learning outcomes together, by both names', () => {
+    expect(ast('content_outcomes:dybdelæring')).toBe('content_outcomes:dybdelæring')
+    expect(ast('innhold_læringsutbytte:(a OR content:b)')).toBe('OR(content_outcomes:a course_content:b)')
+    expect(parseQuery('Innhold_Læringsutbytte:Ikt').terms[0].key).toBe('content_outcomes:ikt')
+    // the words that would read as the Subject filter stay plain terms
+    expect(ast('subject:a fag:b')).toBe('AND(subject:a fag:b)')
+  })
+  it('tells whether every matching plan has a match to place', () => {
+    const has = (q) => hasPlaces(parseQuery(q))
+    expect(['a', 'a b OR c', 'a -b', '(a OR b) -c'].map(has)).toEqual([true, true, true, true])
+    // no query, an error, a section named, or a match through a NOT alone
+    expect(['', '(a', 'outcomes:a', 'a -content:b', '-a', '-a OR b', '-(-a)'].map(has)).toEqual(Array(7).fill(false))
   })
   it('numbers terms, marks negated ones and gives canonical keys', () => {
     const r = parseQuery('Utforsk* -outcomes:Praksis "IKT  og"')

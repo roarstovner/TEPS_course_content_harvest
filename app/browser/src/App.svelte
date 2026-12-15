@@ -399,6 +399,8 @@
     bind:input={searchBox}
     {parsed}
     {result}
+    rows={view?.rows}
+    {worker}
     {searching}
     counts={meta?.shards && !loaded.length ? null : view?.counts}
     nothing={!!meta?.shards && !loaded.length}

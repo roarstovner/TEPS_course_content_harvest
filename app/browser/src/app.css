@@ -218,6 +218,17 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 3px;
 .cctx { color: var(--fg-2); border-left: 1px solid var(--ctl); margin-left: 12px; padding-left: 12px; }
 .counts > .note, .counts > .fail { margin-left: 12px; } /* the loading notes, set apart from the counts */
 
+/* where the matches are: a line per place, its count, share and a bar (MatchPlaces.svelte) */
+.cgroups:has(+ .placesbtn) { margin-right: 14px; }
+.placesbtn { font-size: 13px; }
+.places { margin-top: 6px; font-size: 13px; }
+.places p { margin: 0; color: var(--fg-2); }
+.places ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: fit-content(60ch) auto auto minmax(0, 160px); column-gap: 14px; justify-content: start; }
+.places li { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; }
+.places li .link { font-size: 13px; text-align: left; justify-self: start; }
+.places .num { text-align: right; font-variant-numeric: tabular-nums; min-width: 3.5em; }
+.places b { display: block; height: 8px; border-radius: 2px; background: var(--cell-match); }
+@media (max-width: 640px) { .places ul { grid-template-columns: 1fr auto auto; } .places i { display: none; } }
 /* filters */
 fieldset { border: 0; padding: 0; margin: 0 0 14px; }
 legend { font-weight: 600; font-size: 13.5px; color: var(--fg); margin-bottom: 4px; display: flex; gap: 8px; align-items: baseline; }

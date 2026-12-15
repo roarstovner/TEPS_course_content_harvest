@@ -179,6 +179,23 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
 - **Search is loose by default and exact on request** (below), and every
   term shows the word forms it matched, so a query can be checked and
   reported.
+- **Subject matter apart from exam rules** (2026-12-15, the user's
+  request: `"kunstig intelligens"` finds about 7,000 plans in all courses,
+  but only 19% name it in course content or learning outcomes; 68% name it
+  only in assessment or coursework requirements, as rules for using AI in
+  the exam, and 11% in no section, mostly links). Such text is plan text and
+  stays in the data (`course_plan_spec.md`), so the search lets the reader
+  tell the two apart: *content and learning outcomes* as a choice of the
+  *in* control (the prefix `content_outcomes:`, Query Syntax), and *Where are
+  the matches?* beside the counts (Layout). The same helps for *plagiat*,
+  *muntlig* or *gruppe* (95%, 58% and 35% of their teacher-ed plans name them
+  only in those two). On request, not always shown, since it reads the
+  sections' text (Performance Budgets). The prefix is not `subject:` or
+  `fag:`: the filter column has a filter of that name (DBH's subject), so
+  `fag:matematikk` would read as that filter. Rejected: a filter for
+  sentences repeated across plans. UiS writes the course code and topic into
+  its AI text and NMBU words the same rule in many ways, so it would miss
+  many.
 - **Only anonymized text.** The page holds `course_plan` and the sections from
   `data/processed/`, never `html` or `extracted_text`.
 - **Norwegian or English UI, plan text as it is** (2026-11-26, so that
@@ -294,6 +311,7 @@ pane with one line before). The front page needs no data to show its band
 and search box. Of `sections.parquet` the
 worker reads at first only which sections each plan has (the sections
 filter); their text is read on first need: a query with a section prefix or the *in* control,
+*Where are the matches?*,
 the section scope of AND, the Sections tab or margin of an opened plan, a
 section download ("loading sections…" meanwhile). The files are cached in the
 browser under `meta.version`, so a second visit starts from the cache. In
@@ -342,6 +360,7 @@ Unsharded data (the teacher-ed frame) never ask.
 | `-praksis`, `NOT praksis` | plans without it |
 | `(lesing OR skriving) vurdering` | grouping |
 | `outcomes:dybdelæring` | in one section only (`content`, `outcomes`, `prerequisites`, `teaching`, `coursework`, `assessment`, `reading`, `practice`; or `innhold`, `læringsutbytte`, `forkunnskaper`, `undervisning`, `arbeidskrav`, `vurdering`, `pensum`, `praksis`) |
+| `content_outcomes:ikt` | in course content or learning outcomes, what the course is about (or `innhold_læringsutbytte`) |
 | `/utforsk(e\|ende\|ing)/` | a regular expression (JavaScript, case-insensitive) |
 
 Precisely (`src/search/`):
@@ -361,7 +380,14 @@ Precisely (`src/search/`):
   to æ, ø and å: use `(?<!\p{L})økonomi(?!\p{L})`.
 - A section prefix can apply to a group, `outcomes:(lesing OR skriving)`; a
   prefix inside the group wins.
-- The *in* control of *Search options* (one section instead of the full plan) puts
+- `content_outcomes:` searches two sections as one (`sectionParts()` in
+  `parse.js`, 2026-12-15): a term matches when it is in either, its hits and
+  word forms are those of both, and `-content_outcomes:ikt` finds plans with
+  it in neither. A hit keeps the section it is in (screening, downloads). In
+  the scopes of AND the two stay two texts: the same section means both terms
+  in the content or both in the outcomes.
+- The *in* control of *Search options* (one section, or content and learning
+  outcomes, instead of the full plan) puts
   that section's prefix on the whole query (`inSection()` in `parse.js`):
   `samisk content:urfolk` in learning outcomes runs as
   `outcomes:(samisk content:urfolk)`, so a term's own prefix wins for its
@@ -511,7 +537,8 @@ work follows this section and the `frontend-design` skill.
   dark (Look and Voice). Below it, on the views of Search only: the search
   box, *Search options* and *Download* (the main action, filled). *Search
   options* folds the scope of AND and the section searched (*in*, a select
-  of the sections; in the URL as `in=outcomes`; above, Query Syntax): a
+  of the sections, with *content and learning outcomes* together first; in
+  the URL as `in=outcomes`, `in=content_outcomes`; above, Query Syntax): a
   button with `aria-expanded` that opens a line with the two selects, and
   names what is set when either is not at its default ("Search options: same
   sentence, in learning outcomes"), so the state is never hidden
@@ -532,6 +559,25 @@ work follows this section and the `frontend-design` skill.
   "No courses match “…” in these years. Try fewer words, a wildcard
   (vurder*) or more years.", else "No courses in this selection. Try more
   years or fewer filters."
+  Beside the counts, *Where are the matches?* (a quiet button with
+  `aria-expanded`, `MatchPlaces.svelte`, 2026-12-15) opens four lines under
+  them: how many of the plan versions found have a match in content or
+  learning outcomes; not there but in assessment or coursework requirements;
+  only in other sections; in no section (headings, links, course facts). Each
+  plan counts once, in the first line that fits, so the lines add up to the
+  plan versions of the counts line; with several terms a match of any term
+  not excluded counts (unticked word forms left out), whatever the scope of
+  AND. *Practice* overlaps other sections and counts as other. The numbers
+  follow the search and the filters while open, and empty while they are
+  counted ("Loading the sections…" meanwhile). The first line is a button
+  that sets *in* to content and learning outcomes; the focus then goes to
+  *Search options*, which names it. With one term that search finds the
+  plans of the line; with several, only those where the whole query holds
+  there. Not offered where it has no meaning (`hasPlaces()` in `parse.js`):
+  no query or no match, a term with a section (a prefix or *in*), and a query
+  that a plan can match without a match in it (`-praksis`, `-a OR b`). Open
+  or closed is not in the URL: a link should not start the reading of the
+  sections.
   The years run by default from the first year with a plan in the data (2007
   in the teacher-ed data) to the last; earlier DBH years can be selected.
 - **Left:** filters, each a collapsible section: the data set, with the
@@ -651,7 +697,7 @@ work follows this section and the `frontend-design` skill.
   With *sections in the plans* (`cov=sections`) the last columns are instead
   the plan versions of the course-years in the filter (each once) and, per
   section (headed by its name, its query prefix on hover), the share of them that have it (the sections index the Sections
-  filter uses; shares under half marked, the section of the *in* control
+  filter uses; shares under half marked, the section or sections of the *in* control
   highlighted), so that a user sees what a section search cannot find; a
   share sets the institution and the Sections filter and shows the list
   (not a link with a query, which the list would apply too). This mode
@@ -840,11 +886,13 @@ maps, folded strings and quoting that a small parser would get wrong.
 | all courses, every shard (desktop): loaded from the cache | < 20 s (15 s, 2026-11-29) |
 | all courses: a search over all plans | < 1 s (0.5-0.7 s) |
 | all courses: the first search in the sections | < 15 s (13.5 s; later ones 0.1-0.2 s) |
+| where the matches are, the sections' text read / not yet | < 0.5 s / as the first search in the sections (all courses 0.1-0.2 s / 12.6 s, teacher-ed 1.2 s; 2026-12-15) |
 | all courses: tab memory | about 2.6 GB, 3.8 GB with the sections' text |
 
 ## Code
 
-- `src/search/`: query parser, matcher, word forms, keyword-in-context; pure
+- `src/search/`: query parser, matcher, word forms, keyword-in-context, where
+  in the plans the matches are (`matchPlaces()`); pure
   functions with tests (`*.test.js`). `text.js` also holds `FoldedText`, a
   text kept once: its folded (lower-cased) copy, which the matchers read,
   plus the offsets and characters where the original differs (3% of the
@@ -905,7 +953,8 @@ maps, folded strings and quoting that a small parser would get wrong.
 - `src/App.svelte`: loading, state, URL, keyboard, the panes, the UI
   language (the page re-renders under `{#key lang}` when it changes).
 - `src/lib/`: components: `Header` (the pages, search box, search options,
-  counts), `WordForms` (a line per term, its forms folded),
+  counts), `WordForms` (a line per term, its forms folded), `MatchPlaces`
+  (where in the plans the matches are, on request),
   `Filters` (with `StudyTypes`, the study type tree, and `CheckList`, a
   collapsible checkbox filter with counts),
   `Results`, `CourseView` (with `PlanText`, the plan with the section

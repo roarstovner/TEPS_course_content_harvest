@@ -3,18 +3,23 @@
   // | About the data | Help, real links with aria-current; 2026-12-14), the
   // language and the colour theme; below, on the views of Search only, the
   // search box, the search options (scope of AND, the section searched;
-  // folded), Download, the word forms and the counts line.
+  // folded), Download, the word forms, the counts line and, on request, where
+  // in the plans the matches are.
+  import MatchPlaces from './MatchPlaces.svelte'
   import ThemeSwitch from './ThemeSwitch.svelte'
   import WordForms from './WordForms.svelte'
   import { mb, num, pct } from './format.js'
   import { local, other, t, tParts } from './i18n.js'
   import { PAGES, encodeState } from '../data/url.js'
+  import { hasPlaces, parseQuery } from '../search/index.js'
 
   let {
     state: st = $bindable(), // the app state (`st`: `state` would hide the rune $state)
     input = $bindable(),
     parsed,
     result,
+    rows, // the courses found (model.js filterView)
+    worker,
     searching,
     counts,
     nothing, // sharded data, no study type loaded
@@ -61,13 +66,24 @@
 
   // the search options, folded; the button says what is set when it is not the default
   let optsOpen = $state(false)
-  const inSec = $derived(sections.find((x) => x.code === st.in))
+  const inSec = $derived(st.in === 'content_outcomes' ? t('h.inBoth') : local(sections.find((x) => x.code === st.in) ?? {}, 'label')?.toLowerCase())
   const optsOn = $derived(
     [
       st.scope === 'words' ? t('h.optWords', { n: st.n }) : st.scope !== 'plan' ? t('h.optSame', { s: t(`scope.${st.scope}`) }) : null,
-      inSec ? `${t('h.in')} ${local(inSec, 'label').toLowerCase()}` : null,
+      inSec ? `${t('h.in')} ${inSec}` : null,
     ].filter(Boolean),
   )
+
+  // where the matches are: for a search of the full plan, on request (it reads
+  // the sections' text); the result's own query, so that it fits the counts
+  let placesOpen = $state(false)
+  const places = $derived(queryOn && !!result && !!rows?.length && hasPlaces(parseQuery(result.q)))
+  let optsBtn = $state()
+  // search content and outcomes only: the panel goes, the focus to the button that now says so
+  function searchBoth() {
+    st.in = 'content_outcomes'
+    optsBtn.focus()
+  }
 
   function toggleForm(key, form, on) {
     const cur = new Set(st.excl[key] ?? [])
@@ -113,6 +129,7 @@
         autocomplete="off"
       />
       <button
+        bind:this={optsBtn}
         type="button"
         class="dlbutton optsbtn"
         class:on={optsOn.length}
@@ -137,6 +154,7 @@
         {t('h.in')}
         <select bind:value={st.in} aria-label={t('h.inAria')} class:on={!!st.in}>
           <option value={null}>{t('h.full')}</option>
+          <option value="content_outcomes" title="content_outcomes:">{t('h.inBoth')}</option>
           {#each sections as x (x.code)}<option value={x.code} title="{other(x, 'label')} ({x.query}:)">{local(x, 'label').toLowerCase()}</option>{/each}
         </select>
       </label>
@@ -179,6 +197,14 @@
         {:else if nothing}{t('c.nothing')}
         {/if}
       </span>
+      {#if places}<button
+          type="button"
+          class="link placesbtn"
+          aria-expanded={placesOpen}
+          aria-controls={placesOpen ? 'places' : undefined}
+          title={t('mp.title')}
+          onclick={() => (placesOpen = !placesOpen)}>{t(placesOpen ? 'mp.hide' : 'mp.show')}</button
+        >{/if}
       {#if waiting}<span class="note">{t('c.waiting')}</span>
       {:else if searching}<span class="note">{t('c.searching')}</span>
       {/if}
@@ -191,5 +217,6 @@
       <!-- the technical detail in the tooltip (and the console, App.svelte `fail`) -->
       {#if error}<span class="fail" role="alert" title={error}>{t('c.failed')} {@render retry()}</span>{/if}
     </div>
+    {#if places && placesOpen}<MatchPlaces {rows} {worker} q={result.q} excl={result.excl} onsearch={searchBoth} />{/if}
   {/if}
 </header>

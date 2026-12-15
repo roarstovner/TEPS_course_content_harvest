@@ -105,7 +105,8 @@ every section cannot match there. NOT is always tested on the whole plan.
 Two ways, which give the same result:
 
 - **The *in* control** under *Search options* beside the search box (the
-  button names the section when one is set): *full plan* (default) or one
+  button names the section when one is set): *full plan* (default), *content
+  and learning outcomes* together (what the course is about), or one
   section. The whole query then searches that section. It stays in the link
   (`in=outcomes`) and applies in every view: the counts, Trend, Screening,
   Compare, Term lists and downloads.
@@ -120,6 +121,8 @@ Two ways, which give the same result:
 | [`samisk content:urfolk` in learning outcomes](?q=samisk%20content:urfolk&in=outcomes) | the same: a term's own prefix wins over the control |
 | [`outcomes:(samisk OR urfolk)`](?q=outcomes:(samisk%20OR%20urfolk)) | a whole group in one section |
 | [`reading:samisk`](?q=reading:samisk) | the reading list |
+| [`samisk` in content and learning outcomes](?q=samisk&in=content_outcomes) | either of the two (the control) |
+| [`content_outcomes:samisk`](?q=content_outcomes:samisk) | the same, with the prefix |
 
 **How they combine.** The control puts its section's prefix on every term
 that has none: with the control on *learning outcomes*, `samisk
@@ -139,10 +142,36 @@ Section names, English or Norwegian:
 | `assessment` | `vurdering` | assessment |
 | `reading` | `pensum` | reading list |
 | `practice` | `praksis` | practice (placement) |
+| `content_outcomes` | `innhold_læringsutbytte` | course content or learning outcomes |
 
 `-outcomes:samisk` (or `-samisk` with the control on learning outcomes)
 finds plans whose outcomes do not mention *samisk*, including plans without
 an outcomes section.
+
+**What the course is about, or rules for the exam?** Many words stand
+mostly in rules: [`"kunstig intelligens"`](?q=%22kunstig%20intelligens%22)
+finds over a thousand teacher-education plans, but most of them name it only
+where they say how AI may be used in the exam. The same goes for
+[`plagiat`](?q=plagiat) and [`muntlig`](?q=muntlig).
+*Where are the matches?*, beside the counts, shows it for your search, as the
+number and share of the plan versions found:
+
+- *in content or learning outcomes*: what the course is about. Click it to
+  [search only there](?q=%22kunstig%20intelligens%22&in=content_outcomes).
+- *not there, but in assessment or coursework requirements*: mostly rules.
+- *only in other sections*: teaching methods, prerequisites, reading list or
+  practice.
+- *in no section*: headings, links, course facts, and text the rules did not
+  sort.
+
+Each plan version counts once, in the first line that fits, so the four add
+up. With several terms, a plan counts in a line when any of them is there
+(terms you exclude with `-` aside), so a search of content and learning
+outcomes, which needs all of them there, can find fewer. The numbers follow
+your filters. The button is not there when the search already names a section,
+or when a plan can match without containing any of your terms (`-samisk`). In
+all the courses at once the first count takes about 15 seconds, as the first
+search in the sections does.
 
 **The limits.** A section search can only find plans where that section was
 extracted, and that share differs by section and by institution: almost

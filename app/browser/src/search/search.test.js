@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { compileQuery, fold, formAt, highlights, inSection, kwic, parseQuery, prepareDocs, search, wordForms } from './index.js'
+import { compileQuery, fold, formAt, highlights, inSection, kwic, matchPlaces, parseQuery, prepareDocs, search, wordForms } from './index.js'
 
 const PLANS = [
   { id: 'a', text: 'Emnet gir innføring i fremmedspråksdidaktikk og morsmålsdidaktikk.' },
@@ -232,6 +232,58 @@ describe('AND scopes', () => {
   })
   it('respects excluded forms in units', () => {
     expect(ok('lese observere', { scope: 'paragraph', excludedForms: { lese: ['lese'] } })).toBe(false)
+  })
+})
+
+describe('content and learning outcomes as one section', () => {
+  const ds = prepareDocs([
+    { id: 1, text: 'x', sections: { learning_outcomes: 'bruke ikt', course_content: 'kart' } },
+    { id: 2, text: 'x', sections: { course_content: 'ikt, IKT og kart' } },
+    { id: 3, text: 'ikt', sections: { assessment: 'ikt' } },
+    { id: 4, text: 'ikt', sections: {} },
+  ])
+  const run = (q, opts) => search(ds, compileQuery(q), opts)
+  const sids = (q, opts) => run(q, opts).map((r) => r.id)
+  it('matches a term in either, and counts its hits and word forms in both', () => {
+    expect(run('content_outcomes:ikt')).toEqual([{ id: 1, counts: [1] }, { id: 2, counts: [2] }])
+    expect(sids(inSection('ikt', 'content_outcomes'))).toEqual([1, 2])
+    expect(sids('-content_outcomes:ikt')).toEqual([3, 4])
+    expect(wordForms(ds, compileQuery('content_outcomes:ikt'))[0]).toMatchObject({ key: 'content_outcomes:ikt', forms: [{ form: 'ikt', plans: 2, count: 3 }] })
+    expect(sids('content_outcomes:ikt', { excludedForms: { 'content_outcomes:ikt': ['ikt'] } })).toEqual([])
+  })
+  it('keeps the two apart in the scopes of AND', () => {
+    expect(sids('content_outcomes:(ikt kart)')).toEqual([1, 2])
+    for (const scope of ['section', 'paragraph', 'sentence', 'words']) expect(sids('content_outcomes:(ikt kart)', { scope })).toEqual([2])
+    expect(sids('content_outcomes:ikt content:kart')).toEqual([1, 2])
+  })
+  it('marks its terms in both sections, and names the section of a hit', () => {
+    const m = compileQuery('content_outcomes:ikt')
+    expect(['course_content', 'learning_outcomes', 'assessment'].map((section) => highlights('ikt', m, { section }).length)).toEqual([1, 1, 0])
+    expect(ds.slice(0, 2).map((d) => kwic(d, m).map((h) => h.source))).toEqual([['learning_outcomes'], ['course_content', 'course_content']])
+  })
+})
+
+describe('where the matches are', () => {
+  const ds = prepareDocs([
+    { id: 1, text: 'x', sections: { course_content: 'ikt', assessment: 'ikt' } },
+    { id: 2, text: 'x', sections: { course_content: 'kart', coursework_requirements: 'ikt', teaching_methods: 'ikt' } },
+    { id: 3, text: 'x', sections: { practice: 'ikt', learning_outcomes: 'kart' } },
+    { id: 4, text: 'ikt', sections: { course_content: 'kart' } },
+    { id: 5, text: 'ikt', sections: {} },
+  ])
+  const places = (q, opts) => matchPlaces(ds, compileQuery(q), opts)
+  it('counts each plan once, in the first place that fits', () => {
+    expect(places('ikt')).toEqual([1, 1, 1, 2])
+  })
+  it('takes any positive term, not the excluded ones', () => {
+    expect(places('ikt OR kart')).toEqual([4, 0, 0, 1])
+    expect(places('ikt -kart')).toEqual([1, 1, 1, 2])
+  })
+  it('leaves out unticked word forms', () => {
+    expect(places('ikt OR kart', { excludedForms: { kart: ['kart'] } })).toEqual([1, 1, 1, 2])
+  })
+  it('agrees with the search in content and learning outcomes', () => {
+    expect(places('ikt')[0]).toBe(search(ds, compileQuery(inSection('ikt', 'content_outcomes'))).length)
   })
 })
 

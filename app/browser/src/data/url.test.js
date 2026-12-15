@@ -158,6 +158,8 @@ describe('URL state', () => {
     expect(decodeState(encodeState({ ...s, view: 'trend' }))).toEqual({ ...s, view: 'trend' })
     expect(decodeState('in=l%C3%A6ringsutbytte').in).toBe('learning_outcomes')
     expect(decodeState('in=reading_list').in).toBe('reading_list')
+    expect(encodeState({ ...s, in: 'content_outcomes' })).toBe('q=samisk&in=content_outcomes')
+    expect(decodeState('in=content_outcomes').in).toBe('content_outcomes')
     expect(decodeState('in=nonsense').in).toBeNull()
     expect(encodeState({ ...defaultState(), in: 'nonsense' })).toBe('view=list')
     // a guide example sets it (or clears it) like the scope

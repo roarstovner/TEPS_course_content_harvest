@@ -23,7 +23,11 @@ export const SECTIONS = [
   ['assessment', 'assessment', 'vurdering'],
   ['reading_list', 'reading', 'pensum'],
   ['practice', 'practice', 'praksis'],
+  // the subject matter: two sections searched as one (2026-12-15). Not
+  // `subject:` or `fag:`, which would read as the Subject (Fag) filter
+  ['content_outcomes', 'content_outcomes', 'innhold_læringsutbytte'],
 ]
+const COMBINED = { content_outcomes: ['course_content', 'learning_outcomes'] }
 const PREFIX = new Map()
 const SHORT = new Map()
 for (const [code, ...names] of SECTIONS) {
@@ -36,6 +40,9 @@ for (const [code, ...names] of SECTIONS) {
 export const sectionCode = (name) => PREFIX.get(String(name ?? '').toLowerCase()) ?? null
 /** The query name of a section code (`learning_outcomes` -> `outcomes`). */
 export const sectionName = (code) => SHORT.get(code) ?? null
+/** The sections of the plans a section code stands for: itself, or the two of
+ *  `content_outcomes`. */
+export const sectionParts = (code) => COMBINED[code] ?? [code]
 
 /**
  * A query searched in one section: the section's prefix on the whole query,
@@ -211,6 +218,15 @@ function termKey(t) {
     t.kind === 'regex' ? `/${t.value}/` : t.kind === 'quoted' ? `"${fold(t.value).replace(/\s+/g, ' ')}"` : fold(t.value)
   return t.section ? `${SHORT.get(t.section)}:${v}` : v
 }
+
+// can the node hold only where one of its terms matches (not through a NOT)?
+const needsMatch = (node) =>
+  node.type === 'term' || (node.type === 'and' ? node.children.some(needsMatch) : node.type === 'or' && node.children.every(needsMatch))
+
+/** Can the matching plans be told apart by the sections their matches are in
+ *  (search.js `matchPlaces`)? Not where a term names its section, nor where a
+ *  plan can match without any match in it (`-praksis`, `-a OR b`). */
+export const hasPlaces = ({ ast, terms }) => !!ast && !terms.some((t) => t.section) && needsMatch(ast)
 
 /**
  * Parse a query.

@@ -7,6 +7,7 @@
   // section search can see; not the search). Counts list their courses; while
   // a match test is on the list shows only matching courses, so then only the
   // matching counts are links (2026-12-11).
+  import { sectionParts } from '../search/parse.js'
   import { coverage, sectionCoverage } from '../data/trend.js'
   import { num, pct } from './format.js'
   import { local, reasonLabel, t } from './i18n.js'
@@ -35,6 +36,8 @@
   // plan_year_basis (data/codes.csv): label and tooltip
   const BASIS = { url: ['cov.url', 'cov.urlTitle'], current: ['cov.current', 'cov.currentTitle'] }
   const secName = (x) => local(x, 'label')
+  // the section, or sections, of the header's *in* control
+  const searched = (code) => sectionParts(f.in).includes(code)
 </script>
 
 <div class="trend">
@@ -70,7 +73,7 @@
         {#if bySection}
           <th class="num" title={t('cov.versionsTitle')}>{t('cov.versions')}</th>
           {#each meta.sections as x (x.code)}
-            <th class="num" class:cur={f.in === x.code} title="{secName(x)} ({x.query}:)">{secName(x)}</th>
+            <th class="num" class:cur={searched(x.code)} title="{secName(x)} ({x.query}:)">{secName(x)}</th>
           {/each}
         {:else}
           <th title={t('cov.planYearsTitle')}>{t('cov.planYears')}</th>
@@ -98,7 +101,7 @@
             <td class="num">{sc ? num(sc.plans) : ''}</td>
             {#each meta.sections as x (x.code)}
               {@const k = sc?.has.get(x.code) ?? 0}
-              <td class="num" class:cur={f.in === x.code} class:low={sc?.plans && k < sc.plans / 2}>
+              <td class="num" class:cur={searched(x.code)} class:low={sc?.plans && k < sc.plans / 2}>
                 {#if sc?.plans && queryOn}{pct(k, sc.plans)}{:else if sc?.plans}<button
                     class="link"
                     title="{t('cov.cellTitle', { k: num(k), n: num(sc.plans), s: secName(x).toLowerCase() })}. {t('x.list')}"
@@ -133,7 +136,7 @@
         {#if bySection}
           <th class="num">{secs ? num(secs.total.plans) : ''}</th>
           {#each meta.sections as x (x.code)}
-            <th class="num" class:cur={f.in === x.code}
+            <th class="num" class:cur={searched(x.code)}
               >{secs ? pct(secs.total.has.get(x.code) ?? 0, secs.total.plans) : ''}</th
             >
           {/each}
