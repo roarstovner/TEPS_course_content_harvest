@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser: a Clear link on the Years filter (#700)
 - Browser: every filter in the left panel starts folded (#699)
 - Browser: fold the 'Not harvested' note under the study type tree behind a one-line summary (#698)
 - Browser: search in content and learning outcomes together; show where in the plan the matches are (#694)
