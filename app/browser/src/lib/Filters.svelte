@@ -73,6 +73,7 @@
     <select aria-label={t('f.to')} value={state.y1 ?? model.yearMax} onchange={(e) => setYear('y1', e.currentTarget.value)}>
       {#each years as y (y)}<option value={y} disabled={y < (state.y0 ?? model.yearFrom)}>{y}</option>{/each}
     </select>
+    {#if state.y0 != null || state.y1 != null}<button class="link" onclick={() => (state.y0 = state.y1 = null)}>{t('f.clear')}</button>{/if}
   </div>
 </fieldset>
 {/if}

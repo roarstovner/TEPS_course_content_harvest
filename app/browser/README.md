@@ -590,7 +590,7 @@ work follows this section and the `frontend-design` skill.
   the site has both (the page checks for the other `meta.json`; a link
   reloads the page and keeps the filters and query; with no type ticked it
   writes no `st`, so the all-courses data arrive with every type ticked),
-  years, study type tree (`st` in the URL; empty means all in the
+  years (with *Clear* when narrowed), study type tree (`st` in the URL; empty means all in the
   teacher-ed data and is not written; in the all-courses data an empty
   selection is written as `st=`, and a URL without `st` ticks every type),
   institution, subject (DBH `subject_name`, its subject codes `subject_code`

@@ -234,7 +234,7 @@ fieldset { border: 0; padding: 0; margin: 0 0 14px; }
 legend { font-weight: 600; font-size: 13.5px; color: var(--fg); margin-bottom: 4px; display: flex; gap: 8px; align-items: baseline; }
 .check { display: flex; gap: 6px; align-items: baseline; font-size: 13px; line-height: 1.35; padding: 1px 0; cursor: pointer; }
 .check > span { flex: 1; overflow-wrap: break-word; hyphens: auto; min-width: 0; }
-.years { display: flex; gap: 6px; align-items: center; }
+.years { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; }
 .filter { margin: 0 0 10px; }
 .filter > summary { font-weight: 600; font-size: 13.5px; color: var(--fg); cursor: pointer; padding: 2px 0; }
 .badge { background: var(--accent); color: var(--on-accent); border-radius: 8px; padding: 0 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
