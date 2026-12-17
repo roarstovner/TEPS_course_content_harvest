@@ -73,8 +73,9 @@ frame and change with every harvest of other courses). *Consequence:* on
 2026-10-16 the raw store held only teacher-ed offerings (41 025), so
 both frames held the same data, and the teacher-ed files were byte for
 byte those of release data-2026-10-16 (retired on 2026-11-04, see “No
-release until coding starts”). The browser and these notes use the
-teacher-ed frame, the data notes all courses; a release holds both
+release until coding starts”). These notes use the teacher-ed frame, the
+data notes all courses, and so does the browser since 2026-12-17 (the
+teacher-ed frame is a choice of study types there); a release holds both
 (since 2026-11-20, see “Study type of an offering”). *Since:*
 2026-10-16.
 
@@ -467,6 +468,22 @@ Its pilot and full harvest wait for the pilot audits (below).
 academic year, which gives a second-year course the plan of the cohort
 that takes it a year later); leaving the PDFs out, which would leave
 every master’s course without a plan. *Since:* 2026-11-20.
+
+**Høyskolen for yrkesfag (DBH code 1413) joins the frame, with the plans
+in force only.** Configured on 2026-12-07 as `hfy`, after a probe of the
+DBH institutions not yet harvested (user decision 2026-12-07). *Why:* it
+adds a vocational college’s two bachelor programmes (construction-site
+management; technical building installations), whose course plans are
+public, written out under their DBH codes in the programmes’ study plans
+(PDFs), as LDH’s. *Consequence:* the site shows only the study plans in
+force, so HfY is harvested once in every academic year as the other
+current-plan sites, and its offerings before 2026/27 (DBH has HfY from
+2020) have no plan; every offering of a code takes the plan its code has
+in the PDFs (LDH’s strategy with an index of its own, without cohorts).
+In the PDFs of 2026-12-07, 23 of DBH’s 30 codes of 2026 have a plan
+(none for BPL2003-BPL2008 and ITB4001, which no PDF names). Its pilot
+and full harvest wait for the pilot audits (below). *Rejected:* none;
+the site has no earlier versions. *Since:* 2026-12-07.
 
 **Samas is excluded:** its website’s course codes do not match DBH, and
 the teacher education courses are described only in programme PDFs
@@ -2729,7 +2746,12 @@ a part-time course, “Det er ikke veiledet praksis i 7. semester. Se
 nærmere informasjon i programplan for … og Plan for praksis (1-7).”, and
 when it points to the Kompetanseguide, the emnebeskrivelse or emneplan
 for praksis, or nynorsk “elles eigen praksisplan”: the rule had missed
-these wordings at HiOF, NLA, Nord, UiS and USN); passed practice as a
+these wordings at HiOF, NLA, Nord, UiS and USN; since 2026-12-05 also
+when the “none” excepts the programme’s compulsory practice, which has
+plans of its own, Nord’s “Ingen praksis ut over obligatorisk praksis
+knyttet til 3. studieår i utdanningen”, the whole practice part of 15
+plans of the research-project courses PED2002 and PED2003, 2019-2026,
+left in on 2026-12-01 because it names practice); passed practice as a
 condition for the exam stays in coursework requirements. All courses,
 not only teacher education. *Why:* practice is central to teacher
 education and other professional programmes, and a study of it should
@@ -4016,3 +4038,50 @@ sentences, 84 the notice, 306 plans a pointer (62 practice sections, of
 a pointer only, go); Nord 24 plans (9 prerequisites sections go); UiA 21
 sentences move, UiT 29, and UiS’s “Kildehenvisning og KI” in 25 plans.
 No other institution’s sections change. *Since:* 2026-11-29.
+
+**UiS’s guidance on AI as study support is teaching methods, whole.**
+UiS’s pages for 2026 have a block “Bruk av KI som studiestøtte i
+studiearbeidet” (on English pages “Using AI to support learning and
+study activities”), mostly right after the working methods: how students
+may use AI to learn the subject, often closed by a sentence on assessed
+work (“All bruk av KI i vurdert arbeid skal følge emnets retningslinjer
+…”). The heading was not in the heading map, so its text was only in
+`course_plan`. Now the whole block is in teaching methods, with its
+heading as a line. *Why:* it is about the study work and stands with the
+working methods; the heading tells the guidance from the teaching
+itself. *Rejected:* assessment, which holds the rules for the use of AI
+in the exam (“Kildehenvisning og KI”, NMBU’s “Om bruk av KI”): the block
+is mostly not about the exam; splitting off the last sentence to
+assessment: it only points to the course’s rules or says that the use
+must be declared, and is worded for each course. *Consequence* (the
+plans of the build of 2026-12-02, all courses): 344 UiS plans, all of
+2026, gain the block in teaching methods (317 with the Norwegian
+heading, 27 with the English one); 30 of them had no teaching methods
+before: 3 that state none, and the 27 English pages, whose working
+methods come in with the next entry. Two plans whose block only forbids
+AI in the reflective part of the report (ENP300, PET695) follow the same
+rule. No plan in the teacher-ed frame has the block, and no other
+section or institution changes. *Since:* 2026-12-15, in the data from
+the next build.
+
+**UiS’s “Method of work” is teaching methods, and the AI rule under “Om
+KI:” and the nynorsk labels is assessment.** UiS’s English pages head
+the working methods “Method of work”, which was not in the heading map,
+so their text was in no section. The stock text on independent work,
+source use and AI in exams was moved from coursework to assessment only
+under “Kildehenvisning og KI” on web pages (2026-11-29); now also under
+“Om KI:”, “Kjeldehenvising og KI” and “Kjeldetilvising(ar) og KI”, and
+in UiS’s PDF plans. The label stays as a line. *Why:* the same text
+under another label belongs in the same section, and the spec puts rules
+for the use of AI in assessment. *Kept:* a requirement after the AI text
+stays in coursework (“Forberedelser og gjennomføring av praksis er
+obligatorisk.”, MGL1064). *Rejected:* moving the same stock text where
+it has no label (58 coursework sections of 2026, 8 in the teacher-ed
+frame): it stands between the rules for the coursework, and in 15 of
+them attendance rules follow it. *Consequence* (the plans of the build
+of 2026-12-02): 44 plans of 2026 get the text under “Method of work” in
+teaching methods, none in the teacher-ed frame, 17 of them without the
+AI guidance above; in 27 plans (24 in the teacher-ed frame) the AI text
+moves from coursework to assessment: 17 under “Om KI:”, 6 under the
+nynorsk labels, 4 PDF plans of 2025 under “Kildehenvisning og KI”.
+*Since:* 2026-12-15, in the data from the next build.

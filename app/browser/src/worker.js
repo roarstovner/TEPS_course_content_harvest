@@ -4,8 +4,8 @@
 // (search/text.js `FoldedText`). The sections' text is read on first need:
 // a section-based query, where the matches are, the Sections tab or margin of an opened plan, a
 // section download. Searches and word forms run in chunks, so that a newer
-// request supersedes an older one (search/chunks.js). Sharded data (the
-// all-courses data, data/shards.js) come a shard at a time: each `load` adds
+// request supersedes an older one (search/chunks.js). The data come
+// a shard (a study type, data/shards.js) at a time: each `load` adds
 // one, its plans not already loaded from another shard, and requests wait
 // for the shards asked for before them.
 //
@@ -66,8 +66,8 @@ async function readWithText(buf, col, wait = pause, slice = 10000) {
   return [rows, texts]
 }
 
-// add a shard (the data folder itself for unsharded data): its plans
-async function load({ base, version, dir = '' }) {
+// add a shard: its plans
+async function load({ base, version, dir }) {
   const progress = (file) => (loaded, total) => postMessage({ type: 'progress', file, loaded, total })
   const url = (f) => new URL(dir + f, base).href
   const buf = await fetchCached(url('plans.parquet'), version, progress('plans'))

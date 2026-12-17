@@ -53,7 +53,9 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
 - **One row per course.** A course (institution + course code) is the unit
   of the results list; its plan versions are grouped under it, with the years
   each was in force. A course matches when one of its versions in the
-  selected years matches.
+  selected years matches, and a version counts only when it was in force in a
+  course-year of the ticked study types (2026-12-17; before, a course of
+  another type in other years brought those years' plans along).
 - **Count course-years, never DBH rows.** DBH lists a course once per
   semester and programme (46,882 rows for 24,634 course-years in the
   teacher-ed frame). Trends are the share of course-years in force that have a
