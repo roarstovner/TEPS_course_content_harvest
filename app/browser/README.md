@@ -517,6 +517,10 @@ work follows this section and the `frontend-design` skill.
   slight radius and padding that reaches into the neighbouring space, so
   the text does not move; each term keeps its colour (`--m0` to `--m5`).
   Institution codes stay in capitals: they are acronyms, not labels.
+- **Tab icon** (`public/favicon.svg`, 2026-12-17): a scroll, parchment with a
+  heather outline, instead of Vite's default lightning bolt, which every such
+  app has. Compared at 16 px on light and dark tabs: a page icon looks like
+  any other document's tab.
 - **Hierarchy.** Show what the reader looks for first, in the most prominent
   place (a course's name before its codes). Show what a first visit needs
   (the search box) and fold the rest (options of AND and section) behind a
