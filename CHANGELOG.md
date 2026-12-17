@@ -107,6 +107,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Browser: one data set (all courses by study type); teacher education is a preset, not a data set loaded by default (#702)
 - Browser: a clear button in the search field; Esc keeps the query (#701)
 - Browser: a Clear link on the Years filter (#700)
 - Browser: every filter in the left panel starts folded (#699)
