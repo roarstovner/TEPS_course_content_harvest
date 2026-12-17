@@ -70,3 +70,28 @@ export function filterValues(courses, key) {
   if (key === 'cr') return CREDIT_BINS.map(([k]) => k).filter((k) => n.has(k)).concat(n.has('') ? [''] : [])
   return [...n.keys()].sort((a, b) => n.get(b) - n.get(a) || a.localeCompare(b, 'nb'))
 }
+
+/** The institutions not harvested (meta.uncovered) with DBH courses of
+ *  `types` (study types), each once: `current`, those with courses in
+ *  uncovered.year, with `types` ([type, courses that year], most first), most
+ *  courses first; `former`, the others, by the last year they had any. */
+export function uncoveredInstitutions(uncovered, types) {
+  const typeOf = new Map(types.map((t) => [t.code, t]))
+  const by = new Map()
+  for (const r of uncovered?.by_type ?? []) {
+    if (!typeOf.has(r.study_type)) continue
+    let i = by.get(r.institution_code)
+    if (!i) by.set(r.institution_code, (i = { code: r.institution_code, name: r.institution_name, types: [], n: 0, last: 0 }))
+    if (r.courses_current > 0) {
+      i.types.push([typeOf.get(r.study_type), r.courses_current])
+      i.n += r.courses_current
+    }
+    i.last = Math.max(i.last, r.year_last ?? 0)
+  }
+  const all = [...by.values()]
+  for (const i of all) i.types.sort((a, b) => b[1] - a[1])
+  return {
+    current: all.filter((i) => i.n).sort((a, b) => b.n - a.n),
+    former: all.filter((i) => !i.n).sort((a, b) => b.last - a.last || a.name.localeCompare(b.name)),
+  }
+}

@@ -31,8 +31,8 @@ not harvested, and what each reason for a missing plan means. In short:
 - **Only what the sites hold** and **only the institutions harvested**:
   years without a plan are counted, not hidden (see
   [What the Numbers Mean](#what-the-numbers-mean)); *About the data* lists
-  the institutions not harvested, and with study types ticked a note under
-  the study type tree names them per type.
+  the institutions not harvested, and with study types ticked a line under
+  the study type tree counts them; click it for their names.
 - **Two data sets.** *Teacher education* (the default) is the
   teacher-education frame. *All courses* (on *About the data*, or the links
   at the top of the filters) holds every harvested course, too much to load

@@ -7,6 +7,7 @@
   // years are found, those not harvested, what the no-plan reasons mean, and
   // links. Coverage per selection stays in the browser (Institutions, Trend).
   import { fetchMeta } from '../data/load.js'
+  import { uncoveredInstitutions } from '../data/filters.js'
   import { DATASETS } from '../data/shards.js'
   import { DATA, defaultState, encodeState } from '../data/url.js'
   import { coverage, trend } from '../data/trend.js'
@@ -65,29 +66,8 @@
     for (const i of meta.institutions) (by.get(i.plan_year_basis) ?? by.set(i.plan_year_basis, []).get(i.plan_year_basis)).push(i)
     return [...by].sort(([a], [b]) => (a in BASIS ? 0 : 1) - (b in BASIS ? 0 : 1))
   })
-  // institutions not harvested with DBH courses of this data's study types:
-  // those with courses in the current year, by their courses per type; the
-  // former ones by name and last year
-  const typeOf = $derived(new Map(meta.study_types.filter((x) => x.courses).map((x) => [x.code, x])))
-  const missing = $derived.by(() => {
-    const by = new Map()
-    for (const r of meta.uncovered?.by_type ?? []) {
-      if (!typeOf.has(r.study_type)) continue
-      let i = by.get(r.institution_code)
-      if (!i) by.set(r.institution_code, (i = { code: r.institution_code, name: r.institution_name, types: [], n: 0, last: 0 }))
-      if (r.courses_current > 0) {
-        i.types.push([typeOf.get(r.study_type), r.courses_current])
-        i.n += r.courses_current
-      }
-      i.last = Math.max(i.last, r.year_last ?? 0)
-    }
-    const all = [...by.values()]
-    for (const i of all) i.types.sort((a, b) => b[1] - a[1])
-    return {
-      current: all.filter((i) => i.n).sort((a, b) => b.n - a.n),
-      former: all.filter((i) => !i.n).sort((a, b) => b.last - a.last || a.name.localeCompare(b.name)),
-    }
-  })
+  // institutions not harvested with DBH courses of this data's study types
+  const missing = $derived(uncoveredInstitutions(meta.uncovered, meta.study_types.filter((x) => x.courses)))
   const y = $derived(meta.uncovered?.year)
 
   const DOCS = [

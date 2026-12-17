@@ -255,7 +255,8 @@ legend { font-weight: 600; font-size: 13.5px; color: var(--fg); margin-bottom: 4
 .bigload { border: 1px solid var(--warn); border-radius: 4px; padding: 6px 8px; margin-bottom: 8px; font-size: 13px; }
 .bigload p { margin: 0 0 4px; }
 .uncovered { font-size: 13px; color: var(--fg-2); margin-top: 6px; }
-.uncovered p { margin: 0 0 2px; }
+.uncovered summary { cursor: pointer; }
+.uncovered p { margin: 4px 0 2px; }
 .uncovered ul { margin: 0; padding-left: 14px; }
 .tree ul { padding-left: 16px; }
 .tree .group { display: flex; align-items: baseline; }

@@ -4,9 +4,9 @@
   // other filters and the coverage of its course-years. A course-year belongs
   // to a type when DBH lists it under a programme of that type that year.
   // Types without courses in this data are greyed and folded in their group.
-  // Below the tree, per ticked type, the institutions with DBH courses of the
-  // type that are not harvested (meta.uncovered): those with courses in the
-  // current year first, former ones folded. In sharded data (all courses) a
+  // Below the tree, one line on the institutions with DBH courses of the ticked
+  // types that are not harvested (meta.uncovered); a click lists them, those
+  // with courses in the current year first. In sharded data (all courses) a
   // type's courses are loaded when it is ticked: until then it shows the
   // courses of the whole data (meta) and the size of its shard. A selection
   // past a size step (`held`, App.svelte) waits above the tree for "load
@@ -15,6 +15,7 @@
   // selection. While held with nothing loaded, a click picks only the type or
   // group clicked ("undo" clears; shards.js clickTypes).
   import { untrack } from 'svelte'
+  import { uncoveredInstitutions } from '../data/filters.js'
   import { mb, num, pct, soft } from './format.js'
   import { local, other, t as tr } from './i18n.js'
   import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR, clickTypes } from '../data/shards.js'
@@ -56,19 +57,8 @@
     return s
   }
   const ticked = (g) => g.items.filter((t) => selected.includes(t.code)).length
-  // per ticked type with uncovered institutions: those with courses in
-  // uncovered.year (current) and the former ones
-  let openFormer = $state(new Set())
-  const missing = $derived.by(() => {
-    const rows = uncovered?.by_type ?? []
-    return types
-      .filter((t) => selected.includes(t.code))
-      .map((t) => {
-        const r = rows.filter((x) => x.study_type === t.code)
-        return { type: t, current: r.filter((x) => x.courses_current > 0), former: r.filter((x) => !x.courses_current) }
-      })
-      .filter((m) => m.current.length || m.former.length)
-  })
+  // institutions not harvested with courses of the ticked types
+  const missing = $derived(uncoveredInstitutions(uncovered, types.filter((t) => selected.includes(t.code))))
   const indeterminate = (n) => (el) => {
     el.indeterminate = n
   }
@@ -159,35 +149,31 @@
       <li><small>{tr('st.none')}</small></li>
     {/each}
   </ul>
+  <!-- one line, the list folded: it was longer than the filters (2026-12-17) -->
   {#if selected.length && uncovered}
     {@const y = uncovered.year}
-    <div class="uncovered" role="note" aria-label={tr('st.uncAria')}>
-      {#if missing.length}
-        <p>{tr('st.unc', { y })}</p>
-        <ul>
-          {#each missing as m (m.type.code)}
-            {@const fOpen = openFormer.has(m.type.code)}
-            <li>
-              <span title="{other(m.type, 'name')} ({m.type.code})">{local(m.type, 'name')}:</span>
-              {#each m.current as r, i (r.institution_code)}{i ? '; ' : ' '}{tr('st.uncInst', { name: r.institution_name, n: num(r.courses_current), y })}{:else}{' '}{tr('st.uncNone', { y })}{/each}
-              {#if m.former.length}
-                <br /><button class="link" aria-expanded={fOpen} onclick={() => (openFormer = flip(openFormer, m.type.code))}
-                  >{fOpen ? '▾' : '▸'} {tr('st.uncFormer', { n: m.former.length, y })}</button
-                >
-                {#if fOpen}
-                  <ul>
-                    {#each m.former as r (r.institution_code)}
-                      <li>{tr('st.uncFormerInst', { name: r.institution_name, n: num(r.courses), last: r.year_last })}</li>
-                    {/each}
-                  </ul>
-                {/if}
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {:else}
-        <p>{tr('st.uncAll')}</p>
-      {/if}
-    </div>
+    {@const n = missing.current.length}
+    {@const f = missing.former.length}
+    {#if n || f}
+      <details class="uncovered">
+        <summary>{n ? tr(n === 1 ? 'st.unc1' : 'st.unc', { n, y }) : tr(f === 1 ? 'st.uncOnlyFormer1' : 'st.uncOnlyFormer', { n: f, y })}</summary>
+        {#if n}
+          <p>{tr('st.uncIntro', { y })}</p>
+          <ul>
+            {#each missing.current as i (i.code)}
+              <li>{i.name}: {#each i.types as [t, c], k (t.code)}{k ? ' · ' : ''}<span title={t.code}>{local(t, 'name')}</span> {num(c)}{/each}</li>
+            {/each}
+          </ul>
+        {/if}
+        {#if f}
+          <details class="former" open={!n}>
+            <summary>{tr('st.uncFormer', { n: f, y })}</summary>
+            <p>{missing.former.map((i) => tr('ab.uncFormerInst', { name: i.name, last: i.last })).join(', ')}</p>
+          </details>
+        {/if}
+      </details>
+    {:else}
+      <p class="uncovered">{tr('st.uncAll')}</p>
+    {/if}
   {/if}
 </details>

@@ -73,13 +73,15 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   teacher-ed frame.
 - **Say which institutions a study type leaves out** (2026-11-27, so that a
   filter's coverage is honest: law without Høyskolen Kristiania is not all
-  law). Under the study type tree, per ticked type, the institutions with
-  DBH courses of the type that are not harvested (no raw files: no config,
-  or a former institution's own code), from the whole DBH input, not the
-  frame: those with courses in the current year (DBH's last) by name and
-  number of courses, the former ones folded, with their courses of all
-  years and their last year. Not per selected year range: the note says
-  what the data cannot hold, not what the filter shows.
+  law). Under the study type tree, one line with the number of institutions
+  with DBH courses of the ticked types that are not harvested (no raw files:
+  no config, or a former institution's own code), from the whole DBH input,
+  not the frame. A click lists each institution once: those with courses in
+  the current year (DBH's last) with their courses per ticked type, then the
+  former ones with their last year. Until 2026-12-17 the list stood open,
+  per ticked type, and with every type ticked it was longer than the
+  filters. Not per selected year range: the note says what the data cannot
+  hold, not what the filter shows.
 - **All courses in shards by study type** (2026-11-27, so that every
   profession and discipline can be read and downloaded like the teacher-ed
   frame). The all frame (97,878 courses, 225,294 plan versions, 950 million
@@ -619,8 +621,8 @@ work follows this section and the `frontend-design` skill.
   sharded data a type not loaded shows, in italics, its courses in the whole
   data and the size of its shard, and a large selection waits above the
   tree for confirmation (Loading). Below
-  the tree, with types ticked, the institutions not harvested that have
-  courses of them (Decisions, "Say which institutions a study type leaves
+  the tree, with types ticked, one line on the institutions not harvested
+  that have courses of them, which unfolds to the list (Decisions, "Say which institutions a study type leaves
   out").
 - **Headings** (2026-12-11): the app's name is the only `h1`, each view's
   and page's name an `h2` (the guide in Help is shifted one level down, its

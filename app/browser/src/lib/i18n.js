@@ -355,15 +355,27 @@ const D = {
   'st.bigUndo': ['Undo', 'Angre'],
   'st.bigFirst': ['Or click a study type below to load only that one.', 'Eller klikk en studietype nedenfor for å laste bare den.'],
   'st.bigPick': ['Pick study types yourself', 'Velg studietyper selv'],
-  'st.uncAria': ['Institutions not harvested', 'Institusjoner som ikke er høstet'],
   'st.unc': [
-    'Not harvested: institutions that DBH lists with courses of the ticked study types, and their courses in {y}',
-    'Ikke høstet: institusjoner som DBH har registrert med emner av de avkryssede studietypene, og emnene deres i {y}',
+    '{n} institutions with courses of these study types in {y} are not harvested.',
+    '{n} institusjoner med emner av disse studietypene i {y} er ikke høstet.',
   ],
-  'st.uncInst': ['{name} ({n} courses)', '{name} ({n} emner)'],
-  'st.uncNone': ['none with courses in {y}', 'ingen med emner i {y}'],
+  'st.unc1': [
+    '1 institution with courses of these study types in {y} is not harvested.',
+    '1 institusjon med emner av disse studietypene i {y} er ikke høstet.',
+  ],
+  'st.uncOnlyFormer': [
+    'All institutions with courses of these study types in {y} are harvested, but not {n} former ones.',
+    'Alle institusjoner med emner av disse studietypene i {y} er høstet, men ikke {n} tidligere.',
+  ],
+  'st.uncOnlyFormer1': [
+    'All institutions with courses of these study types in {y} are harvested, but not 1 former one.',
+    'Alle institusjoner med emner av disse studietypene i {y} er høstet, men ikke 1 tidligere.',
+  ],
+  'st.uncIntro': [
+    'DBH lists their courses, but their course plans are not in this data. Courses in {y} by ticked study type:',
+    'DBH har registrert emnene deres, men emneplanene er ikke i disse dataene. Emner i {y} etter avkrysset studietype:',
+  ],
   'st.uncFormer': ['{n} former, without courses in {y}', '{n} tidligere, uten emner i {y}'],
-  'st.uncFormerInst': ['{name}: {n} courses, last in {last}', '{name}: {n} emner, sist i {last}'],
   'st.uncAll': [
     'Every institution with courses of the ticked study types is harvested.',
     'Alle institusjoner med emner av de avkryssede studietypene er høstet.',
