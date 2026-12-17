@@ -37,7 +37,7 @@ not harvested, and what each reason for a missing plan means. In short:
   teacher-education frame. *All courses* (on *About the data*, or the links
   at the top of the filters) holds every harvested course, too much to load
   at once: until you pick, the list shows the study types with their sizes;
-  click one, or tick several in the tree, and their courses and plans are
+  click one, or tick several under *Study type* on the left, and their courses and plans are
   loaded. Beside each type in the tree are its courses and its coverage
   (before it is loaded: its download size). Searches, views and downloads
   cover the study types loaded. A

@@ -608,6 +608,11 @@ work follows this section and the `frontend-design` skill.
   Trend's lines and the counts line show the share of plans that have it.
   The Institutions view's coverage counts plans, not matches, and is unchanged by it. Each value shows
   the courses matching the query and every other filter (its own ignored).
+  Every filter starts folded, in both data sets and also with values ticked
+  in the link: a badge beside its name counts them (2026-12-17, so that the
+  pane is an overview; Study type and Institution stood open before, and all
+  courses, which arrive with every type ticked, unfolded the whole tree).
+  Inside, only a group with some of its study types ticked is open.
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
   the courses and the coverage of its course-years (headed above the tree,

@@ -153,8 +153,8 @@ const D = {
   // all courses with nothing loaded: the study types to choose from, in the middle pane
   'pick.title': ['All courses: pick the study types you want', 'Alle emner: velg studietypene du vil se'],
   'pick.intro': [
-    'Click a study type to load its courses and plans, or tick several in the list on the left. There are {c} courses in {n} study types, {mb} in all.',
-    'Klikk på en studietype for å laste inn emnene og planene, eller kryss av for flere i listen til venstre. Det er {c} emner i {n} studietyper, {mb} til sammen.',
+    'Click a study type to load its courses and plans, or tick several under Study type on the left. There are {c} courses in {n} study types, {mb} in all.',
+    'Klikk på en studietype for å laste inn emnene og planene, eller kryss av for flere under Studietype til venstre. Det er {c} emner i {n} studietyper, {mb} til sammen.',
   ],
   'pick.all': ['Load every study type', 'Last alle studietyper'],
   'pick.allNote': [
@@ -353,7 +353,7 @@ const D = {
   ],
   'st.bigLoad': ['Load anyway', 'Last likevel'],
   'st.bigUndo': ['Undo', 'Angre'],
-  'st.bigFirst': ['Or click a study type below to load only that one.', 'Eller klikk en studietype nedenfor for å laste bare den.'],
+  'st.bigFirst': ['Or open Study type below and click one to load only that.', 'Eller åpne Studietype nedenfor og klikk på én for å laste bare den.'],
   'st.bigPick': ['Pick study types yourself', 'Velg studietyper selv'],
   'st.unc': [
     '{n} institutions with courses of these study types in {y} are not harvested.',

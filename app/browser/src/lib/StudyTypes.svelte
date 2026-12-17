@@ -25,9 +25,16 @@
   const allBytes = $derived((shards ?? []).reduce((a, x) => a + (x.bytes ?? 0), 0))
 
   let text = $state('')
-  // open groups: those with a ticked type, else the first
+  // folded at start, as every filter (2026-12-17)
+  let isOpen = $state(false)
+  // open groups: those with only some types ticked, which their box cannot
+  // show (all courses arrive with every type ticked: none)
   let open = $state(
-    untrack(() => new Set(types.filter((t) => selected.includes(t.code)).map((t) => t.group).concat(selected.length ? [] : [types[0]?.group]))),
+    untrack(() => {
+      const on = (t) => selected.includes(t.code)
+      const some = types.filter((t) => t.courses && on(t)).map((t) => t.group)
+      return new Set(some.filter((g) => types.some((t) => t.group === g && t.courses && !on(t))))
+    }),
   )
   let openAbsent = $state(new Set())
 
@@ -72,11 +79,11 @@
     <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}{#if first}{' '}{tr('st.bigFirst')}{/if}</p>
     <div class="presets">
       <button onclick={onaccept}>{tr('st.bigLoad')}</button>
-      <button onclick={onundo} title={first ? undefined : codes}>{tr(first ? 'st.bigPick' : 'st.bigUndo')}</button>
+      <button onclick={() => { if (first) isOpen = true; onundo() }} title={first ? undefined : codes}>{tr(first ? 'st.bigPick' : 'st.bigUndo')}</button>
     </div>
   </div>
 {/if}
-<details class="filter" open>
+<details class="filter" bind:open={isOpen}>
   <summary>{tr('st.title')} {#if selected.length}<span class="badge">{selected.length}</span>{/if}</summary>
   <div class="presets">
     <button class="link" onclick={() => (selected = [...te])} title={te.join(', ')}>{tr('st.te')}</button>

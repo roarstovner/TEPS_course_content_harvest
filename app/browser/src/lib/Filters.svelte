@@ -78,7 +78,7 @@
 {/if}
 
 <StudyTypes types={meta.study_types} bind:selected={state.st} counts={facets.st} uncovered={meta.uncovered} shards={meta.shards} {loaded} {held} {onaccept} {onundo} />
-<CheckList title={t('f.inst')} items={institutions} bind:selected={state.inst} counts={facets.inst} open />
+<CheckList title={t('f.inst')} items={institutions} bind:selected={state.inst} counts={facets.inst} />
 <CheckList title={t('f.subj')} items={subjects} bind:selected={state.subj} counts={facets.subj} />
 <CheckList title={t('f.nus')} items={nus} bind:selected={state.nus} counts={facets.nus} />
 <CheckList title={t('f.lvl')} items={levels} bind:selected={state.lvl} counts={facets.lvl} />

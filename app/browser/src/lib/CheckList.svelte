@@ -1,17 +1,16 @@
 <script>
   // A collapsible filter of checkboxes, each with the courses matching the
   // query and the other filters (`counts`, value -> n), and a filter box for
-  // long lists. Open at first when a value is ticked or `open` is set. Items
-  // with a `group` (and `groupLabel`, `groupTitle`) are shown as a tree: a
+  // long lists. Folded at start, also with ticked values (the badge counts
+  // them; 2026-12-17). Items with a `group` (and `groupLabel`, `groupTitle`) are shown as a tree: a
   // group's box ticks all its items, its count is theirs summed (one value
   // per course); items without one follow the groups.
   import { untrack } from 'svelte'
   import { num } from './format.js'
   import { t } from './i18n.js'
 
-  let { title, items, selected = $bindable(), counts, note = '', open = false } = $props()
+  let { title, items, selected = $bindable(), counts, note = '' } = $props()
 
-  let isOpen = $state(untrack(() => open || selected.length > 0))
   let text = $state('')
   const shown = $derived(text ? items.filter((i) => i.label.toLowerCase().includes(text.trim().toLowerCase())) : items)
   const toggle = (vs, on) => (selected = on ? [...new Set([...selected, ...vs])] : selected.filter((x) => !vs.includes(x)))
@@ -48,7 +47,7 @@
   </label>
 {/snippet}
 
-<details class="filter" bind:open={isOpen}>
+<details class="filter">
   <summary>
     {title}
     {#if selected.length}<span class="badge">{selected.length}</span>{/if}
