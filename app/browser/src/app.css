@@ -182,7 +182,13 @@ kbd { font: 12px var(--mono); border: 1px solid var(--line); border-radius: 3px;
 .header > .fail { margin: 6px 0 0; }
 .fail .retry { padding: 0 8px; font-size: 13px; margin-left: 4px; color: var(--fg); }
 .searchrow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
-.searchrow input[type='search'] { flex: 1; min-width: min(320px, 100%); padding: 6px 10px; font-size: 15px; }
+/* the search field with its clear button (SearchBox.svelte) */
+.qbox { position: relative; display: flex; flex: 1; min-width: min(320px, 100%); }
+.qbox input { flex: 1; min-width: 0; }
+.qbox input::-webkit-search-cancel-button { display: none; }
+.qclear { position: absolute; inset: 1px 1px 1px auto; width: 34px; border: 0; border-radius: 4px; background: none; color: var(--fg-2); font-size: 13px; cursor: pointer; }
+.qclear:hover { color: var(--fg); }
+.searchrow input[type='search'] { padding: 6px 36px 6px 10px; font-size: 15px; }
 .searchrow input[aria-invalid='true'] { border-color: var(--error); }
 .dlbutton { border: 1px solid var(--ctl); background: var(--bg); border-radius: 4px; padding: 4px 12px; cursor: pointer; }
 .dlbutton:hover:not(:disabled) { border-color: var(--fg-2); }
@@ -482,8 +488,9 @@ del { background: var(--del); text-decoration: line-through; text-decoration-col
 .home h2 { font: 500 clamp(26px, 3.4vw, 36px)/1.2 var(--serif); margin: 0 0 8px; letter-spacing: -0.005em; }
 .home .lead { font-size: 15.5px; color: var(--fg-2); margin: 0 0 18px; max-width: 62ch; }
 .homesearch { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
-.homesearch input { flex: 1; min-width: min(320px, 100%); padding: 10px 14px; font-size: 16.5px; background: var(--band-field); color: var(--band-field-fg); border-color: var(--band-ctl); border-radius: 6px; }
-.homesearch input::placeholder { color: var(--band-field-fg-2); }
+.homesearch input { padding: 10px 38px 10px 14px; font-size: 16.5px; background: var(--band-field); color: var(--band-field-fg); border-color: var(--band-ctl); border-radius: 6px; }
+.homesearch input::placeholder, .homesearch .qclear { color: var(--band-field-fg-2); }
+.homesearch .qclear:hover { color: var(--band-field-fg); }
 .homesearch .primary { padding: 9px 20px; border-radius: 6px; font-size: 15px; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
 .pill { display: inline-block; border: 1px solid var(--ctl); border-radius: 999px; padding: 2px 12px; font-size: 13.5px; color: var(--fg); text-decoration: none; background: none; cursor: pointer; }

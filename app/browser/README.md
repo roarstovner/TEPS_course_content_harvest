@@ -537,7 +537,8 @@ work follows this section and the `frontend-design` skill.
   *Help* (`nav`, links with `aria-current`; Decisions, "Four pages in the
   header"), and at the right the language and the switch between light and
   dark (Look and Voice). Below it, on the views of Search only: the search
-  box, *Search options* and *Download* (the main action, filled). *Search
+  box (`SearchBox`, also on the front page: a ✕ while it has text clears the
+  query only and keeps the focus in the field; 2026-12-17), *Search options* and *Download* (the main action, filled). *Search
   options* folds the scope of AND and the section searched (*in*, a select
   of the sections, with *content and learning outcomes* together first; in
   the URL as `in=outcomes`, `in=content_outcomes`; above, Query Syntax): a
@@ -959,8 +960,8 @@ maps, folded strings and quoting that a small parser would get wrong.
   in the filters (the page sends their keys).
 - `src/App.svelte`: loading, state, URL, keyboard, the panes, the UI
   language (the page re-renders under `{#key lang}` when it changes).
-- `src/lib/`: components: `Header` (the pages, search box, search options,
-  counts), `WordForms` (a line per term, its forms folded), `MatchPlaces`
+- `src/lib/`: components: `Header` (the pages, search options,
+  counts), `SearchBox` (the search field with its clear button), `WordForms` (a line per term, its forms folded), `MatchPlaces`
   (where in the plans the matches are, on request),
   `Filters` (with `StudyTypes`, the study type tree, and `CheckList`, a
   collapsible checkbox filter with counts),

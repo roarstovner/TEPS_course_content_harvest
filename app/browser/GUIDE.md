@@ -55,7 +55,8 @@ not harvested, and what each reason for a missing plan means. In short:
 
 ## Searching
 
-Type in the search box (`/` jumps there). Case never matters, æ, ø and å
+Type in the search box (`/` jumps there, ✕ clears it and keeps your
+filters). Case never matters, æ, ø and å
 included. Terms separated by spaces must all match (AND).
 
 | Query | Finds |

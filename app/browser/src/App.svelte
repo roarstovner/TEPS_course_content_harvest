@@ -358,7 +358,12 @@
     if (keysOpen || downloadOpen || (el instanceof Element && el.closest('dialog'))) return
     const typing = el instanceof HTMLElement && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
     if (e.key === 'Escape') {
-      if (typing) el.blur()
+      if (typing) {
+        // Chromium empties a search field on Esc, here without the app
+        // noticing: the results kept the query (2026-12-17)
+        if (el.type === 'search') e.preventDefault()
+        el.blur()
+      }
       else if (s.view === 'help') toggleHelp()
       else if (s.course) close()
       return

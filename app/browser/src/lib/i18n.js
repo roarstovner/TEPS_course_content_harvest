@@ -172,6 +172,7 @@ const D = {
 
   // header
   'h.search': ['Search', 'Søk'],
+  'h.clear': ['Clear the search', 'Tøm søket'],
   'h.placeholder': ['Search the course plans, e.g. fremmedspråk* morsmål*  (key: /)', 'Søk i emneplanene, f.eks. fremmedspråk* morsmål*  (tast: /)'],
   'h.scope': ['all terms in the same', 'alle termer i samme'],
   // the scope of AND and the section searched, folded behind a button that says what is set (2026-12-14)

@@ -6,6 +6,7 @@
   // render at once; the facts take their reserved space when the data are in.
   // Its links are real links carrying the current state.
   import { untrack } from 'svelte'
+  import SearchBox from './SearchBox.svelte'
   import { applyExample, defaultState, encodeState } from '../data/url.js'
   import { trend } from '../data/trend.js'
   import { num, pct } from './format.js'
@@ -70,7 +71,7 @@
         <h2>{t('home.title')}</h2>
         <p class="lead">{t('home.lead')}</p>
         <form class="homesearch" role="search" onsubmit={search}>
-          <input bind:this={input} bind:value={text} type="search" placeholder={t('home.placeholder')} aria-label={t('h.search')} spellcheck="false" autocomplete="off" />
+          <SearchBox bind:value={text} bind:input placeholder={t('home.placeholder')} />
           <button type="submit" class="dlbutton primary">{t('h.search')}</button>
           <a href={url({ ...s, view: 'list' })} onclick={go({ view: 'list' })}>{t('ab.browse')}</a>
         </form>

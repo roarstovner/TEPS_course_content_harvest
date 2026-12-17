@@ -6,6 +6,7 @@
   // folded), Download, the word forms, the counts line and, on request, where
   // in the plans the matches are.
   import MatchPlaces from './MatchPlaces.svelte'
+  import SearchBox from './SearchBox.svelte'
   import ThemeSwitch from './ThemeSwitch.svelte'
   import WordForms from './WordForms.svelte'
   import { mb, num, pct } from './format.js'
@@ -117,17 +118,7 @@
     {#if error}<p class="fail" role="alert" title={error}>{t('c.failed')} {@render retry()}</p>{/if}
   {:else}
     <div class="searchrow">
-      <input
-        bind:this={input}
-        bind:value={st.q}
-        type="search"
-        placeholder={t('h.placeholder')}
-        aria-label={t('h.search')}
-        aria-invalid={!!err}
-        aria-describedby={err ? 'qerror' : undefined}
-        spellcheck="false"
-        autocomplete="off"
-      />
+      <SearchBox bind:value={st.q} bind:input placeholder={t('h.placeholder')} aria-invalid={!!err} aria-describedby={err ? 'qerror' : undefined} />
       <button
         bind:this={optsBtn}
         type="button"
