@@ -23,7 +23,7 @@
     worker,
     searching,
     counts,
-    nothing, // sharded data, no study type loaded
+    nothing, // no study type ticked or loaded
     latest,
     queryOn,
     waiting,
@@ -160,7 +160,7 @@
       </div>
     {/if}
 
-    {#if queryOn && result?.forms.length}
+    {#if queryOn && !nothing && result?.forms.length}
       <WordForms forms={result.forms} excl={st.excl} ontoggle={toggleForm} />
     {/if}
 

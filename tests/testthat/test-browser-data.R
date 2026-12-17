@@ -40,7 +40,7 @@ browser_fixture <- function() {
   gaps <- tibble::tibble(institution = "x", course_code = c("A", "B", "B"), year = c(2025L, 2024L, 2025L),
                          has_plan = c(FALSE, TRUE, TRUE), reason = c("404", "plan", "plan"))
   list(plans = plans, sections = sections, offerings = offerings, sources = sources,
-       types = types, gaps = gaps, version = "test 1", frame = "teacher_ed")
+       types = types, gaps = gaps, version = "test 1", frame = "all")
 }
 
 test_that("browser_tables() follows the data contract", {
@@ -164,8 +164,8 @@ test_that("write_browser_data() writes no raw text and stops on personal data", 
   out <- withr::local_tempdir()
   tb <- do.call(browser_tables, browser_fixture())
   paths <- write_browser_data(tb, out)
-  expect_setequal(basename(paths), c("meta.json", paste0(c("courses", "course_years", "programmes",
-                                                           "plans", "sections"), ".parquet")))
+  expect_setequal(unique(basename(paths)), c("meta.json", paste0(c("courses", "course_years", "programmes",
+                                                                   "plans", "sections"), ".parquet")))
   cols <- unlist(lapply(grep("parquet$", paths, value = TRUE), function(p) names(arrow::read_parquet(p))))
   expect_false(any(c("extracted_text", "html", "course_plan_normalized") %in% cols))
   expect_equal(jsonlite::read_json(file.path(out, "meta.json"))$version, "test 1")
@@ -176,7 +176,7 @@ test_that("write_browser_data() writes no raw text and stops on personal data", 
   expect_false(dir.exists(out2))
 })
 
-test_that("the sharded data put each course whole into the shard of every study type it has", {
+test_that("the shards put each course whole into the shard of every study type it has", {
   fx <- browser_fixture()
   # C: a course whose programme has no study type
   c_row <- fx$offerings[fx$offerings$course_code == "A", ]
@@ -208,7 +208,7 @@ test_that("the sharded data put each course whole into the shard of every study 
 
   out <- withr::local_tempdir()
   dir.create(file.path(out, "st", "gone"), recursive = TRUE)   # a shard of an earlier build
-  paths <- write_browser_data(tb, out, shards = TRUE)
+  paths <- write_browser_data(tb, out)
   expect_false(dir.exists(file.path(out, "st", "gone")))
   expect_false(file.exists(file.path(out, "plans.parquet")))  # only meta.json at the top
   expect_true(file.exists(file.path(out, "st", "lektor", "sections.parquet")))
@@ -217,4 +217,17 @@ test_that("the sharded data put each course whole into the shard of every study 
   expect_named(meta$shards, c("code", "dir", "courses", "plans", "bytes"))
   expect_equal(meta$shards$bytes[2], sum(file.size(file.path(out, "st", "lektor",
                                                                paste0(names(sh$shards[[2]]), ".parquet")))))
+})
+
+test_that("meta has the coverage by year from the first year with a plan, and the reasons without one", {
+  fx <- browser_fixture()
+  old <- fx$offerings[fx$offerings$course_code == "A", ]   # A in 2020, before any plan
+  old$year <- 2020L
+  old$course_id <- "x_A_2020_3_P1"
+  fx$offerings <- dplyr::bind_rows(fx$offerings, old)
+  meta <- do.call(browser_tables, fx)$meta
+  expect_equal(meta$coverage$year, 2024:2025)
+  expect_equal(meta$coverage$course_years, c(1L, 2L))
+  expect_equal(meta$coverage$with_plan, c(1L, 1L))
+  expect_equal(as.list(meta$no_plan_reasons), list(reason = "404", course_years = 1L))
 })

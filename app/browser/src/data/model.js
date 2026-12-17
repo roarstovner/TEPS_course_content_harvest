@@ -110,7 +110,8 @@ export function planTest(matches, sec, planSections) {
  *   sections; null until loaded (the section filter waits for it)
  * @returns {{rows: {course, versions, hits: number}[], counts, instCounts: Map, facets}}
  *   rows: the matching courses in model order, `versions` the matching ones
- *   (query and sections) whose years overlap the filter (latest first), `hits`
+ *   (query and sections) whose years overlap the filter, with study types
+ *   ticked those in force in a course-year of the types (latest first), `hits`
  *   the hits in the latest of them; counts: courses, versions, courseYears (in
  *   the filter), withPlan, matching (course-years with a matching plan);
  *   facets: for each filter, value -> matching courses with every other filter
@@ -136,6 +137,7 @@ export function filterView(model, f, matches, planSections = null) {
     let withPlan = 0
     let matching = 0
     const types = new Map() // study type -> [course-years, with a plan] in the years
+    const inType = new Set() // the plans of the course-years in the ticked types
     for (const cy of c.years.values()) {
       if (cy.year < y0 || cy.year > y1) continue
       for (const t of cy.studyTypes) {
@@ -145,10 +147,11 @@ export function filterView(model, f, matches, planSections = null) {
       }
       if (st && ![...cy.studyTypes].some((t) => st.has(t))) continue
       n++
+      for (const k of cy.plans) inType.add(k)
       if (cy.plans.size) withPlan++
       if (planOk && [...cy.plans].some(planOk)) matching++
     }
-    const inYears = c.versions.filter((v) => overlaps(v, y0, y1) && (!matches || matches.has(v.key)))
+    const inYears = c.versions.filter((v) => overlaps(v, y0, y1) && (!st || inType.has(v.key)) && (!matches || matches.has(v.key)))
     const versions = sec ? inYears.filter((v) => planOk(v.key)) : inYears
     const hit = planOk ? versions.length > 0 : true
     if (n && hit) attrs.forEach((a, i) => (!fails.length || fails[0] === a) && add(facets[a.k], vals[i]))

@@ -150,12 +150,13 @@ const D = {
   'app.loading': ['Loading the courses…', 'Laster inn emnene…'],
   'x.show': ['Show', 'Vis'],
   'x.list': ['List these courses', 'Vis disse emnene i listen'],
-  // all courses with nothing loaded: the study types to choose from, in the middle pane
-  'pick.title': ['All courses: pick the study types you want', 'Alle emner: velg studietypene du vil se'],
+  // no study type ticked: the study types to choose from, in the middle pane
+  'pick.title': ['Pick the study types you want to search and read', 'Velg studietypene du vil søke i og lese'],
   'pick.intro': [
-    'Click a study type to load its courses and plans, or tick several under Study type on the left. There are {c} courses in {n} study types, {mb} in all.',
-    'Klikk på en studietype for å laste inn emnene og planene, eller kryss av for flere under Studietype til venstre. Det er {c} emner i {n} studietyper, {mb} til sammen.',
+    'There are {c} courses in {n} study types, {mb} in all. Only those you pick are downloaded. Use a button, click one study type in the tables, or tick several under Study type on the left.',
+    'Det er {c} emner i {n} studietyper, {mb} til sammen. Bare de du velger, lastes ned. Bruk en knapp, klikk på én studietype i tabellene, eller kryss av for flere under Studietype til venstre.',
   ],
+  'pick.teNote': ['{n} study types, {mb}', '{n} studietyper, {mb}'],
   'pick.all': ['Load every study type', 'Last alle studietyper'],
   'pick.allNote': [
     '{mb}. Use a computer, not a phone: it takes about {mem} of memory.',
@@ -201,7 +202,7 @@ const D = {
   'h.download': ['Download', 'Last ned'],
   'h.downloadTitle': ['Download the selection', 'Last ned utvalget'],
   'h.dlLoading': ['You can download once the plan text has loaded', 'Du kan laste ned når planteksten er lastet inn'],
-  'h.dlNothing': ['Load a study type first, then you can download', 'Last inn en studietype først, så kan du laste ned'],
+  'h.dlNothing': ['Pick a study type first, then you can download', 'Velg en studietype først, så kan du laste ned'],
   'h.dlSearching': ['You can download once the search is done', 'Du kan laste ned når søket er ferdig'],
   'h.help': ['Help', 'Hjelp'],
   'h.helpTitle': ['User guide', 'Brukerveiledning'],
@@ -253,7 +254,7 @@ const D = {
     'Last inn siden på nytt. Det som alt er lastet inn, hentes fra nettleserens hurtigbuffer.',
   ],
   'c.preparing': ['Getting the plan text ready…', 'Gjør klar planteksten…'],
-  'c.nothing': ['No study type is loaded yet: pick one to start.', 'Ingen studietype er lastet inn ennå: velg en for å begynne.'],
+  'c.nothing': ['No study type is picked yet: pick one to see its courses.', 'Ingen studietype er valgt ennå: velg en for å se emnene.'],
   'c.sections': ['Loading the sections…', 'Laster inn seksjonene…'],
   // where in the plans the matches are, on request (2026-12-15)
   'mp.show': ['Where are the matches?', 'Hvor er treffene?'],
@@ -307,11 +308,6 @@ const D = {
 
   // filters
   'f.label': ['Filters', 'Filtre'],
-  'f.data': ['Data', 'Data'],
-  'f.data_te': ['Teacher education', 'Lærerutdanning'],
-  'f.data_te_title': ['Courses of the five-year teacher-education master programmes', 'Emner i de femårige masterprogrammene i lærerutdanning'],
-  'f.data_all': ['All courses', 'Alle emner'],
-  'f.data_all_title': ['Every course of the harvested institutions, of every study type', 'Alle emner ved de høstede institusjonene, av alle studietyper'],
   'f.years': ['Years', 'År'],
   'f.from': ['From year', 'Fra år'],
   'f.to': ['To year', 'Til år'],
@@ -340,11 +336,10 @@ const D = {
     '{c} courses match your search and the other filters. {w} of {n} course-years have a plan.',
     '{c} emner passer til søket og de andre filtrene. {w} av {n} emneår har plan.',
   ],
-  'st.absent': ['{n} more in All courses', '{n} til i Alle emner'],
-  'st.absentTitle': ['{name} ({code}): only in All courses', '{name} ({code}): bare i Alle emner'],
+  'st.absent': ['{n} without courses', '{n} uten emner'],
+  'st.absentTitle': ['{name} ({code}): no courses in this data', '{name} ({code}): ingen emner i disse dataene'],
   'st.none': ['No study types match.', 'Ingen studietyper passer.'],
   'st.headCourses': ['Courses', 'Emner'],
-  'st.headCov': ['with a plan', 'med plan'],
   'st.headCovSize': ['with a plan, or size', 'med plan, eller størrelse'],
   'st.groupCount': ['{a} of its {b} study types have courses in this data', '{a} av de {b} studietypene har emner i disse dataene'],
   'st.unloaded': ['{c} courses, not loaded yet. Tick it to load {mb}.', '{c} emner, ikke lastet inn ennå. Kryss av for å laste inn {mb}.'],
@@ -354,8 +349,6 @@ const D = {
   ],
   'st.bigLoad': ['Load anyway', 'Last likevel'],
   'st.bigUndo': ['Undo', 'Angre'],
-  'st.bigFirst': ['Or open Study type below and click one to load only that.', 'Eller åpne Studietype nedenfor og klikk på én for å laste bare den.'],
-  'st.bigPick': ['Pick study types yourself', 'Velg studietyper selv'],
   'st.unc': [
     '{n} institutions with courses of these study types in {y} are not harvested.',
     '{n} institusjoner med emner av disse studietypene i {y} er ikke høstet.',
@@ -481,11 +474,10 @@ const D = {
     'Søk i emneplanene til norske universiteter og høgskoler, følg dem år for år, og last ned det du finner.',
   ],
   'home.facts': [
-    '{d}: {c} courses and {p} plan versions from {i} institutions.',
-    '{d}: {c} emner og {p} planversjoner fra {i} institusjoner.',
+    '{c} courses and {p} plan versions from {i} institutions.',
+    '{c} emner og {p} planversjoner fra {i} institusjoner.',
   ],
   'home.cov': ['{p} of the course-years from {a} to {b} have a plan.', '{p} av emneårene fra {a} til {b} har plan.'],
-  'home.covAll': ['{p} of the course-years, all years counted, have a plan.', '{p} av emneårene, alle år regnet med, har plan.'],
   'home.byYear': ['Course-years with a plan, by year', 'Emneår med plan, per år'],
   'home.byYearSr': [
     'Course-years with a plan, by year: {pa} in {a}, {pb} in {b}.',
@@ -497,8 +489,8 @@ const D = {
   'home.try': ['Examples to try', 'Eksempler du kan prøve'],
   'home.random': ['Random course', 'Tilfeldig emne'],
   'home.randomTitle': [
-    'Opens a course with a plan, drawn at random from the courses in your selection (all of them unless you have set filters or a search).',
-    'Åpner et emne med plan, trukket tilfeldig blant emnene i utvalget ditt (alle, med mindre du har valgt filtre eller et søk).',
+    'Opens a course with a plan, drawn at random from the courses in your selection. With no study type ticked, it first loads one drawn at random.',
+    'Åpner et emne med plan, trukket tilfeldig blant emnene i utvalget ditt. Er ingen studietype krysset av, laster den først inn en tilfeldig.',
   ],
   'home.views': ['More ways to look', 'Flere måter å se på'],
   'home.about': ['What the data hold, and how they were gathered:', 'Hva dataene inneholder, og hvordan de er samlet inn:'],
@@ -530,17 +522,17 @@ const D = {
     'Her kan du lese og søke i emneplanene til norske universiteter og høgskoler, år for år. Planene er hentet fra institusjonenes nettsider og koblet til emnene som DBH, Database for statistikk om høyere utdanning, har registrert hvert år, så du ser hver versjon av en plan med årene den gjaldt. Navn på ansatte, e-postadresser og telefonnumre er fjernet så langt programmet finner dem, og det samme er sidenes menyer og annen standardtekst. Ellers står teksten slik den ble publisert.',
   ],
   'ab.browse': ['Browse the courses', 'Bla gjennom emnene'],
-  'ab.data': ['Data sets', 'Datasett'],
+  'ab.data': ['What the data hold', 'Hva dataene inneholder'],
   'ab.courses': ['Courses', 'Emner'],
   'ab.plans': ['Plan versions', 'Planversjoner'],
   'ab.insts': ['Institutions', 'Institusjoner'],
-  'ab.types': ['Study types', 'Studietyper'],
-  'ab.holds': ['Holds', 'Inneholder'],
-  'ab.shown': ['(shown)', '(vises)'],
-  'ab.switch': ['Open this data set', 'Åpne dette datasettet'],
+  'ab.holds': [
+    '{c} courses with {p} plan versions, from {i} institutions and {s} study types.',
+    '{c} emner med {p} planversjoner, fra {i} institusjoner og {s} studietyper.',
+  ],
   'ab.allLoad': [
-    'All courses loads one study type at a time, as you tick them. All of them together take {mb} and need a computer, not a phone.',
-    'Alle emner lastes inn én studietype om gangen, etter hvert som du krysser av. Alle sammen tar {mb} og krever en datamaskin, ikke mobil.',
+    'The browser loads only the study types you tick. All of them together take {mb} and need a computer, not a phone.',
+    'Leseren laster bare inn studietypene du krysser av. Alle sammen tar {mb} og krever en datamaskin, ikke mobil.',
   ],
   'ab.version': ['Data version', 'Dataversjon'],
   'ab.built': ['built {b}', 'bygget {b}'],
@@ -549,10 +541,6 @@ const D = {
     'Hver nedlasting oppgir den. Når du siterer dataene, oppgir du versjonen og lenken til visningen din.',
   ],
   'ab.covLine': ['{p} of the course-years from {a} to {b} have a plan ({w} of {n}).', '{p} av emneårene fra {a} til {b} har plan ({w} av {n}).'],
-  'ab.covLineAll': [
-    '{p} of the course-years in the data, all years, have a plan ({w} of {n}).',
-    '{p} av emneårene i dataene, alle år, har plan ({w} av {n}).',
-  ],
   'ab.covDef': [
     'A course-year is a course in a year in which DBH lists it. Every share in the browser counts the course-years with a plan, so read it with this coverage.',
     'Et emneår er et emne i et år der DBH har det registrert. Alle andeler i leseren regnes av emneårene med plan, så les dem sammen med denne dekningen.',
@@ -564,10 +552,6 @@ const D = {
   'ab.covSel': ['For your own selection of courses, see', 'For ditt eget utvalg av emner, se'],
   'ab.covInst': ['coverage by institution', 'dekning per institusjon'],
   'ab.covYear': ['by year', 'per år'],
-  'ab.covShards': [
-    'For the study types you load, see Trend and Institutions for each year and institution.',
-    'For studietypene du laster inn, se Trend og Institusjoner for hvert år og hver institusjon.',
-  ],
   'ab.byYear': ['Coverage by year', 'Dekning per år'],
   'ab.harvested': [
     'The data cover {n} institutions. How the years of a plan are found depends on the site:',

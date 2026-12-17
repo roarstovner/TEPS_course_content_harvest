@@ -15,10 +15,8 @@ export const VIEWS = [...SEARCH_VIEWS, ...PAGES]
 export const COMPARE_MODES = ['pair', 'across']
 export const BY = ['all', 'inst', 'st']
 export const COVERAGE = ['plans', 'sections']
-export const DATA = ['te', 'all'] // the data sets (data/shards.js DATASETS)
 
 export const defaultState = () => ({
-  data: 'te', // data set: the teacher-ed frame, or all courses loaded per study type ('all')
   q: '', // query
   scope: 'plan', // scope of AND
   n: 10, // words, for scope 'words'
@@ -27,7 +25,7 @@ export const defaultState = () => ({
   inst: [], // institutions; empty = all
   y0: null, // year range; null = open
   y1: null,
-  st: [], // study types; empty = all (teacher-ed data), none loaded (sharded); null = not in the URL (decodeState)
+  st: [], // study types; empty = none picked yet, so no courses (data/shards.js)
   subj: [], // DBH subject names (repeated `subj`: names hold commas)
   nus: [], // NUS subject groups (digits 2-3 of the NUS code)
   lvl: [], // level codes
@@ -60,7 +58,6 @@ const year = (s) => (/^\d{4}$/.test(s ?? '') ? Number(s) : null)
 /** State -> query string (without '?'). */
 export function encodeState(s) {
   const p = new URLSearchParams()
-  if (s.data !== 'te') p.set('data', s.data)
   if (s.q) p.set('q', s.q)
   if (s.scope !== 'plan') p.set('scope', s.scope)
   if (s.scope === 'words' && Number.isInteger(s.n) && s.n !== 10) p.set('n', String(s.n))
@@ -70,10 +67,7 @@ export function encodeState(s) {
   if (s.inst.length) p.set('inst', s.inst.join(','))
   if (s.y0 != null) p.set('from', String(s.y0))
   if (s.y1 != null) p.set('to', String(s.y1))
-  // in the sharded data an empty selection is written (`st=`), so that it is
-  // not read back as absent, which ticks every type (decodeState)
-  if (s.st?.length) p.set('st', s.st.join(','))
-  else if (s.st && s.data === 'all') p.set('st', '')
+  if (s.st.length) p.set('st', s.st.join(','))
   for (const v of s.subj) p.append('subj', v)
   for (const k of ['nus', 'lvl', 'cr', 'lang', 'sec']) if (s[k].length) p.set(k, s[k].join(','))
   if (s.view !== 'list' && s.view !== 'home') p.set('view', s.view)
@@ -110,18 +104,16 @@ export function encodeState(s) {
   return p.toString()
 }
 
-/** The state of a link to data set `d`: no course open, and in the sharded
- *  data no `st` for an empty selection, so that it arrives with every type
- *  ticked (an empty selection means all in the teacher-ed data). */
-export const switchData = (s, d) => ({ ...s, data: d, course: null, st: s.st?.length ? s.st : d === 'all' ? null : [] })
-
 /** The state after an example link of the user guide (`?q=...&view=...`):
  *  its query, scope, section searched, sections filter, view and view settings; the other
- *  filters and the open course are kept. */
-export function applyExample(s, search) {
+ *  filters and the open course are kept. With no study type ticked it
+ *  searches `types` (App: five-year teacher education), so that an example
+ *  shows results on a first visit too. */
+export function applyExample(s, search, types = []) {
   const d = decodeState(search)
   if (d.view === 'about' || d.view === 'home') return Object.assign(s, { view: d.view }) // a link to a page keeps the query
   for (const k of ['q', 'scope', 'n', 'in', 'sec', 'view', 'by', 'cov', 'sample', 'seed']) s[k] = d[k]
+  if (!s.st.length) s.st = [...types]
   return s
 }
 
@@ -132,7 +124,6 @@ export function decodeState(search) {
   const p = new URLSearchParams(search)
   const s = defaultState()
   if (!p.toString()) return { ...s, view: 'home' }
-  if (DATA.includes(p.get('data'))) s.data = p.get('data')
   s.q = p.get('q') ?? ''
   if (SCOPES.includes(p.get('scope'))) s.scope = p.get('scope')
   const n = Number(p.get('n'))
@@ -147,10 +138,7 @@ export function decodeState(search) {
   s.inst = list(p.get('inst'))
   s.y0 = year(p.get('from'))
   s.y1 = year(p.get('to'))
-  // sharded data without `st` (a bare `?data=all`, the switch from the
-  // teacher-ed data with no type ticked): null, which App ticks every shard
-  // for once meta is in (README "Decisions": "Alle emner" promises all)
-  s.st = s.data === 'all' && !p.has('st') ? null : list(p.get('st'))
+  s.st = list(p.get('st'))
   s.subj = p.getAll('subj')
   for (const k of ['nus', 'lvl', 'cr', 'lang', 'sec']) s[k] = list(p.get(k))
   if (VIEWS.includes(p.get('view'))) s.view = p.get('view')

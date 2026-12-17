@@ -7,19 +7,16 @@ Shiny app and an Observable page (retired 2026-11-20).
 
 For users: the [user guide](GUIDE.md), also the app's Help view. This README is the developer spec.
 
-Status: under construction. It holds two data sets: the teacher-education
-frame (the default, `data/`) and all courses (`data/all/`, `?data=all`),
-loaded a study type at a time (Data Contract, "Shards"). The page is not
-published until the terms of use of the plan text are settled.
+Status: under construction. It holds every harvested course, split by study
+type and loaded a study type at a time (Data Contract, "Shards"). The page is
+not published until the terms of use of the plan text are settled.
 
 ## Build and run
 
 ```sh
-# data: targets::tar_make() rebuilds it (targets browser_data_files, the
-# teacher-ed frame, and browser_all_files, all courses in public/data/all/); by
-# hand, from the repository root (R, reads data/processed/, data/interim/ and data/input/):
-Rscript -e 'for (f in c("utils", "fetch_html_cols", "extract_fulltext", "institution_config", "pipeline", "anonymize", "deduplicate_plans", "browser_data")) source(file.path("R", paste0(f, ".R"))); build_browser_data("teacher_ed")'
-# all courses: build_browser_data("all", out_dir = "app/browser/public/data/all", shards = TRUE)
+# data: targets::tar_make() rebuilds it (target browser_data_files); by hand,
+# from the repository root (R, reads data/processed/, data/interim/ and data/input/):
+Rscript -e 'for (f in c("utils", "fetch_html_cols", "extract_fulltext", "institution_config", "pipeline", "anonymize", "deduplicate_plans", "browser_data")) source(file.path("R", paste0(f, ".R"))); build_browser_data()'
 # app:
 cd app/browser
 npm ci
@@ -46,11 +43,10 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   publishing is decided: the terms of use of the plan text, and a first
   finalized release that holds the browser data as a ZIP of `public/data/`.
   The top of the file says how to enable it. No browser data are published
-  yet. When the site is enabled it takes the teacher-ed frame only (the
-  workflow unpacks the archive flat into `public/data/`): the all-courses
-  data (`public/data/all/`, in folders per shard) are for trying the browser
-  on one's own machine (`npm run dev`) until they are needed on the site
-  (2026-11-28).
+  yet. The data are those of every course (about 150 MB in folders per study
+  type; until 2026-12-17 the plan was to publish only the teacher-ed frame,
+  then a data set of its own). A site for teacher education alone would be
+  built from the shards of those study types.
 
 ## Decisions
 
@@ -82,15 +78,31 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   per ticked type, and with every type ticked it was longer than the
   filters. Not per selected year range: the note says what the data cannot
   hold, not what the filter shows.
+- **One data set, nothing loaded until a study type is picked** (2026-12-17,
+  the user's decision). Until then the teacher-ed frame was a data set of its
+  own (`data/`), loaded on arrival, with all courses beside it (`data/all/`,
+  `?data=all`). The preset *Five-year teacher education* gives the same: its
+  four shards hold exactly the frame's 4,399 courses and 24,634 course-years
+  (data of 2026-12-02; 5 more of them have a plan, from an offering under
+  another programme that year), in 14.0 MB instead of 12.8, so the second data set
+  only added a switch, a second way to load and two meanings of an empty
+  selection. Now nothing ticked means nothing loaded, in every view: the
+  middle pane offers the preset, every study type, or one type from a table
+  (`StudyTypeChoice`). The price is one click before the first result of a
+  visit; a link keeps its study types (`st`). What must work on a first visit
+  without a click more: an example search (front page, guide) ticks the preset
+  when nothing is ticked, and the random course draws a study type first (in
+  proportion to its plans). The front page and About the data take the
+  coverage by year and the no-plan reasons of the whole data from `meta.json`.
+  Links from before: `data` is ignored; one without `st` asks for a study
+  type. Rejected: loading the preset on arrival (14 MB that a reader of
+  nursing or law does not want, and a default that looks like the whole data).
 - **All courses in shards by study type** (2026-11-27, so that every
-  profession and discipline can be read and downloaded like the teacher-ed
-  frame). The all frame (97,878 courses, 225,294 plan versions, 950 million
-  characters of plan text) is too large to load at once, so it is a second
-  data set in `data/all/`, split by DBH study type: nothing is loaded at
-  first, and ticking a study type loads its shard (Data Contract, "Shards").
-  A second data set, not a mode of one: the teacher-ed data stay as they
-  were, and the app treats unsharded data as one shard loaded at start, so
-  one code path serves both. A course goes whole into the shard of each of
+  profession and discipline can be read and downloaded). The all frame
+  (97,878 courses, 225,294 plan versions, 950 million
+  characters of plan text) is too large to load at once, so it is split by
+  DBH study type, and ticking a study type loads its shard (Data Contract,
+  "Shards"). A course goes whole into the shard of each of
   its study types (rather than each plan once, in one shard, with the others
   pointing to it): a shard is complete on its own, so loading is a fetch and
   a merge that keeps the first copy of a course. The copies are few: 2,977
@@ -98,12 +110,7 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   versions for the 225,294 (6% more text). Shards per study type rather
   than per group: the large generic types (HUMAN, REALFAG, SAMVIT,
   TEKNOLOGI) are already 80-130 million characters each, a group of them
-  would be too much at once. With nothing loaded the list's pane shows the
-  study types by group with their courses, plan versions and download size
-  (`StudyTypeChoice`, 2026-12-11, instead of "No course matches."): a click
-  loads only that type, *Load every study type* loads them all at once (its
-  size and memory are beside it, so it does not ask again); the counts line
-  says that no study type is loaded. In the tree a
+  would be too much at once. In the tree a
   type not loaded shows its courses in the whole data and the size of its
   shard.
 - **Search all courses by loading every shard** (2026-11-29, so that a
@@ -127,18 +134,6 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   needs the same memory (it only spares the site the files), and reading
   the shards anew for every query (0.4 GB) takes 10-25 s per query and per
   unticked word form.
-  Arriving at the all-courses data without a selection in the URL (the
-  link *All courses* from the teacher-ed data with no type ticked, a bare
-  `?data=all`) ticks every shard, held by the warning, so nothing is
-  downloaded until *Load anyway*; while held with nothing loaded, a
-  click on a type or group picks only it, which then loads as usual
-  (2026-11-30). In that state (every type held, nothing loaded) the warning
-  is not shown, nor the years, which the data have only once courses are
-  loaded: the middle pane's choice of study types says the sizes, and its
-  *Load every study type* is the warning's *Load anyway* (2026-12-11). Why: the label *All courses* promises everything, and the
-  empty tree meant "all" in the teacher-ed data but "none" here, so the same
-  boxes should mean the same in both; loading everything on one click would
-  crash a phone, and unticking 63 of 64 boxes to read one type is no choice.
 - **The bare URL opens the front page** (2026-12-14; About the data from
   2026-12-11, the user's idea, so that the facts of the data as a whole sit
   on a first page from which one clicks through to the browser). The front
@@ -165,7 +160,7 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
   its link returns to the view of Search used last. The views of a selection
   stay tabs inside Search, not pages. The pages take the whole width,
   without filters, tabs or search row. *Keys* left the header: the shortcuts
-  open with `?` and from Help. The data set and data version, beside the
+  open with `?` and from Help. The data version, beside the
   app's name from 2026-12-11 so that every view and every screenshot says
   which data it shows, moved to the top of the filter column (every view of
   Search has it), quietly in grey; the front page and About the data state
@@ -244,8 +239,8 @@ Node 22.12 or later (vitest needs it; `.nvmrc` names the version CI uses).
 
 ## Data Contract
 
-`build_browser_data(frame)` (`R/browser_data.R`) writes `public/data/` (the
-teacher-ed frame) or, sharded, `public/data/all/` (the all frame). All
+`build_browser_data()` (`R/browser_data.R`) writes the all frame to
+`public/data/`, split by study type (Shards). All
 Parquet files are zstd-compressed (level 19). Text files are sorted by
 institution, course code and first year, so that consecutive versions of a
 course sit next to each other and compress to a fraction (the teacher-ed
@@ -262,7 +257,7 @@ it, and `browser_tables()` makes it from the three columns.
 
 | File | One row per | Columns |
 |---|---|---|
-| `meta.json` | | `version` (the data version, used as cache key: frame and time of `course_plans.RDS`), `built_at`, `frame`, counts, institutions (code, latest name, `plan_year_basis`), study types (every row of `data/study_types.csv`: `code`, `name_no`, `name_en`, `group`, `group_label_en`, `group_label_no`, `te_frame`, plus `courses`, the courses with a course-year of the type, 0 when not in this data; a type of the data missing from the CSV is added with DBH's name (`study_type_name`) in group `other`), shards (sharded data only, below: `code`, `dir`, `courses`, `plans`, `bytes`), uncovered (`year`, DBH's last year, and `by_type`, one row per study type and institution code not harvested with a DBH course of the type: `study_type`, `institution_code`, `institution_name` (latest), `courses` (all years), `courses_current` (courses in `year`), `year_last`; from tables 208 and 347 of the DBH snapshot, `uncovered_study_types()`), nus_fields (the NUS subject groups without the level, from the latest `data/input/nus_{date}.parquet`, `nus_fields()`: `code`, digits 2-3 of a `nus_code`, `name_no`, `name_en`, `field`, digit 2, `field_name_no`, `field_name_en`), sections (`code` as in `sections.parquet`, `query` its name in the query syntax, `label_no`, `label_en`) |
+| `meta.json` | | `version` (the data version, used as cache key: frame and time of `course_plans.RDS`), `built_at`, `frame`, counts, coverage (per year from the first with a plan: `year`, `course_years`, `with_plan`), no_plan_reasons (the course-years of those years without a plan, by `reason`, null where none is recorded: `course_years`), institutions (code, latest name, `plan_year_basis`), study types (every row of `data/study_types.csv`: `code`, `name_no`, `name_en`, `group`, `group_label_en`, `group_label_no`, `te_frame`, plus `courses`, the courses with a course-year of the type, 0 when not in this data; a type of the data missing from the CSV is added with DBH's name (`study_type_name`) in group `other`), shards (below: `code`, `dir`, `courses`, `plans`, `bytes`), uncovered (`year`, DBH's last year, and `by_type`, one row per study type and institution code not harvested with a DBH course of the type: `study_type`, `institution_code`, `institution_name` (latest), `courses` (all years), `courses_current` (courses in `year`), `year_last`; from tables 208 and 347 of the DBH snapshot, `uncovered_study_types()`), nus_fields (the NUS subject groups without the level, from the latest `data/input/nus_{date}.parquet`, `nus_fields()`: `code`, digits 2-3 of a `nus_code`, `name_no`, `name_en`, `field`, digit 2, `field_name_no`, `field_name_en`), sections (`code` as in `sections.parquet`, `query` its name in the query syntax, `label_no`, `label_en`) |
 | `courses.parquet` | course | `institution`, `course_code`, `course_name`, `level_code`, `credits`, `language_code`, `subject_code`, `subject_name`, `nus_code`, `department_name` (from the latest offering), `year_first`, `year_last` |
 | `course_years.parquet` | course-year x programme x plan | `institution`, `course_code`, `year`, `programme_code`, `study_type`, `plan_id`, `plan_content_id` (both NA without a plan), `had_students` (any offering of the course-year), `no_plan_reason` (`reason` of `data/interim/plan_gaps.RDS`; NA with a plan) |
 | `programmes.parquet` | programme | `institution`, `programme_code`, `programme_name`, `study_type` |
@@ -279,8 +274,8 @@ course's offerings).
 
 ### Shards
 
-The all frame is split by study type (`write_browser_data(shards = TRUE)`,
-`browser_shards()`). `public/data/all/` holds `meta.json` and a folder per
+The data are split by study type (`write_browser_data()`,
+`browser_shards()`). `public/data/` holds `meta.json` and a folder per
 study type, `st/{code}/` (lower case, `ÆØÅ` as `AOA`, other characters as
 `_`), with the five Parquet files above. A course goes whole (every
 course-year, programme, plan and section) into the shard of every study type
@@ -292,7 +287,7 @@ shard. `meta.shards` lists them in the order of the study type tree: `code`,
 `dir`, `courses`, `plans` (rows of the shard's files) and `bytes` (their
 size). Everything else in `meta.json` is of the whole frame: the counts, and
 the `courses` of each study type, which the tree shows for the types not
-loaded. Data without `shards` are one shard, in the data folder itself.
+loaded.
 
 Sizes in the all frame (built 2026-11-28): 64 shards, 152.5 MB in all
 (plans 69.0, sections 69.4, course-years 11.9); the largest HUMAN (13,251
@@ -303,9 +298,10 @@ courses, 32,424 plan versions, 19.3 MB), REALFAG, SAMVIT and TEKNOLOGI
 
 ### Loading
 
-The page loads `meta.json`, `courses`, `course_years` and `programmes` first
-(well under 1 MB for the teacher-ed frame), shows the list, and loads the
-plan text in a Web Worker in the background. Until the courses are in,
+The page loads `meta.json` first and then, for each study type ticked, the
+shard's `courses`, `course_years` and `programmes` (well under 1 MB for
+five-year teacher education), shows the list, and loads the
+plan text in a Web Worker in the background. Until `meta.json` is in,
 Search shows its panes as they will be: an empty filter column and, under
 "Loading the courses…", a few grey rows shaped like the result rows, with a
 slow pulse unless the reader asks for reduced motion (2026-12-14; a blank
@@ -316,13 +312,12 @@ filter); their text is read on first need: a query with a section prefix or the 
 *Where are the matches?*,
 the section scope of AND, the Sections tab or margin of an opened plan, a
 section download ("loading sections…" meanwhile). The files are cached in the
-browser under `meta.version`, so a second visit starts from the cache. In
-sharded data the page loads `meta.json` only, and then, for each study type
-ticked, the shard's `courses`, `course_years` and `programmes` (merged with
-those loaded, and the model rebuilt) while the worker reads its plans (and
+browser under `meta.version`, so a second visit starts from the cache. A
+shard's tables are merged with those loaded and the model rebuilt while the
+worker reads its plans (and
 its sections' text at once when the sections were needed before). A shard
-stays loaded when its type is unticked; with no type ticked the filters
-show every course loaded. The shards ticked together are applied
+stays loaded when its type is unticked; with no type ticked the views offer
+the study types to pick. The shards ticked together are applied
 together, since every change of the model rebuilds the view: their
 courses, course-years and programmes in one merge and one model, their
 plans' metadata and their section lists each when the last shard's has
@@ -342,12 +337,9 @@ after a search in the sections (all shards, 2026-11-29: 2.6 and 3.8 GB),
 with two buttons: *Load anyway* loads them
 and records the sum as accepted, so that a small addition later loads at
 once and the warning returns at the next 30 MB step; *Undo* unticks the
-types held. With nothing loaded yet and a smaller selection held, the
-second button is *Pick study types yourself*, which clears the selection;
-with every type held (on arrival, Decisions) the warning is not shown. With
-nothing loaded, a click on a type or a group replaces the selection with
-it (`clickTypes()`). A selection restored from a link is held the same way.
-Unsharded data (the teacher-ed frame) never ask.
+types held. A selection restored from a link is held the same way. *Load
+every study type* in the middle pane says its size beside it, so it does not
+ask again.
 
 ## Query Syntax
 
@@ -581,19 +573,13 @@ work follows this section and the `frontend-design` skill.
   that a plan can match without a match in it (`-praksis`, `-a OR b`). Open
   or closed is not in the URL: a link should not start the reading of the
   sections.
-  The years run by default from the first year with a plan in the data (2007
-  in the teacher-ed data) to the last; earlier DBH years can be selected.
-- **Left:** filters, each a collapsible section: the data set, with the
-  data version under it in grey (the date of `meta.version`; the full
+  The years run by default from the first year with a plan in the study types loaded (2007
+  in five-year teacher education) to the last; earlier DBH years can be selected.
+- **Left:** the data version in grey (the date of `meta.version`; the full
   version and the build time on hover; Decisions, "Four pages in the
-  header"), and links to
-  *Teacher education* and *All courses* (`data=all` in the URL) when
-  the site has both (the page checks for the other `meta.json`; a link
-  reloads the page and keeps the filters and query; with no type ticked it
-  writes no `st`, so the all-courses data arrive with every type ticked),
-  years (with *Clear* when narrowed), study type tree (`st` in the URL; empty means all in the
-  teacher-ed data and is not written; in the all-courses data an empty
-  selection is written as `st=`, and a URL without `st` ticks every type),
+  header"), then the filters, each a collapsible section:
+  years (with *Clear* when narrowed; once courses are loaded), study type tree
+  (`st` in the URL; empty: none picked, no courses),
   institution, subject (DBH `subject_name`, its subject codes `subject_code`
   on hover; DBH's codes are per institution, so a name can have several),
   NUS field (the course's `nus_code` by its subject group, digits 2-3, under
@@ -609,10 +595,9 @@ work follows this section and the `frontend-design` skill.
   Trend's lines and the counts line show the share of plans that have it.
   The Institutions view's coverage counts plans, not matches, and is unchanged by it. Each value shows
   the courses matching the query and every other filter (its own ignored).
-  Every filter starts folded, in both data sets and also with values ticked
+  Every filter starts folded, also with values ticked
   in the link: a badge beside its name counts them (2026-12-17, so that the
-  pane is an overview; Study type and Institution stood open before, and all
-  courses, which arrive with every type ticked, unfolded the whole tree).
+  pane is an overview; Study type and Institution stood open before).
   Inside, only a group with some of its study types ticked is open.
   The study type tree follows the groups of `data/study_types.csv`, with a
   tri-state checkbox per group, English names (Norwegian on hover), per type
@@ -620,11 +605,10 @@ work follows this section and the `frontend-design` skill.
   the full sentence in the tooltip and for screen readers; long Norwegian
   compounds may break before "utdanning", `soft()` in `format.js`, since
   Chromium on Linux has no Norwegian hyphenation), and the presets "Five-year
-  teacher education", "All study types" (sharded data: every shard,
+  teacher education", "All study types" (every shard,
   Decisions) and "Clear"; types without courses in this data are
-  greyed and folded in their group under "N more in All courses" (the
-  all-courses data adds them). In
-  sharded data a type not loaded shows, in italics, its courses in the whole
+  greyed and folded in their group under "N without courses". A
+  type not loaded shows, in italics, its courses in the whole
   data and the size of its shard, and a large selection waits above the
   tree for confirmation (Loading). Below
   the tree, with types ticked, one line on the institutions not harvested
@@ -780,7 +764,7 @@ work follows this section and the `frontend-design` skill.
   one ZIP named after the data version, unit and time
   (`course-plans_{version}_{unit}_{UTC time}.zip`), so that a table never
   travels without: `manifest.json` (query, scope, excluded forms, filters, data
-  version, the study types loaded in sharded data (`shards_loaded`), time, counts, the link to the view), `variables.csv` (the
+  version, the study types loaded (`shards_loaded`), time, counts, the link to the view), `variables.csv` (the
   exported columns, described from `data/variables.csv` or, for the
   browser's own columns, in `src/download/bundle.js`), `keys.csv` (the plan
   versions: `plan_id` and its parts), `course_year_keys.csv` (for the course
@@ -795,16 +779,17 @@ work follows this section and the `frontend-design` skill.
   below 900 px: the question, one line on what the browser does, a large
   search box (submitting sets the query and shows the list) with *Search*
   and *Browse the courses*; example searches as pills (they set the query as
-  the guide's links do and keep the filters), chosen for teacher-education
+  the guide's links do and keep the filters; in five-year teacher education
+  while no study type is ticked), chosen for teacher-education
   research and each with hits in the teacher-ed data on 2026-12-14
   (assessment, digital competence, inclusion, reading, Sami, research-based
   teaching, one in the outcomes section, one with a wildcard); and *Random
   course*, which opens a course with a plan drawn from the courses of the
-  current selection (all of them on a first visit; its tooltip says so) in
-  Search. Beside them the data in one sentence (data set, courses, plan
-  versions, institutions, and the coverage computed as About the data does:
-  the course-years from the first year with a plan, so the app shows one
-  figure; in sharded data `meta.counts`, all years), the coverage by year as
+  current selection (with no study type ticked, of one drawn at random, which
+  it loads; its tooltip says so) in
+  Search. Beside them the data in one sentence (courses, plan
+  versions, institutions, and the coverage as About the data has it:
+  the course-years from the first year with a plan, `meta.coverage`), the coverage by year as
   a small strip, *More about the data* and the data version. The band and
   search box render before the data arrive; the sentence and strip have
   their space reserved, so nothing moves when they do. Below the band the
@@ -813,19 +798,15 @@ work follows this section and the `frontend-design` skill.
   current state; `/` goes to its search box.
 - **About the data** (`view=about`): a page like the front page, with
   headed sections and tables. A paragraph on what the data are;
-  the data sets this site has with their courses,
-  plan versions, institutions and study types (the other data set's
-  `meta.json` is fetched for it) and a link that opens the other one's About;
-  the data version and build time; the coverage: in unsharded data the
-  course-years from the first year with a plan, as the list counts them on
-  arrival, and a table by year (`trend()` over the default state, with bars
-  as in Trend), in sharded data one line from `meta.counts` (every year; the
-  course-years are in the shards); the institutions harvested, grouped by
+  their courses, plan versions, institutions, study types and size;
+  the data version and build time; the coverage of the whole data, the
+  course-years from the first year with a plan, in a line and a table by year
+  with bars as in Trend (`meta.coverage`); the institutions harvested, grouped by
   `plan_year_basis`, with what each basis means; those not harvested with
   courses of the data's study types (`meta.uncovered`): those with courses
   in the current year by their courses per type, the former ones folded;
   the no-plan reasons with what each means (`REASONS` in `i18n.js`) and their
-  code, counted in unsharded data (a combined reason under each part); links
+  code, counted (`meta.no_plan_reasons`; a combined reason under each part); links
   to the guide and to the data files, data notes and methods (the guide's
   repository links, `href()` of `markdown.js`). Its links go to views
   carrying the current state. Its search box moved to the front page
@@ -836,7 +817,8 @@ work follows this section and the `frontend-design` skill.
   guide is the one source, read on GitHub
   too; its example queries are links (`?q=...`) that in the app set the
   query, scope, section searched (*in*), sections filter, view and its
-  settings, and keep the other filters.
+  settings, and keep the other filters (with no study type ticked they tick
+  five-year teacher education).
 - **State in the URL**, so every view can be bookmarked and cited.
 - **Keyboard:** `/` search, `j`/`k` next and previous course (the row takes
   the focus, so a screen reader reads it; `↓`/`↑` too on a row), `Enter`
@@ -913,7 +895,7 @@ maps, folded strings and quoting that a small parser would get wrong.
 - `src/data/`: everything but the view, with tests (`*.test.js`).
   - `keys.js`: the identity of a course and of a plan version (`planKey()`;
     the only place that knows how a version is identified).
-  - `shards.js`: the data sets and their shards (which to load for the
+  - `shards.js`: the shards and the presets of study types (which shards to load for the
     ticked study types, which to hold for confirmation, merging shards'
     tables into those loaded).
   - `load.js`: fetching the files through the Cache API (keyed on
@@ -927,7 +909,7 @@ maps, folded strings and quoting that a small parser would get wrong.
     (`sectionCoverage()`).
   - `filters.js`: the course filters (institution, subject, NUS subject
     group, level, credits, language), their values and readable names.
-  - `url.js`: the state in the URL (the bare URL is the front page; the views of Search and the pages; data set, query, scope, section searched, excluded forms, filters,
+  - `url.js`: the state in the URL (the bare URL is the front page; the views of Search and the pages; query, scope, section searched, excluded forms, filters,
     course, version, tab, compared version, view, trend lines, coverage
     columns, screening
     sample size and seed, the plans or year compared, the term list and
@@ -971,7 +953,7 @@ maps, folded strings and quoting that a small parser would get wrong.
   compare view; jsdiff is loaded on first use, a separate chunk of 22 kB); `Download` (the download dialog);
   `Home` (the front page, the page of the bare URL), `About` (About the
   data), `StudyTypeChoice` (the
-  study types to load, all courses with nothing loaded),
+  study types to pick, with none ticked),
   `Trend` (plain SVG, colours from CSS custom properties), `Institutions` (the
   Institutions view) and
   `Screen` (the screening view; the worker draws the sample from the hits),

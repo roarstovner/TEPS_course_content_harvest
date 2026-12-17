@@ -56,6 +56,13 @@ describe('buildModel', () => {
 })
 
 describe('filterView', () => {
+  it('lists only the versions in force in a course-year of the ticked study types', () => {
+    // A1 is in LEKTOR in 2020 only, when p1 was in force, not p2
+    const v = filterView(make(), { ...all, st: ['LEKTOR'] }, null)
+    expect(v.rows.map((r) => [r.course.key, r.versions.map((x) => x.plan_content_id)])).toEqual([['uio|A1', ['p1']], ['uio|B2', ['p1']]])
+    // a query that only p2 matches finds no course there
+    expect(codes(filterView(make(), { ...all, st: ['LEKTOR'] }, new Map([['uio_A1_p2', [1]]])))).toEqual([])
+  })
   it('without a query lists every course in the filter and counts course-years', () => {
     const v = filterView(make(), all, null)
     expect(codes(v)).toEqual(['ntnu|N1', 'uio|A1', 'uio|B2'])

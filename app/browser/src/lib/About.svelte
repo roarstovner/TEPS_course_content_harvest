@@ -1,41 +1,25 @@
 <script>
   // About the data (2026-12-11; the page of the bare URL until 2026-12-14,
   // when the front page took that place and its search box). The facts of the
-  // data set as a whole, not of a selection: what it holds and its version,
-  // the overall coverage (by year where the whole data are loaded, that is
-  // the teacher-ed frame), the institutions harvested with how their plan
-  // years are found, those not harvested, what the no-plan reasons mean, and
-  // links. Coverage per selection stays in the browser (Institutions, Trend).
-  import { fetchMeta } from '../data/load.js'
+  // data as a whole, not of a selection, all from meta.json: what they hold
+  // and their version, the coverage by year, the institutions harvested with
+  // how their plan years are found, those not harvested, what the no-plan
+  // reasons mean, and links. Coverage per selection stays in the browser
+  // (Institutions, Trend).
   import { uncoveredInstitutions } from '../data/filters.js'
-  import { DATASETS } from '../data/shards.js'
-  import { DATA, defaultState, encodeState } from '../data/url.js'
-  import { coverage, trend } from '../data/trend.js'
+  import { allTypes, bytesOf } from '../data/shards.js'
+  import { encodeState } from '../data/url.js'
   import { href } from './markdown.js'
   import { mb, num, pct } from './format.js'
   import { REASONS, local, reasonLabel, reasonNote, t } from './i18n.js'
 
-  let { meta, model, datasets = [], s = $bindable(), onhelp } = $props()
+  let { meta, s = $bindable(), onhelp } = $props()
 
-  // the other data set's meta, for its size (when this site has both)
-  let others = $state.raw({})
-  const asked = new Set()
-  $effect(() => {
-    for (const d of datasets) {
-      if (d === s.data || asked.has(d)) continue
-      asked.add(d)
-      fetchMeta(new URL(DATASETS[d], document.baseURI).href).then((m) => (others = { ...others, [d]: m }), () => {})
-    }
-  })
-  const metaOf = (d) => (d === s.data ? meta : others[d])
-  const sizes = (m) => [m.counts.courses, m.counts.plans, m.institutions.length, m.study_types.filter((x) => x.courses).length]
-  const bytes = (m) => (m?.shards ?? []).reduce((a, x) => a + (x.bytes ?? 0), 0)
   // a link to a page of this app: the URL, and in-app navigation on a plain click
   const url = (x) => {
     const qs = encodeState(x)
     return qs ? `?${qs}` : location.pathname
   }
-  const aboutOf = (d) => url({ ...defaultState(), data: d, st: d === 'all' ? null : [], view: 'about' })
   const go = (v) => (e) => {
     if (e.ctrlKey || e.metaKey || e.shiftKey || e.button) return
     e.preventDefault()
@@ -43,20 +27,17 @@
   }
 
   // coverage of the whole data: the course-years from the first year with a
-  // plan, as the list counts them on arrival (unsharded data only)
-  const f = defaultState()
-  const whole = $derived(!meta.shards && model?.courses.length ? model : null)
-  const years = $derived(whole ? trend(whole, f, null).total : null)
-  const total = $derived(years?.reduce((a, p) => ({ n: a.n + p.n, w: a.w + p.withPlan }), { n: 0, w: 0 }))
+  // plan, as the list counts them on arrival
+  const years = $derived(meta.coverage)
+  const total = $derived(years.reduce((a, p) => ({ n: a.n + p.course_years, w: a.w + p.with_plan }), { n: 0, w: 0 }))
   // course-years without a plan by reason; a combined reason counts under each part
   const reasonCounts = $derived.by(() => {
-    if (!whole) return null
     const m = new Map()
-    for (const r of coverage(whole, f)) for (const [code, n] of r.reasons) for (const c of code?.split(' + ') ?? [null]) m.set(c, (m.get(c) ?? 0) + n)
+    for (const r of meta.no_plan_reasons) for (const c of r.reason?.split(' + ') ?? [null]) m.set(c, (m.get(c) ?? 0) + r.course_years)
     return m
   })
   const reasons = $derived(
-    [...Object.keys(REASONS), null].sort((a, b) => (reasonCounts ? (reasonCounts.get(b) ?? 0) - (reasonCounts.get(a) ?? 0) : 0)),
+    [...Object.keys(REASONS), null].sort((a, b) => (reasonCounts.get(b) ?? 0) - (reasonCounts.get(a) ?? 0)),
   )
 
   // the institutions by how their plan years are found (plan_year_basis)
@@ -82,74 +63,40 @@
   <p class="lead">{t('ab.intro')}</p>
 
   <h3>{t('ab.data')}</h3>
-  <table class="progs">
-    <thead>
-      <tr>
-        <th></th>
-        <th class="num">{t('ab.courses')}</th>
-        <th class="num">{t('ab.plans')}</th>
-        <th class="num">{t('ab.insts')}</th>
-        <th class="num">{t('ab.types')}</th>
-        <th>{t('ab.holds')}</th>
-      </tr>
-    </thead>
-    <tbody>
-      {#each DATA.filter((d) => datasets.includes(d)) as d (d)}
-        {@const m = metaOf(d)}
-        <tr aria-current={d === s.data ? 'true' : undefined}>
-          <th scope="row">
-            {#if d === s.data}{t(`f.data_${d}`)} <span class="note">{t('ab.shown')}</span>
-            {:else}<a href={aboutOf(d)} title={t('ab.switch')}>{t(`f.data_${d}`)}</a>{/if}
-          </th>
-          {#each m ? sizes(m) : [null, null, null, null] as n, k (k)}<td class="num">{n == null ? '…' : num(n)}</td>{/each}
-          <td>{t(`f.data_${d}_title`)}</td>
-        </tr>
-      {/each}
-    </tbody>
-  </table>
-  {#if datasets.includes('all') && metaOf('all')}
-    <p class="note">{t('ab.allLoad', { mb: mb(bytes(metaOf('all'))) })}</p>
-  {/if}
+  <p>
+    {t('ab.holds', { c: num(meta.counts.courses), p: num(meta.counts.plans), i: num(meta.institutions.length), s: num(meta.study_types.filter((x) => x.courses).length) })}
+    {t('ab.allLoad', { mb: mb(bytesOf(meta, allTypes(meta))) })}
+  </p>
   <p>
     {t('ab.version')} <code>{meta.version}</code>{#if meta.built_at}, {t('ab.built', { b: meta.built_at.slice(0, 16).replace('T', ' ') })}{/if}.
     {t('ab.cite')}
   </p>
 
   <h3>{t('cov.title')}</h3>
-  {#if years}
-    <p>
-      {t('ab.covLine', { w: num(total.w), n: num(total.n), a: years[0].year, b: years.at(-1).year, p: pct(total.w, total.n) })}
-      {t('ab.covDef')}
-      {#if whole.yearMin < whole.yearFrom}{t('ab.covFrom', { a: whole.yearFrom })}{/if}
-    </p>
-    <table class="progs byyear">
-      <caption class="note">{t('ab.byYear')}</caption>
-      <thead>
-        <tr><th scope="row">{t('t.year')}</th>{#each years as p (p.year)}<th class="num" scope="col">{p.year}</th>{/each}</tr>
-      </thead>
-      <tbody>
-        <tr class="bars" aria-hidden="true">
-          <td></td>{#each years as p (p.year)}<td><span><i style:height="{p.n ? (100 * p.withPlan) / p.n : 0}%"></i></span></td>{/each}
-        </tr>
-        <tr><th scope="row">{t('cov.title')}</th>{#each years as p (p.year)}<td class="num">{pct(p.withPlan, p.n)}</td>{/each}</tr>
-        <tr><th scope="row">{t('cov.withPlan')}</th>{#each years as p (p.year)}<td class="num">{num(p.withPlan)}</td>{/each}</tr>
-        <tr><th scope="row">{t('cov.cy')}</th>{#each years as p (p.year)}<td class="num">{num(p.n)}</td>{/each}</tr>
-      </tbody>
-    </table>
-    <p class="note">
-      {t('ab.covSel')}
-      <a href={url({ ...s, view: 'institutions' })} onclick={go('institutions')}>{t('ab.covInst')}</a>,
-      <a href={url({ ...s, view: 'trend' })} onclick={go('trend')}>{t('ab.covYear')}</a>.
-    </p>
-  {:else if meta.shards}
-    <p>
-      {t('ab.covLineAll', { w: num(meta.counts.course_years_with_plan), n: num(meta.counts.course_years), p: pct(meta.counts.course_years_with_plan, meta.counts.course_years) })}
-      {t('ab.covDef')}
-    </p>
-    <p class="note">{t('ab.covShards')}</p>
-  {:else}
-    <p class="note">{t('app.loading')}</p>
-  {/if}
+  <p>
+    {t('ab.covLine', { w: num(total.w), n: num(total.n), a: years[0].year, b: years.at(-1).year, p: pct(total.w, total.n) })}
+    {t('ab.covDef')}
+    {#if total.n < meta.counts.course_years}{t('ab.covFrom', { a: years[0].year })}{/if}
+  </p>
+  <table class="progs byyear">
+    <caption class="note">{t('ab.byYear')}</caption>
+    <thead>
+      <tr><th scope="row">{t('t.year')}</th>{#each years as p (p.year)}<th class="num" scope="col">{p.year}</th>{/each}</tr>
+    </thead>
+    <tbody>
+      <tr class="bars" aria-hidden="true">
+        <td></td>{#each years as p (p.year)}<td><span><i style:height="{p.course_years ? (100 * p.with_plan) / p.course_years : 0}%"></i></span></td>{/each}
+      </tr>
+      <tr><th scope="row">{t('cov.title')}</th>{#each years as p (p.year)}<td class="num">{pct(p.with_plan, p.course_years)}</td>{/each}</tr>
+      <tr><th scope="row">{t('cov.withPlan')}</th>{#each years as p (p.year)}<td class="num">{num(p.with_plan)}</td>{/each}</tr>
+      <tr><th scope="row">{t('cov.cy')}</th>{#each years as p (p.year)}<td class="num">{num(p.course_years)}</td>{/each}</tr>
+    </tbody>
+  </table>
+  <p class="note">
+    {t('ab.covSel')}
+    <a href={url({ ...s, view: 'institutions' })} onclick={go('institutions')}>{t('ab.covInst')}</a>,
+    <a href={url({ ...s, view: 'trend' })} onclick={go('trend')}>{t('ab.covYear')}</a>.
+  </p>
 
   <h3>{t('ab.insts')}</h3>
   <p>{t('ab.harvested', { n: meta.institutions.length })}</p>
@@ -199,7 +146,7 @@
         <th>{t('ab.reason')}</th>
         <th>{t('ab.means')}</th>
         <th>{t('ab.code')}</th>
-        {#if reasonCounts}<th class="num">{t('cov.cy')}</th>{/if}
+        <th class="num">{t('cov.cy')}</th>
       </tr>
     </thead>
     <tbody>
@@ -208,13 +155,13 @@
           <th scope="row">{reasonLabel(c)}</th>
           <td class="means">{reasonNote(c)}</td>
           <td>{#if c != null}<code>{c}</code>{/if}</td>
-          {#if reasonCounts}<td class="num">{num(reasonCounts.get(c) ?? 0)}</td>{/if}
+          <td class="num">{num(reasonCounts.get(c) ?? 0)}</td>
         </tr>
       {/each}
     </tbody>
   </table>
   <p class="note">
-    {t('ab.reasonsBoth')}{#if years}{' '}{t('ab.reasonsCounts', { a: years[0].year, b: years.at(-1).year })}{/if}
+    {t('ab.reasonsBoth')} {t('ab.reasonsCounts', { a: years[0].year, b: years.at(-1).year })}
   </p>
 
   <h3>{t('ab.more')}</h3>

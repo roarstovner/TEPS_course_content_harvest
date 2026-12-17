@@ -1,19 +1,16 @@
-// The data in shards (README "Data Contract", "Shards"): the all-courses data
-// are split by study type and a shard is loaded when its type is ticked. Data
-// without `meta.shards` (the teacher-ed frame) are one shard, in the data
-// folder itself, loaded at start. A course is whole in every shard of its
-// study types, so the first copy loaded is kept and later ones are skipped.
+// The data in shards (README "Data Contract", "Shards"): they are split by
+// study type and a shard is loaded when its type is ticked. A course is whole
+// in every shard of its study types, so the first copy loaded is kept and
+// later ones are skipped.
 
 import { courseKey } from './keys.js'
 
-/** The data sets: the teacher-ed frame in `data/`, all courses in `data/all/`. */
-export const DATASETS = { te: 'data/', all: 'data/all/' }
+/** The data folder, relative to the page. */
+export const DATA_DIR = 'data/'
 
-/** The shards to load: those of the ticked study types, or the one shard of
- *  unsharded data. Each: {code, dir} (dir relative to the data folder, with
- *  a trailing slash, or '' for the folder itself). */
+/** The shards of the ticked study types, each {code, dir} (dir relative to
+ *  the data folder, with a trailing slash). */
 export function shardsFor(meta, st) {
-  if (!meta.shards) return [{ code: '', dir: '' }]
   const on = new Set(st)
   return meta.shards.filter((s) => on.has(s.code)).map((s) => ({ code: s.code, dir: `${s.dir}/` }))
 }
@@ -34,7 +31,7 @@ export const SECTIONS_MEMORY_FACTOR = 24
  * Which shards of the ticked study types to load now and which to hold for
  * confirmation: all new ones are held when the shards loaded plus these
  * reach a further `WARN_BYTES` step than `accepted` (the bytes last
- * accepted, 0 at first). Unsharded data never ask.
+ * accepted, 0 at first).
  * @param {object} meta
  * @param {string[]} st the ticked study types
  * @param {string[]} loaded codes of the shards loaded
@@ -44,32 +41,31 @@ export const SECTIONS_MEMORY_FACTOR = 24
  */
 export function planLoad(meta, st, loaded, accepted = 0) {
   const fresh = shardsFor(meta, st).filter((x) => !loaded.includes(x.code))
-  const size = new Map((meta.shards ?? []).map((x) => [x.code, x.bytes ?? 0]))
+  const size = new Map(meta.shards.map((x) => [x.code, x.bytes ?? 0]))
   const sum = (codes) => codes.reduce((a, c) => a + (size.get(c) ?? 0), 0)
   const more = sum(fresh.map((x) => x.code))
   const bytes = sum(loaded) + more
   const step = (b) => Math.floor(b / WARN_BYTES)
-  const warn = !!meta.shards && fresh.length > 0 && step(bytes) > step(accepted)
+  const warn = fresh.length > 0 && step(bytes) > step(accepted)
   return { load: warn ? [] : fresh, hold: warn ? fresh : [], bytes, more }
 }
 
-/** Every shard's study type: the selection on arriving at the sharded data
- *  without `st` (url.js decodeState), held by the warning until accepted. */
-export const allTypes = (meta) => (meta.shards ?? []).map((x) => x.code)
+/** Every shard's study type. */
+export const allTypes = (meta) => meta.shards.map((x) => x.code)
 
-/**
- * The selection after a click on the checkbox of a type or a group (`codes`,
- * `on` its new state). While a selection is held and nothing is loaded (as
- * on arrival, every type ticked), a click picks only those types, so that
- * one click loads one type rather than unticking one of 64 (user 2026-11-30).
- * @param {string[]} selected
- * @param {string[]} codes
- * @param {boolean} on
- * @param {boolean} first held, nothing loaded
- */
-export function clickTypes(selected, codes, on, first) {
-  if (first) return [...codes]
-  return on ? [...new Set([...selected, ...codes])] : selected.filter((c) => !codes.includes(c))
+/** The study types of five-year teacher education: the preset in the
+ *  study type filter and on arrival, and what an example searches while
+ *  nothing is ticked. */
+export const teTypes = (meta) => meta.study_types.filter((t) => t.te_frame && t.courses).map((t) => t.code)
+
+/** The size in bytes of the shards of some study types. */
+export const bytesOf = (meta, st) => meta.shards.reduce((a, x) => a + (st.includes(x.code) ? (x.bytes ?? 0) : 0), 0)
+
+/** A study type drawn at random, each in proportion to its plan versions
+ *  (the random course of a first visit). `u` in [0, 1). */
+export function randomType(meta, u = Math.random()) {
+  let k = u * meta.shards.reduce((a, x) => a + x.plans, 0)
+  return meta.shards.find((x) => (k -= x.plans) < 0).code
 }
 
 const programmeKey = (p) => `${p.institution}|${p.programme_code}`

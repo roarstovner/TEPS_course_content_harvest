@@ -1,14 +1,13 @@
 <script>
-  // Left pane: the data set (when the site has both), years, study type,
+  // Left pane: the data version, years, study type,
   // institution, subject, NUS field, level, credits, language, sections; each
   // count ignores its own filter (model.js facets).
   import StudyTypes from './StudyTypes.svelte'
   import CheckList from './CheckList.svelte'
   import { filterValues, valueLabel } from '../data/filters.js'
   import { getLang, local, NB_VALUES, other, t } from './i18n.js'
-  import { encodeState, switchData } from '../data/url.js'
 
-  let { state = $bindable(), meta, model, facets, sectionsReady, datasets = [], loaded = [], held = null, onaccept, onundo } = $props()
+  let { state = $bindable(), meta, model, facets, sectionsReady, loaded = [], held = null, onaccept, onundo } = $props()
 
   // value names in the UI language (filters.js has the English ones)
   const label = (key, v) => (getLang() === 'nb' ? (v === '' ? t('f.notGiven') : (NB_VALUES[key]?.[v] ?? valueLabel(key, v))) : valueLabel(key, v))
@@ -45,23 +44,14 @@
   }
 </script>
 
-<!-- the data set and its version, quietly, so that every view of Search and
-     a screenshot of it says which data it shows (2026-12-11; beside the app's
-     name until 2026-12-14) -->
-<fieldset class="datasets">
-  <legend>{t('f.data')}</legend>
-  {#if datasets.length > 1}
-    <!-- a link, not a toggle: the page loads the other data set afresh, keeping the filters and query -->
-    {#each datasets as d (d)}
-      <a href="?{encodeState(switchData(state, d))}" aria-current={d === state.data ? 'true' : undefined} title={t(`f.data_${d}_title`)}>{t(`f.data_${d}`)}</a>
-    {/each}
-  {:else}<span title={t(`f.data_${state.data}_title`)}>{t(`f.data_${state.data}`)}</span>{/if}
-  <small class="dataver" title={t('h.versionTitle', { v: meta.version, b: meta.built_at?.slice(0, 16).replace('T', ' ') ?? '' })}
-    >{t('h.version', { v: meta.version.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? meta.version })}</small
-  >
-</fieldset>
+<!-- the data version, quietly, so that every view of Search and a screenshot
+     of it says which data it shows (2026-12-11; beside the app's name until
+     2026-12-14) -->
+<p class="dataver" title={t('h.versionTitle', { v: meta.version, b: meta.built_at?.slice(0, 16).replace('T', ' ') ?? '' })}>
+  {t('h.version', { v: meta.version.match(/\d{4}-\d{2}-\d{2}/)?.[0] ?? meta.version })}
+</p>
 
-<!-- no years until courses are loaded (all courses, none picked yet) -->
+<!-- no years until courses are loaded -->
 {#if model.courses.length}
 <fieldset>
   <legend>{t('f.years')}</legend>
@@ -87,7 +77,7 @@
 <CheckList title={t('f.lang')} items={languages} bind:selected={state.lang} counts={facets.lang} />
 <CheckList
   title={t('f.sec')}
-  note={sectionsReady ? t('f.secNote') : t('f.loading')}
+  note={sectionsReady || !model.courses.length ? t('f.secNote') : t('f.loading')}
   items={sections}
   bind:selected={state.sec}
   counts={sectionsReady ? facets.sec : null}

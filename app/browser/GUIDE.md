@@ -14,7 +14,7 @@ counts in the data the browser holds. The precise rules are in the
 ## The Data
 
 [*About the data*](?view=about) (at the top, beside *Search*) gives the facts
-of the data set as a whole: what it holds and its version, the coverage by
+of the data as a whole: what they hold and their version, the coverage by
 year, the institutions harvested and how their plan years are found, those
 not harvested, and what each reason for a missing plan means. In short:
 
@@ -33,14 +33,15 @@ not harvested, and what each reason for a missing plan means. In short:
   [What the Numbers Mean](#what-the-numbers-mean)); *About the data* lists
   the institutions not harvested, and with study types ticked a line under
   the study type tree counts them; click it for their names.
-- **Two data sets.** *Teacher education* (the default) is the
-  teacher-education frame. *All courses* (on *About the data*, or the links
-  at the top of the filters) holds every harvested course, too much to load
-  at once: until you pick, the list shows the study types with their sizes;
-  click one, or tick several under *Study type* on the left, and their courses and plans are
-  loaded. Beside each type in the tree are its courses and its coverage
+- **Pick study types first.** There are too many courses to load at once, so
+  *Search* starts by asking which study types you want: *Five-year teacher
+  education*, every study type, or one from the list with their sizes. Tick
+  more under *Study type* on the left at any time; the link you copy keeps
+  them. The examples here and on the front page search five-year teacher
+  education when you have picked nothing. Beside each type in the tree are
+  its courses and its coverage
   (before it is loaded: its download size). Searches, views and downloads
-  cover the study types loaded. A
+  cover the study types ticked. A
   large selection (more than 30 MB, such as a whole group, and again at
   every further 30 MB) asks first, above the study types, with the download
   size and the memory the tab will need, since it can make the tab slow or
@@ -338,7 +339,7 @@ parameters, like the examples here, opens the view it names. *Search* at the
 top returns to the view you used last.
 
 Every view is in the address bar: copy the link to cite or share exactly
-what you see. The data set and its version are at the top of the filters on
+what you see. The data version is at the top of the filters on
 every view of Search.
 
 ## Downloads

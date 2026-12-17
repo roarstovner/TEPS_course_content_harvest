@@ -6,7 +6,7 @@
   import { fetchCached, fetchMeta, readParquet } from './data/load.js'
   import { startWorker } from './data/client.js'
   import { addPlans, buildModel, filterView, pickVersion } from './data/model.js'
-  import { DATASETS, allTypes, mergeShard, planLoad } from './data/shards.js'
+  import { DATA_DIR, allTypes, bytesOf, mergeShard, planLoad, randomType, teTypes } from './data/shards.js'
   import { PAGES, SEARCH_VIEWS, applyExample, decodeState, encodeState } from './data/url.js'
   import { versionId } from './data/keys.js'
   import Header from './lib/Header.svelte'
@@ -29,14 +29,12 @@
   import { trend } from './data/trend.js'
 
   let s = $state(decodeState(location.search))
-  // the data set: the teacher-ed frame, or all courses (sharded, data/shards.js)
-  const base = new URL(DATASETS[untrack(() => s.data)], document.baseURI).href
-  let datasets = $state([untrack(() => s.data)]) // those this site has
+  const base = new URL(DATA_DIR, document.baseURI).href
   let meta = $state.raw(null)
   let baseModel = $state.raw(null)
   let plansMeta = $state.raw(null)
   let plansPending = $state(0) // shards whose plans the worker is reading
-  let loaded = $state.raw([]) // codes of the shards loaded (sharded data)
+  let loaded = $state.raw([]) // codes of the shards loaded
   let accepted = $state(0) // shard bytes the user last accepted loading
   let held = $state.raw(null) // a large selection's new shards, until accepted or undone
   let sectionsLoaded = $state(false)
@@ -71,28 +69,18 @@
   }
 
   onMount(async () => {
-    // the other data set, when this site has it (a link in the filters)
-    const other = s.data === 'te' ? 'all' : 'te'
-    fetch(new URL(`${DATASETS[other]}meta.json`, document.baseURI), { method: 'HEAD', cache: 'no-cache' }).then(
-      (r) => r.ok && r.headers.get('content-type')?.includes('json') && (datasets = ['te', 'all']),
-      () => {},
-    )
     try {
       meta = await fetchMeta(base)
-      // no `st` in the URL of the sharded data: every type, held (README "Decisions")
-      if (s.st === null) s.st = allTypes(meta)
       worker = startWorker(onEvent)
-      if (meta.shards) {
-        // nothing loaded until a study type is ticked
-        baseModel = { ...buildModel({ courses: [], courseYears: [], year: meta.uncovered?.year }), programmes: [] }
-        plansMeta = []
-      }
+      // nothing loaded until a study type is ticked
+      baseModel = { ...buildModel({ courses: [], courseYears: [], year: meta.uncovered?.year }), programmes: [] }
+      plansMeta = []
     } catch (e) {
       fail(e)
     }
   })
 
-  // the shards of the ticked study types (all of unsharded data), each once:
+  // the shards of the ticked study types, each once:
   // the worker reads its plans, the page its courses, merged with those loaded.
   // A selection past a size step is held until accepted (shards.js planLoad).
   // Every change of the model rebuilds the view, so the shards of a selection
@@ -137,7 +125,7 @@
       plansIn = plansIn.concat(e.plans)
       if (plansPending > 1) plansPending--
       else {
-        plansMeta = plansMeta ? plansMeta.concat(plansIn) : plansIn
+        plansMeta = plansMeta.concat(plansIn)
         plansIn = []
         plansPending = 0
       }
@@ -236,9 +224,13 @@
   const selected = $derived(model && s.course ? (model.byKey.get(s.course) ?? null) : null)
   const selectedRow = $derived(selected && view ? view.rows.find((r) => r.course === selected) : null)
   const version = $derived(selected ? pickVersion(selected, selectedRow, s.version, versionId) : null)
+  // no study type ticked, or none loaded yet: no courses to show. The views
+  // then offer the study types to pick (2026-12-17; unticking every type
+  // showed every course loaded before)
+  const nothing = $derived(!s.st.length || !loaded.length)
   // why Download is not available yet (its tooltip), or null
   const dlWait = $derived(
-    !model || !plansReady ? 'h.dlLoading' : meta?.shards && !loaded.length ? 'h.dlNothing' : searching || (queryOn && !result) ? 'h.dlSearching' : null,
+    !model || !plansReady ? 'h.dlLoading' : nothing ? 'h.dlNothing' : searching || (queryOn && !result) ? 'h.dlSearching' : null,
   )
   // the plan pane takes room only when it shows a plan (list view, a course open)
   const showCourse = $derived(!!selected && s.view === 'list')
@@ -275,7 +267,6 @@
   })
   function onPopState() {
     const d = decodeState(location.search)
-    if (d.st === null && meta) d.st = allTypes(meta)
     urlCourse = d.course
     urlPage = pageOf(d.view)
     Object.assign(s, d)
@@ -329,12 +320,28 @@
     const f = document.activeElement
     if (key && (!f || f === document.body)) resultsPane?.querySelector(`.row[data-key="${CSS.escape(key)}"]`)?.focus()
   }
-  // all courses, nothing loaded: every study type at once, accepted (the
-  // choice in the middle pane says the size first)
+  // the choice in the middle pane: every study type at once is accepted
+  // (it says the size first)
   function loadAll() {
     s.st = allTypes(meta)
-    accepted = meta.shards.reduce((a, x) => a + (x.bytes ?? 0), 0)
+    accepted = bytesOf(meta, s.st)
   }
+  // a random course with a plan in the current selection; with none, in a
+  // study type drawn at random, once it is loaded
+  let drawing = $state(false)
+  function random() {
+    if (nothing) s.st = [randomType(meta)]
+    s.view = 'list'
+    drawing = true
+  }
+  $effect(() => {
+    if (!drawing || nothing || !plansReady || !model.courses.length || !view) return
+    const withPlan = view.rows.filter((r) => r.versions.length)
+    untrack(() => {
+      drawing = false
+      if (withPlan.length) Object.assign(s, { course: withPlan[Math.floor(Math.random() * withPlan.length)].course.key, version: null, tab: 'plan' })
+    })
+  })
   // the user guide: opened from the header or the shortcuts, closed (Esc)
   // back to the view it was opened from
   let helpFrom = 'list'
@@ -407,8 +414,8 @@
     rows={view?.rows}
     {worker}
     {searching}
-    counts={meta?.shards && !loaded.length ? null : view?.counts}
-    nothing={!!meta?.shards && !loaded.length}
+    counts={nothing ? null : view?.counts}
+    nothing={!!meta && nothing}
     {latest}
     {queryOn}
     waiting={queryOn && !plansReady}
@@ -425,7 +432,7 @@
     ondownload={dlWait ? null : () => (downloadOpen = true)}
   />
   {#if downloadOpen && model && plansReady}
-    <Download bind:open={downloadOpen} {model} {view} {s} {query} {excl} {matches} {planSections} {meta} shards={meta.shards ? loaded : null} {worker} />
+    <Download bind:open={downloadOpen} {model} {view} {s} {query} {excl} {matches} {planSections} {meta} shards={loaded} {worker} />
   {/if}
   {#if keysOpen}
     <Shortcuts bind:open={keysOpen} onguide={() => s.view !== 'help' && toggleHelp()} />
@@ -433,11 +440,11 @@
   {#if page}
     <main class="pagepane" id="results" tabindex="-1" bind:this={resultsPane}>
       {#if s.view === 'home'}
-        <Home {meta} {model} {view} bind:s bind:input={searchBox} />
+        <Home {meta} bind:s bind:input={searchBox} onrandom={random} />
       {:else if s.view === 'help'}
-        <Help onexample={(h) => applyExample(s, h)} onkeys={() => (keysOpen = true)} />
+        <Help onexample={(h) => applyExample(s, h, meta ? teTypes(meta) : [])} onkeys={() => (keysOpen = true)} />
       {:else if meta}
-        <About {meta} {model} {datasets} bind:s onhelp={toggleHelp} />
+        <About {meta} bind:s onhelp={toggleHelp} />
       {:else if !error}
         <p class="loading" role="status">{t('app.loading')}</p>
       {/if}
@@ -450,7 +457,6 @@
         {model}
         facets={view.facets}
         sectionsReady={!!planSections}
-        {datasets}
         {loaded}
         {held}
         onaccept={() => (accepted = held.bytes)}
@@ -465,7 +471,11 @@
           <button class:current={s.view === v} aria-pressed={s.view === v} onclick={() => (s.view = v)}>{t(`view.${v}`)}</button>
         {/each}
       </nav>
-      {#if s.view === 'trend'}
+      {#if nothing || !model.courses.length}
+        <!-- nothing picked, or a large pick held: the study types to choose from (a shard on its way: loading) -->
+        {#if s.st.length && loaded.length}<p class="hint" role="status">{t('app.loading')}</p>
+        {:else}<StudyTypeChoice {meta} onpick={(st) => (s.st = st)} onall={loadAll} />{/if}
+      {:else if s.view === 'trend'}
         <Trend {model} f={s} {matches} {planSections} {queryOn} q={result?.q} {meta} bind:by={s.by} onpick={pick} />
       {:else if s.view === 'institutions'}
         <Institutions {model} bind:f={s} {meta} {planSections} {matches} {queryOn} onpick={pick} />
@@ -475,10 +485,6 @@
         <Compare {model} {view} bind:s {y0} {y1} {meta} {worker} q={queryOn ? (result?.q ?? '') : ''} excl={result?.excl} onopen={openPlan} />
       {:else if s.view === 'terms'}
         <TermLists {model} bind:s {meta} {worker} {plansReady} {planSections} onpick={pickTerm} />
-      {:else if meta.shards && !model.courses.length}
-        <!-- all courses, nothing loaded: the study types to choose from (a shard on its way: loading) -->
-        {#if loaded.length}<p class="hint" role="status">{t('app.loading')}</p>
-        {:else}<StudyTypeChoice {meta} onpick={(code) => (s.st = [code])} onall={loadAll} />{/if}
       {:else}
         <Results
           rows={view.rows}

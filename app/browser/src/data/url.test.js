@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyExample, decodeState, defaultState, encodeState, switchData } from './url.js'
+import { applyExample, decodeState, defaultState, encodeState } from './url.js'
 
 describe('URL state', () => {
   it('writes only the view for the default list; the bare URL is the front page', () => {
@@ -17,11 +17,10 @@ describe('URL state', () => {
     // About the data (the bare URL until 2026-12-14) always names itself
     expect(encodeState({ ...defaultState(), view: 'about' })).toBe('view=about')
     expect(decodeState('view=about')).toEqual({ ...defaultState(), view: 'about' })
-    expect(decodeState('data=all&view=about')).toMatchObject({ data: 'all', view: 'about', st: null })
     // permalinks and the guide's examples: the browser, as before
     expect(decodeState('q=samisk')).toEqual({ ...defaultState(), q: 'samisk' })
     expect(decodeState('q=samisk&view=trend&by=inst').view).toBe('trend')
-    expect(decodeState('data=all').view).toBe('list')
+    expect(decodeState('st=GLU1-7').view).toBe('list')
     expect(decodeState('course=uio%3AA').view).toBe('list')
     expect(decodeState('from=2020').view).toBe('list')
     expect(decodeState('utm_source=x').view).toBe('list')
@@ -42,7 +41,6 @@ describe('URL state', () => {
   it('round-trips every field', () => {
     const s = {
       ...defaultState(),
-      data: 'all',
       q: 'fremmedspråk* "ikt" outcomes:(a OR b)',
       scope: 'words',
       n: 5,
@@ -66,33 +64,19 @@ describe('URL state', () => {
     expect(decodeState(encodeState(s))).toEqual(s)
   })
 
-  it('falls back to the teacher-ed data for an unknown data set', () => {
-    expect(decodeState('?data=xyz').data).toBe('te')
-    expect(encodeState({ ...defaultState(), data: 'all', st: null })).toBe('data=all')
-  })
-
-  it('tells an absent study type selection from an empty one in the sharded data', () => {
-    // absent: null (App ticks every shard); present and empty: none
-    expect(decodeState('data=all').st).toBeNull()
-    expect(decodeState('data=all&st=').st).toEqual([])
-    expect(decodeState('data=all&st=A,B').st).toEqual(['A', 'B'])
-    // the teacher-ed data: empty = all, either way
-    expect(decodeState('').st).toEqual([])
+  it('reads no study type as none picked', () => {
+    expect(decodeState('q=ikt').st).toEqual([])
     expect(decodeState('st=').st).toEqual([])
-    // an empty selection is written in the sharded data only
-    expect(encodeState({ ...defaultState(), data: 'all' })).toBe('data=all&st=')
-    expect(decodeState(encodeState({ ...defaultState(), data: 'all' })).st).toEqual([])
-    expect(encodeState({ ...defaultState(), st: [] })).toBe('view=list')
+    expect(decodeState('st=A,B').st).toEqual(['A', 'B'])
+    expect(encodeState({ ...defaultState(), st: ['A', 'B'] })).toBe('st=A%2CB')
+    // `data`, the data set of links made before 2026-12-17, is ignored
+    expect(decodeState('data=all&st=A&q=ikt')).toEqual({ ...defaultState(), st: ['A'], q: 'ikt' })
   })
 
-  it('links the other data set with an empty selection meaning all', () => {
-    const te = { ...defaultState(), q: 'ikt', course: 'uio|A' }
-    expect(encodeState(switchData(te, 'all'))).toBe('data=all&q=ikt')
-    expect(decodeState(encodeState(switchData(te, 'all'))).st).toBeNull()
-    expect(encodeState(switchData({ ...te, st: ['GLU1-7'] }, 'all'))).toBe('data=all&q=ikt&st=GLU1-7')
-    const all = { ...defaultState(), data: 'all', q: 'ikt' }
-    expect(encodeState(switchData(all, 'te'))).toBe('q=ikt')
-    expect(encodeState(switchData({ ...all, st: null }, 'te'))).toBe('q=ikt')
+  it('searches an example in the given study types only while none is ticked', () => {
+    expect(applyExample(defaultState(), '?q=samisk', ['A', 'B']).st).toEqual(['A', 'B'])
+    expect(applyExample({ ...defaultState(), st: ['C'] }, '?q=samisk', ['A', 'B']).st).toEqual(['C'])
+    expect(applyExample(defaultState(), '?view=about', ['A', 'B']).st).toEqual([])
   })
 
   it('keeps the compared version on the versions tab only', () => {

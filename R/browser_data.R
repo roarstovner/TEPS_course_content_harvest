@@ -23,7 +23,7 @@ BROWSER_SECTIONS <- tibble::tribble(
 
 #' Write the data files of the course plan browser
 #'
-#' Reads a frame's `course_plans.RDS`, `plan_sections.RDS` and
+#' Reads the all frame's `course_plans.RDS`, `plan_sections.RDS` and
 #' `course_offerings.RDS` (data/processed/; the offerings give the `url` and
 #' `harvested_at` of each plan's source offering, the same as those of
 #' data/interim/'s `course_offerings_full.RDS`, which the build read before
@@ -32,24 +32,22 @@ BROWSER_SECTIONS <- tibble::tribble(
 #' data/interim/plan_gaps.RDS and the courses of each study type at the
 #' institutions not harvested (DBH tables 208 and 347, uncovered_study_types()),
 #' the NUS fields and subject groups of `nus_file` (nus_fields()), and writes
-#' the files of app/browser/README.md "Data Contract" to `out_dir`.
+#' the files of app/browser/README.md "Data Contract" to `out_dir`, split by
+#' study type (browser_shards()). Until 2026-12-17 the teacher-ed frame was a
+#' data set of its own beside it.
 #'
-#' @param frame A frame of `FRAMES`
 #' @param out_dir Folder to write to (created; files there are replaced)
 #' @param types_file The study types (data/study_types.csv)
 #' @param dbh_date Date of the DBH snapshot (courses and programmes); NULL for
 #'   the latest
 #' @param covered The institutions harvested (harvested_institutions())
 #' @param nus_file The NUS snapshot (nus_snapshot_file())
-#' @param shards TRUE to split the data by study type (browser_shards(); the
-#'   all frame, too large to load at once)
 #' @return The paths written, invisibly. Stops before writing anything when a
 #'   text column holds personal data (the patterns of target privacy_check).
-build_browser_data <- function(frame = "teacher_ed", out_dir = "app/browser/public/data",
+build_browser_data <- function(out_dir = "app/browser/public/data",
                                types_file = "data/study_types.csv", dbh_date = NULL,
-                               covered = harvested_institutions(), nus_file = nus_snapshot_file(),
-                               shards = FALSE) {
-  stopifnot(frame %in% FRAMES)
+                               covered = harvested_institutions(), nus_file = nus_snapshot_file()) {
+  frame <- "all"
   types <- utils::read.csv(types_file, encoding = "UTF-8")
   dbh_date <- dbh_date %||% dbh_snapshot_date(dbh_snapshot_file("courses"))
   programmes <- arrow::read_parquet(dbh_snapshot_file("programmes", dbh_date),
@@ -70,7 +68,7 @@ build_browser_data <- function(frame = "teacher_ed", out_dir = "app/browser/publ
     version = paste(frame, "processed", format(file.mtime(plans_file), "%Y-%m-%dT%H:%M")),
     frame = frame, uncovered = uncovered, nus = nus_fields(arrow::read_parquet(nus_file)))
   rm(plans, offerings)
-  write_browser_data(tables, out_dir, shards = shards)
+  write_browser_data(tables, out_dir)
 }
 
 #' Courses of each study type at the institutions not harvested
@@ -224,6 +222,11 @@ browser_tables <- function(plans, sections, offerings, sources, types, gaps, ver
   tree <- dplyr::bind_rows(tree, missing) |>
     dplyr::left_join(type_courses, by = "code") |>
     dplyr::mutate(courses = dplyr::coalesce(courses, 0L))
+  # the coverage of the whole data, which the page never loads at once: from
+  # the first year with a plan (as model.js `yearFrom`), and why plans miss
+  cov <- dplyr::summarise(course_years, with_plan = any(!is.na(plan_content_id)),
+                          reason = dplyr::first(no_plan_reason, na_rm = TRUE), .by = dplyr::all_of(cy_key))
+  cov <- cov[cov$year >= min(cov$year[cov$with_plan], max(cov$year)), ]
   meta <- list(
     version = version,
     built_at = format(Sys.time(), "%Y-%m-%dT%H:%M:%S%z"),
@@ -236,6 +239,9 @@ browser_tables <- function(plans, sections, offerings, sources, types, gaps, ver
       programmes = nrow(programme_table),
       plans = nrow(plan_table),
       sections = nrow(section_table)),
+    coverage = dplyr::summarise(cov, course_years = dplyr::n(), with_plan = sum(with_plan), .by = year) |>
+      dplyr::arrange(year),
+    no_plan_reasons = dplyr::count(cov[!cov$with_plan, ], reason, name = "course_years"),
     institutions = institutions,
     study_types = tree,
     uncovered = uncovered %||% list(year = max(offerings$year), by_type = tibble::tibble(
@@ -248,8 +254,7 @@ browser_tables <- function(plans, sections, offerings, sources, types, gaps, ver
        plans = plan_table, sections = section_table, meta = meta)
 }
 
-# The study type of course-years whose programme has none (the sharded data
-# give them a shard of their own, so that every course can be loaded)
+# The study type of course-years whose programme has none (the shards give them a shard of their own, so that every course can be loaded)
 UNKNOWN_STUDY_TYPE <- "unknown"
 
 #' Split browser_tables() by study type
@@ -301,19 +306,18 @@ browser_shards <- function(tables) {
   list(meta = meta, shards = shards)
 }
 
-#' Write browser_tables() to `out_dir`
+#' Write browser_tables() to `out_dir`, split by study type
 #'
 #' Scans every character column of every table with the patterns of target
 #' privacy_check (personal_data_in_frame()) and stops on a hit, before
-#' writing. Parquet files are zstd-compressed (level 19). Sharded, the tables
-#' of each shard go to its folder (`meta$shards$dir`, under `st/`, replaced
+#' writing. Parquet files are zstd-compressed (level 19). The tables
+#' of each shard (browser_shards()) go to its folder (`meta$shards$dir`, under `st/`, replaced
 #' whole) and `meta$shards$bytes` holds the size of its files.
 #'
 #' @param tables browser_tables()
 #' @param out_dir Folder to write to
-#' @param shards TRUE to split the tables by study type (browser_shards())
 #' @return The paths written, invisibly
-write_browser_data <- function(tables, out_dir, shards = FALSE) {
+write_browser_data <- function(tables, out_dir) {
   parquet <- setdiff(names(tables), "meta")
   found <- dplyr::bind_rows(lapply(parquet, function(n) personal_data_in_frame(tables[[n]], n)))
   if (nrow(found) > 0) {
@@ -330,20 +334,14 @@ write_browser_data <- function(tables, out_dir, shards = FALSE) {
     }
     paths
   }
-  meta <- tables$meta
-  if (shards) {
-    split <- browser_shards(tables)
-    rm(tables)
-    meta <- split$meta
-    unlink(file.path(out_dir, "st"), recursive = TRUE)
-    files <- lapply(seq_along(split$shards),
-                    function(i) write_tables(split$shards[[i]], file.path(out_dir, meta$shards$dir[i])))
-    meta$shards$bytes <- vapply(files, function(f) sum(file.size(f)), numeric(1))
-    paths <- unlist(files)
-  } else {
-    paths <- write_tables(tables, out_dir)
-  }
+  split <- browser_shards(tables)
+  rm(tables)
+  meta <- split$meta
+  unlink(file.path(out_dir, "st"), recursive = TRUE)
+  files <- lapply(seq_along(split$shards),
+                  function(i) write_tables(split$shards[[i]], file.path(out_dir, meta$shards$dir[i])))
+  meta$shards$bytes <- vapply(files, function(f) sum(file.size(f)), numeric(1))
   meta_path <- file.path(out_dir, "meta.json")
   jsonlite::write_json(meta, meta_path, auto_unbox = TRUE, pretty = TRUE, na = "null")
-  invisible(c(meta_path, paths))
+  invisible(c(meta_path, unlist(files)))
 }

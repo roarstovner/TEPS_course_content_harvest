@@ -26,7 +26,10 @@
 
   const key = $derived(q ? storeKey(meta.frame, { q, scope: s.scope, n: s.n, excl }) : null)
   $effect(() => {
-    tags = key ? loadTags(key) : {}
+    const own = key ? loadTags(key) : {}
+    // those tagged in the teacher-ed data set, which was one of its own until 2026-12-17
+    const before = () => loadTags(storeKey('teacher_ed', { q, scope: s.scope, n: s.n, excl }))
+    tags = !key || Object.keys(own).length ? own : before()
   })
 
   const instNames = $derived(Object.fromEntries((meta?.institutions ?? []).map((i) => [i.code, i.institution_name])))

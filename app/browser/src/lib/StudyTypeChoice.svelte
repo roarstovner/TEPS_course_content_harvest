@@ -1,9 +1,9 @@
 <script>
-  // Middle pane of the all-courses data while nothing is loaded (2026-12-11,
-  // instead of an empty list): the study types by group with their courses,
-  // plan versions and download size. A click loads only that type; the
-  // button loads every type (the search over all courses, README "Decisions").
-  import { MEMORY_FACTOR } from '../data/shards.js'
+  // Middle pane of Search while no study type is ticked (2026-12-11; of every
+  // view since 2026-12-17): five-year teacher education or every study type
+  // with a button, or one type from the tables by group with their courses,
+  // plan versions and download size.
+  import { MEMORY_FACTOR, allTypes, bytesOf, teTypes } from '../data/shards.js'
   import { mb, num } from './format.js'
   import { local, other, t } from './i18n.js'
 
@@ -21,12 +21,17 @@
     }
     return [...by.values()]
   })
-  const bytes = $derived(meta.shards.reduce((a, x) => a + (x.bytes ?? 0), 0))
+  const te = $derived(teTypes(meta))
+  const bytes = $derived(bytesOf(meta, allTypes(meta)))
 </script>
 
 <div class="trend pick">
   <div class="viewhead"><h2>{t('pick.title')}</h2></div>
   <p class="sub">{t('pick.intro', { c: num(meta.counts.courses), n: meta.shards.length, mb: mb(bytes) })}</p>
+  <p class="sub">
+    <button class="dlbutton primary" onclick={() => onpick(te)}>{t('st.te')}</button>
+    <span class="note">{t('pick.teNote', { n: te.length, mb: mb(bytesOf(meta, te)) })}</span>
+  </p>
   <p class="sub">
     <button class="dlbutton" onclick={onall}>{t('pick.all')}</button>
     <span class="note">{t('pick.allNote', { mb: mb(bytes), mem: mb(bytes * MEMORY_FACTOR) })}</span>
@@ -46,7 +51,7 @@
           {#each g.items as it (it.code)}
             <tr>
               <td>
-                <button class="link" title={t('pick.loadTitle', { name: other(it.x, 'name') ?? it.code, code: it.code })} onclick={() => onpick(it.code)}
+                <button class="link" title={t('pick.loadTitle', { name: other(it.x, 'name') ?? it.code, code: it.code })} onclick={() => onpick([it.code])}
                   >{local(it.x, 'name') ?? it.code}</button
                 >
               </td>

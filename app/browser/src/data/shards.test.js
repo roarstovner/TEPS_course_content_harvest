@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { WARN_BYTES, allTypes, clickTypes, mergeShard, planLoad, shardsFor } from './shards.js'
+import { WARN_BYTES, allTypes, bytesOf, mergeShard, planLoad, randomType, shardsFor, teTypes } from './shards.js'
 import { buildModel } from './model.js'
 
 const course = (code) => ({ institution: 'x', course_code: code })
@@ -7,8 +7,7 @@ const cy = (code, year, st) => ({ institution: 'x', course_code: code, year, pro
 const prog = (code) => ({ institution: 'x', programme_code: code })
 
 describe('shards', () => {
-  it('loads the one shard of unsharded data, else those of the ticked study types', () => {
-    expect(shardsFor({}, [])).toEqual([{ code: '', dir: '' }])
+  it('loads the shards of the ticked study types', () => {
     const meta = { shards: [{ code: 'GLU', dir: 'st/glu' }, { code: 'ØA', dir: 'st/oa' }] }
     expect(shardsFor(meta, [])).toEqual([])
     expect(shardsFor(meta, ['ØA', 'NONE'])).toEqual([{ code: 'ØA', dir: 'st/oa/' }])
@@ -31,21 +30,17 @@ describe('shards', () => {
     expect(codes(planLoad(meta, ['E'], ['A', 'B', 'C', 'D'], 35 * M))).toEqual([[], ['E']])
     // nothing new: nothing to hold
     expect(codes(planLoad(meta, ['A'], ['A', 'B', 'C', 'D', 'E']))).toEqual([[], []])
-    // unsharded data never ask
-    expect(codes(planLoad({}, ['A'], []))).toEqual([[''], []])
-    expect(codes(planLoad({}, [], ['']))).toEqual([[], []])
   })
 
-  it('ticks every shard on arrival and lets the first click pick only its types', () => {
-    expect(allTypes({ shards: [{ code: 'A' }, { code: 'B' }] })).toEqual(['A', 'B'])
-    expect(allTypes({})).toEqual([])
-    const all = ['A', 'B', 'C', 'D']
-    // held, nothing loaded: a type or group clicked replaces the selection, ticked or not
-    expect(clickTypes(all, ['B'], false, true)).toEqual(['B'])
-    expect(clickTypes(['A'], ['C', 'D'], true, true)).toEqual(['C', 'D'])
-    // otherwise a toggle
-    expect(clickTypes(all, ['B'], false, false)).toEqual(['A', 'C', 'D'])
-    expect(clickTypes(['A'], ['A', 'C'], true, false)).toEqual(['A', 'C'])
+  it('knows the presets, their size and a random type by its plans', () => {
+    const meta = {
+      shards: [{ code: 'A', bytes: 5, plans: 1 }, { code: 'B', bytes: 7, plans: 0 }, { code: 'C', bytes: 11, plans: 3 }],
+      study_types: [{ code: 'A', te_frame: true, courses: 2 }, { code: 'C', te_frame: false, courses: 1 }, { code: 'D', te_frame: true, courses: 0 }],
+    }
+    expect(allTypes(meta)).toEqual(['A', 'B', 'C'])
+    expect(teTypes(meta)).toEqual(['A']) // D has no courses, so no shard
+    expect(bytesOf(meta, ['A', 'C'])).toBe(16)
+    expect([0, 0.24, 0.25, 0.99].map((u) => randomType(meta, u))).toEqual(['A', 'A', 'C', 'C'])
   })
 
   it('keeps the first copy of a course in several shards', () => {

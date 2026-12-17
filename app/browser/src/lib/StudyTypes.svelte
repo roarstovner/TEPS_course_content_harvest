@@ -6,29 +6,26 @@
   // Types without courses in this data are greyed and folded in their group.
   // Below the tree, one line on the institutions with DBH courses of the ticked
   // types that are not harvested (meta.uncovered); a click lists them, those
-  // with courses in the current year first. In sharded data (all courses) a
-  // type's courses are loaded when it is ticked: until then it shows the
-  // courses of the whole data (meta) and the size of its shard. A selection
-  // past a size step (`held`, App.svelte) waits above the tree for "load
-  // anyway" or "undo"; the preset "All study types" ticks every shard (the
-  // search over all courses, README "Decisions"), as does arriving without a
-  // selection. While held with nothing loaded, a click picks only the type or
-  // group clicked ("undo" clears; shards.js clickTypes).
+  // with courses in the current year first. A type's courses are loaded when
+  // it is ticked: until then it shows the courses of the whole data (meta) and
+  // the size of its shard. A selection past a size step (`held`, App.svelte)
+  // waits above the tree for "load anyway" or "undo"; the preset "All study
+  // types" ticks every shard (the search over all courses, README "Decisions").
   import { untrack } from 'svelte'
   import { uncoveredInstitutions } from '../data/filters.js'
   import { mb, num, pct, soft } from './format.js'
   import { local, other, t as tr } from './i18n.js'
-  import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR, clickTypes } from '../data/shards.js'
+  import { MEMORY_FACTOR, SECTIONS_MEMORY_FACTOR } from '../data/shards.js'
 
-  let { types, selected = $bindable(), counts, uncovered, shards = null, loaded = [], held = null, onaccept, onundo } = $props()
-  const shardOf = $derived(new Map((shards ?? []).map((x) => [x.code, x])))
-  const allBytes = $derived((shards ?? []).reduce((a, x) => a + (x.bytes ?? 0), 0))
+  let { types, selected = $bindable(), counts, uncovered, shards, loaded = [], held = null, onaccept, onundo } = $props()
+  const shardOf = $derived(new Map(shards.map((x) => [x.code, x])))
+  const allBytes = $derived(shards.reduce((a, x) => a + (x.bytes ?? 0), 0))
 
   let text = $state('')
   // folded at start, as every filter (2026-12-17)
   let isOpen = $state(false)
   // open groups: those with only some types ticked, which their box cannot
-  // show (all courses arrive with every type ticked: none)
+  // show
   let open = $state(
     untrack(() => {
       const on = (t) => selected.includes(t.code)
@@ -51,13 +48,7 @@
   const searching = $derived(!!text.trim())
   const te = $derived(types.filter((t) => t.te_frame).map((t) => t.code))
 
-  // nothing loaded yet and a selection held: a click picks only what it is on
-  const first = $derived(!!held && !loaded.length)
-  const toggle = (codes, el) => {
-    selected = clickTypes(selected, codes, el.checked, first)
-    // a picked box that was ticked stays ticked (the browser has unticked it)
-    el.checked = codes.every((c) => selected.includes(c))
-  }
+  const toggle = (codes, el) => (selected = el.checked ? [...new Set([...selected, ...codes])] : selected.filter((c) => !codes.includes(c)))
   const flip = (set, k) => {
     const s = new Set(set)
     s.has(k) ? s.delete(k) : s.add(k)
@@ -71,15 +62,13 @@
   }
 </script>
 
-<!-- not on arrival with every type held: the middle pane offers the choice
-     and its size then (StudyTypeChoice, 2026-12-11) -->
-{#if held && !(first && held.hold.length === shards?.length)}
+{#if held}
   {@const codes = held.hold.map((x) => x.code).join(', ')}
   <div class="bigload" role="alert">
-    <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}{#if first}{' '}{tr('st.bigFirst')}{/if}</p>
+    <p>{tr('st.big', { more: mb(held.more), all: mb(held.bytes), mem: mb(held.bytes * MEMORY_FACTOR), memSec: mb(held.bytes * SECTIONS_MEMORY_FACTOR) })}</p>
     <div class="presets">
       <button onclick={onaccept}>{tr('st.bigLoad')}</button>
-      <button onclick={() => { if (first) isOpen = true; onundo() }} title={first ? undefined : codes}>{tr(first ? 'st.bigPick' : 'st.bigUndo')}</button>
+      <button onclick={onundo} title={codes}>{tr('st.bigUndo')}</button>
     </div>
   </div>
 {/if}
@@ -87,12 +76,12 @@
   <summary>{tr('st.title')} {#if selected.length}<span class="badge">{selected.length}</span>{/if}</summary>
   <div class="presets">
     <button class="link" onclick={() => (selected = [...te])} title={te.join(', ')}>{tr('st.te')}</button>
-    {#if shards}<button class="link" onclick={() => (selected = shards.map((x) => x.code))} title={tr('st.allTitle', { mb: mb(allBytes) })}>{tr('st.all')}</button>{/if}
+    <button class="link" onclick={() => (selected = shards.map((x) => x.code))} title={tr('st.allTitle', { mb: mb(allBytes) })}>{tr('st.all')}</button>
     {#if selected.length}<button class="link" onclick={() => (selected = [])}>{tr('f.clear')}</button>{/if}
   </div>
   <input class="ffilter" type="search" placeholder={tr('st.filter', { n: types.length })} aria-label={tr('st.filterAria')} bind:value={text} />
   <!-- the heads of the two numbers beside each type (2026-12-11, UI audit) -->
-  <div class="treehead" aria-hidden="true"><span>{tr('st.headCourses')}<br />{tr(shards ? 'st.headCovSize' : 'st.headCov')}</span></div>
+  <div class="treehead" aria-hidden="true"><span>{tr('st.headCourses')}<br />{tr('st.headCovSize')}</span></div>
   <ul class="tree">
     {#each groups as g (g.code)}
       {@const n = ticked(g)}

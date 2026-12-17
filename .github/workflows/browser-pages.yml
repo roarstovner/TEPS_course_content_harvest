@@ -9,7 +9,7 @@
 # why, and run the workflow by hand (Actions > browser-pages > Run workflow)
 # with the release's Zenodo record id and the name of its browser-data
 # archive (a ZIP of what build_browser_data() writes to public/data/:
-# meta.json and the Parquet files).
+# meta.json and the Parquet files in a folder per study type, st/).
 name: browser-pages
 
 on:
@@ -63,8 +63,8 @@ jobs:
           curl -fsSL -o "$RUNNER_TEMP/data.zip" "https://zenodo.org/records/$RECORD/files/$FILE?download=1"
           echo "$md5  $RUNNER_TEMP/data.zip" | md5sum -c -
           mkdir -p public/data
-          unzip -o -j "$RUNNER_TEMP/data.zip" -d public/data
-          test -f public/data/meta.json
+          unzip -o "$RUNNER_TEMP/data.zip" -d public/data
+          test -f public/data/meta.json && test -d public/data/st
           jq '{version, frame, built_at}' public/data/meta.json
 
       - run: npm ci

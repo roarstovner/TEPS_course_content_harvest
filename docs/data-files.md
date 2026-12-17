@@ -229,9 +229,8 @@ the programme’s study type, no text</td>
 <td>the browser’s data (target <code>browser_data_files</code>, <a
 href="../app/browser/README.md"><code>app/browser/README.md</code></a>
 “Data Contract”): plans, sections, course-years, metadata (with, per
-study type, the DBH courses of the institutions not harvested); the
-teacher-ed frame, and in <code>all/</code> the all frame split by study
-type (target <code>browser_all_files</code>)</td>
+study type, the DBH courses of the institutions not harvested); the all
+frame, split by study type</td>
 <td>anonymized (no <code>extracted_text</code>)</td>
 <td>build output (gitignored), to be published with the page</td>
 </tr>
@@ -266,7 +265,7 @@ cuts nothing, and users filter by frame or study type. The teacher-ed
 files are the ones target `frozen_check` checks once a release is
 finalized (none is yet, and until the first it checks only the raw
 store), the ones `release_data()` hands to the coding project by
-default, the browser’s and `methods.md`’s; the data notes, the gaps and
+default, and `methods.md`’s; the browser, the data notes, the gaps and
 the audits read those of all courses. Each frame has its metrics
 snapshot, and target `coverage` its DBH offerings.
 
