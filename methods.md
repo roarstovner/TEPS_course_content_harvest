@@ -12,8 +12,8 @@ decision changes what the data mean, add or update its entry here; each
 release tag freezes this file with the data.
 
 Current data, the teacher-ed frame (below): 46 882 offerings (DBH course
-× year × semester) at 19 institutions, 31 001 of them with a plan, and
-17 172 unique plans from 18 institutions (none from Samas, below).
+× year × semester) at 19 institutions, 31 005 of them with a plan, and
+17 173 unique plans from 18 institutions (none from Samas, below).
 
 ## Population and sampling frame
 
@@ -165,8 +165,8 @@ follows from the counts’ date, not the course list’s. A course-year of
 the course list that the counts lack had no students (in a provisional
 year: none yet). *Rejected:* one date for both (the counts would wait
 for the next course list, or force one). In the teacher-ed frame: 24 775
-course-years, 19 875 with a plan (80 %); with students 18 368, of them
-15 964 with a plan (87 %); with both 13 832, of them 12 186 with a plan
+course-years, 19 876 with a plan (80 %); with students 18 368, of them
+15 965 with a plan (87 %); with both 13 832, of them 12 187 with a plan
 (88 %). Per institution and year: `data/data_notes.md`, “Coverage over
 course-years that had students”. *Since:* 2026-11-04.
 
@@ -1211,7 +1211,7 @@ confirmed against the programme description. *Since:* 2026-10-19.
 
 **A plan is a unique anonymized text per institution and course code**
 (`plan_content_id`, a hash of the normalized text). Offerings with the
-same text share a plan: 31 001 offerings have 17 172 plans. *Why:*
+same text share a plan: 31 005 offerings have 17 173 plans. *Why:*
 consecutive years and both semesters mostly repeat the same text.
 *Consequence:* the id changes whenever cleaning changes the text, so
 coding is tied to a frozen release and carried to later releases with a
@@ -1228,7 +1228,7 @@ institution that publish the same text (UiT LRU-3672 and LRU-3672F, NTNU
 PPU4621/4623/4625/4627, NLA 4MGL1DIP and MGL1DIP, OsloMet M5GMT2100 and
 M5GMT3100) share a `plan_content_id`: 285 ids are shared by 747 plans
 (never across institutions), and joining offerings to plans on
-`plan_content_id` alone duplicates 1 553 of the 31 001 offerings with a
+`plan_content_id` alone duplicates 1 553 of the 31 005 offerings with a
 plan (2026-11-19: 256 ids, 687 plans, 1,449 of 30,727 offerings). The
 key `plan_content_id` + `institution` + `course_code` was documented,
 but easy to miss. *Rejected:* documenting the three-column key only (the

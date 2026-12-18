@@ -1,7 +1,7 @@
 # Data Quality Notes
 
 
-Generated: 2026-12-02
+Generated: 2026-12-18
 
 ## Overview
 
@@ -12,6 +12,7 @@ Generated: 2026-12-02
 | dmmh | 5151 | 609 | 2013-2026 | 2732 | 53.0% | 5230 | 951 | 37.4% |
 | fhs | 6752 | 1040 | 2017-2026 | 2384 | 35.3% | 4522 | 997 | 58.2% |
 | fjellhaug | 1064 | 295 | 2025-2026 | 215 | 20.2% | 4636 | 153 | 28.8% |
+| hfy | 30 | 30 | 2026 | 0 | 0.0% | NA | 0 | NaN% |
 | himolde | 9468 | 979 | 2017-2026 | 4188 | 44.2% | 2918 | 2276 | 20.9% |
 | hiof | 42678 | 6852 | 1994-2026 | 19142 | 44.9% | 4224 | 11000 | 20.3% |
 | hivolda | 23892 | 2889 | 2000-2026 | 5725 | 24.0% | 4189 | 4758 | 16.9% |
@@ -33,14 +34,14 @@ Generated: 2026-12-02
 | samas | 519 | 209 | 2025-2026 | 0 | 0.0% | NA | 0 | NaN% |
 | steiner | 370 | 128 | 2025-2026 | 30 | 8.1% | 5027 | 15 | 50.0% |
 | uia | 60346 | 5239 | 2012-2026 | 13844 | 22.9% | 2882 | 7094 | 45.7% |
-| uib | 114529 | 7678 | 2004-2026 | 51789 | 45.2% | 3118 | 19001 | 59.0% |
+| uib | 114529 | 7678 | 2004-2026 | 51793 | 45.2% | 3118 | 19002 | 59.0% |
 | uio | 20850 | 5731 | 2025-2026 | 4143 | 19.9% | 3951 | 4046 | 1.6% |
 | uis | 6527 | 2083 | 2007-2026 | 4814 | 73.8% | 4812 | 2940 | 37.3% |
 | uit | 140699 | 11168 | 2004-2026 | 51992 | 37.0% | 3368 | 38524 | 21.2% |
 | usn | 42755 | 5504 | 2018-2026 | 14954 | 35.0% | 5910 | 13994 | 6.3% |
 | vid | 5312 | 995 | 2023-2026 | 1342 | 25.3% | 3636 | 852 | 32.9% |
 
-**Total**: 957242 rows, 499842 with extracted text (52.2%), 225134
+**Total**: 957272 rows, 499846 with extracted text (52.2%), 225135
 unique plans.
 
 **Columns:**
@@ -65,9 +66,9 @@ from a harvest made in its own academic year, or none
 data their plans come from the harvests of 2025/26 (2026-04-04, 195
 offerings) and 2026/27 (2026-10-17 to 2026-11-26, 6382 offerings), so
 their offerings of other academic years have no plan. They are
-barrattdue, fjellhaug, khio, mf, nhh, nmbu, onh, samas, steiner, uio.
-The others have historical plans as far back as the site still serves
-them. Share of offerings with a plan, by period:
+barrattdue, fjellhaug, hfy, khio, mf, nhh, nmbu, onh, samas, steiner,
+uio. The others have historical plans as far back as the site still
+serves them. Share of offerings with a plan, by period:
 
 | Institution | –2014 | 2015–17 | 2018–19 | 2020–21 | 2022–23 | 2024– |
 |:------------|:------|:--------|:--------|:--------|:--------|:------|
@@ -76,6 +77,7 @@ them. Share of offerings with a plan, by period:
 | dmmh        | 4%    | 32%     | 65%     | 90%     | 92%     | 92%   |
 | fhs         |       | 0%      | 5%      | 34%     | 79%     | 85%   |
 | fjellhaug   |       |         |         |         |         | 20%   |
+| hfy         |       |         |         |         |         | 0%    |
 | himolde     |       | 0%      | 38%     | 49%     | 53%     | 49%   |
 | hiof        | 34%   | 47%     | 51%     | 58%     | 59%     | 63%   |
 | hivolda     | 0%    | 30%     | 45%     | 45%     | 48%     | 48%   |
@@ -130,6 +132,7 @@ year) that have a plan in at least one semester:
 | dmmh | 2853 | 81% | 884 | 262 | 1152 | 44% | 53.0% |
 | fhs | 3609 | 87% | 15 | 1080 | 2048 | 36% | 35.3% |
 | fjellhaug | 552 | 93% | 205 | 0 | 307 | 39% | 20.2% |
+| hfy | 30 | 0% | 0 | 0 | 0 | 0% | 0.0% |
 | himolde | 4985 | 90% | 2311 | 165 | 2007 | 54% | 44.2% |
 | hiof | 24872 | 72% | 9302 | 1300 | 7204 | 50% | 44.9% |
 | hivolda | 13514 | 77% | 4880 | 216 | 5282 | 41% | 24.0% |
@@ -151,7 +154,7 @@ year) that have a plan in at least one semester:
 | samas | 273 | 90% | 0 | 0 | 246 | 0% | 0.0% |
 | steiner | 251 | 47% | 15 | 0 | 104 | 12% | 8.1% |
 | uia | 31774 | 90% | 11664 | 265 | 16643 | 40% | 22.9% |
-| uib | 57906 | 89% | 331 | 21805 | 29199 | 41% | 45.2% |
+| uib | 57906 | 89% | 328 | 21808 | 29199 | 41% | 45.2% |
 | uio | 10710 | 95% | 3878 | 42 | 6220 | 38% | 19.9% |
 | uis | 3529 | 85% | 1183 | 1542 | 273 | 89% | 73.8% |
 | uit | 73965 | 90% | 27265 | 9281 | 30188 | 54% | 37.0% |
@@ -179,6 +182,7 @@ or a missed page; these are the ones to check by hand (`url_tried`, and
 | dmmh | 1592 | 1009 | 563 | 0 | 198 | 0 | 51 |
 | fhs | 2298 | 8 | 2290 | 0 | 0 | 0 | 4 |
 | fjellhaug | 337 | 0 | 135 | 0 | 0 | 202 | 0 |
+| hfy | 30 | 0 | 7 | 0 | 0 | 23 | 0 |
 | himolde | 2230 | 0 | 2158 | 0 | 321 | 0 | 122 |
 | hiof | 12340 | 4522 | 7173 | 0 | 1841 | 0 | 379 |
 | hivolda | 7884 | 0 | 7884 | 0 | 0 | 0 | 154 |
@@ -200,7 +204,7 @@ or a missed page; these are the ones to check by hand (`url_tried`, and
 | samas | 273 | 0 | 273 | 0 | 0 | 0 | 0 |
 | steiner | 201 | 0 | 192 | 0 | 0 | 9 | 0 |
 | uia | 18894 | 18882 | 0 | 0 | 759 | 0 | 587 |
-| uib | 34216 | 28828 | 0 | 2848 | 2568 | 0 | 22 |
+| uib | 34215 | 28828 | 0 | 2841 | 2568 | 0 | 22 |
 | uio | 6617 | 0 | 7 | 0 | 48 | 6562 | 0 |
 | uis | 368 | 153 | 0 | 18 | 197 | 0 | 0 |
 | uit | 32252 | 0 | 31886 | 0 | 1905 | 0 | 1900 |
@@ -251,6 +255,7 @@ All years, by institution:
 | dmmh | TRUE | 1256 / 2853 (44%) |  |  |
 | fhs | TRUE | 1304 / 3609 (36%) | 885 / 1511 (59%) | 733 / 1223 (60%) |
 | fjellhaug | TRUE | 215 / 552 (39%) | 69 / 219 (32%) | 0 / 108 (0%) |
+| hfy | TRUE | 0 / 30 (0%) |  |  |
 | himolde | TRUE | 2713 / 4985 (54%) | 2374 / 3119 (76%) | 2085 / 2692 (77%) |
 | hiof | TRUE | 12499 / 24872 (50%) | 10883 / 17519 (62%) | 9609 / 14296 (67%) |
 | hivolda | TRUE | 5509 / 13514 (41%) | 4570 / 10445 (44%) | 3955 / 9006 (44%) |
@@ -272,7 +277,7 @@ All years, by institution:
 | samas | TRUE | 0 / 273 (0%) | 0 / 94 (0%) | 0 / 8 (0%) |
 | steiner | TRUE | 30 / 251 (12%) | 21 / 125 (17%) | 5 / 45 (11%) |
 | uia | TRUE | 12810 / 31774 (40%) | 9525 / 21391 (45%) | 7712 / 17811 (43%) |
-| uib | TRUE | 23581 / 57906 (41%) | 19300 / 37151 (52%) | 16325 / 30349 (54%) |
+| uib | TRUE | 23582 / 57906 (41%) | 19301 / 37151 (52%) | 16326 / 30349 (54%) |
 | uio | TRUE | 4068 / 10710 (38%) | 1724 / 5033 (34%) | 32 / 2655 (1%) |
 | uis | TRUE | 3149 / 3529 (89%) | 2236 / 2414 (93%) | 957 / 1037 (92%) |
 | uit | TRUE | 39593 / 73965 (54%) | 31687 / 39636 (80%) | 26599 / 31788 (84%) |
@@ -538,6 +543,45 @@ Figures are in the tables above; the notes say why.
   continuing-education variants (`-EVU`), online variants at the Danish
   campuses (BTM2008N-DK2, GRE1002N-DK1) and a few others (MET502,
   MET503, SJE1010; pilot of 2026-11-05; counted 2026-11-25)
+
+------------------------------------------------------------------------
+
+### HfY (Høyskolen for yrkesfag)
+
+- Added 2026-12-07 (all-courses frame); its pilot and full harvest wait.
+  Only the plans in force are published (`plan_years = "current"`; see
+  “Year coverage”): no plan for offerings before the academic year of
+  the first harvest (2026/27; DBH has HfY from 2020)
+- The course plans are in the programmes’ study plans, PDFs on
+  `s3-gustav.imgix.net` linked from the programme pages
+  (`/bachelor-i-byggeplassledelse`,
+  `/bachelor-i-ledelse-av-tekniske-og-baerekraftige-bygningsinstallasjoner`,
+  found on `/studieprogram`). Each PDF is split by course heading
+  (“BPL1001 – Realfaglige redskap (10 studiepoeng)”, “11.1 Emneplan
+  ITB1000 Realfaglige redskap”; `hfy_pdf_courses()`), and an offering
+  takes its code’s plan (`strategy = "cohort_plans"`,
+  `hfy_plan_index()`). The split text is the raw data; a run keeps each
+  PDF’s bytes on the first row its text joined to (`pdf`), as LDH’s.
+  Byggeplassledelse has three PDFs (the general part, without course
+  plans; the fagskole part, BPL1001-BPL2002; the innfasing part,
+  BPL2009-BPL3002), bygningsinstallasjoner one (the whole plan, linked
+  as “2024”)
+- In the PDFs of 2026-12-07, 23 of DBH’s 30 codes of 2026 have a plan;
+  none for BPL2003-BPL2008, which the plan in force does not have (its
+  courses after BPL2002 are BPL2009, BPL3001 and BPL3002; DBH registers
+  BPL2003-BPL2008 in spring 2026), and ITB4001, which no PDF names
+- A course is read as text after its metadata lines (“Studieprogram:”,
+  “Undervisningsspråk:”; ITB’s table of code, name, programme, credits
+  and language; `section_text_header`). Its headings “Eksamen og
+  vurdering”, “Hjelpemidler til vurdering/eksamen”, “Arbeidskrav for
+  emnet” and “Litteraturliste” are mapped in the config
+  (`section_headings`); on the 23 plans of 2026-12-07 each has course
+  content, learning outcomes and assessment, 22 coursework requirements
+  (BPL3001 has none) and 22 a reading list. No staff names in the plans
+  read
+- robots.txt (hfy.no, read 2026-12-07) asks a Crawl-delay of 10 seconds
+  (`request_delay = 10`) and disallows `/actions/`, which the harvest
+  does not request; s3-gustav.imgix.net disallows nothing
 
 ------------------------------------------------------------------------
 
