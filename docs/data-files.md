@@ -48,8 +48,8 @@ classification</td>
 <td><code>data/releases/{tag}/</code></td>
 <td>offerings, plans and sections of a finalized release, both frames
 (the teacher-ed frame’s in the folder, all courses’ in
-<code>all/</code>), and <code>study_types.csv</code> (none yet: the
-first comes when coding starts)</td>
+<code>all/</code>), and <code>study_types.csv</code> (the first:
+data-2026-12-18)</td>
 <td><code>finalize_release()</code></td>
 <td>no</td>
 </tr>

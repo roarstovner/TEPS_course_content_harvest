@@ -2,9 +2,10 @@
 # Hand the published data to another project: the coding project
 # (../TEPS_course_content_coding) develops and checks its code on it, and
 # draws its samples from it. A development hand-over (dev-YYYY-MM-DD) is
-# release_data() alone; a frozen release is finalize_release() too. No
-# release is finalized yet: the first comes when coding starts (the releases
-# of 2026-10-15 and 2026-10-16 were retired on 2026-11-04).
+# release_data() alone; a frozen release is finalize_release() too. The
+# first finalized release is data-2026-12-18, for the coding project's
+# consensus-coded set (the releases of 2026-10-15 and 2026-10-16 were retired
+# on 2026-11-04).
 #
 # The harvest writes a hand-over to its own folder and never into the coding
 # repo, which takes one in itself: until 2026-11-28 release_data() wrote into
@@ -425,10 +426,10 @@ finalize_release <- function(tag, raw_dir = RAW_DIR, processed = frame_dir("teac
 #' file changed or missing"): the guard of the append-only raw store. When the
 #' release named in the manifest is kept in `releases` (finalize_release()),
 #' also lists an offering of it gone or with another plan, a plan of it gone or
-#' with other text and a section of it changed. No release is finalized yet
-#' (the releases of 2026-10-15 and 2026-10-16 were retired on 2026-11-04; the
-#' first comes when coding starts), so until then only the raw files are
-#' checked. No rows without a manifest.
+#' with other text and a section of it changed. Without the release's
+#' folder only the raw files are checked (so it was from the retirement of the
+#' releases of 2026-10-15 and 2026-10-16 on 2026-11-04 until the first
+#' finalized release, data-2026-12-18). No rows without a manifest.
 #'
 #' @param manifest The raw manifest file.
 #' @param offerings,plans,sections The built course_offerings, course_plans and

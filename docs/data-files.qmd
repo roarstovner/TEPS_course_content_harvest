@@ -24,7 +24,7 @@ kept in one folder per stage, so the folder says what may be shared:
 | `data/input/` | the DBH snapshots, the pipeline input, and the NUS classification | `data-raw/courses.R` | yes |
 | `data/pilot/` | the pilot samples: offerings and their strata | `pilot_sample()` | yes |
 | `data/raw/` | the harvest, with personal data; append-only | harvesting only | no |
-| `data/releases/{tag}/` | offerings, plans and sections of a finalized release, both frames (the teacher-ed frame's in the folder, all courses' in `all/`), and `study_types.csv` (none yet: the first comes when coding starts) | `finalize_release()` | no |
+| `data/releases/{tag}/` | offerings, plans and sections of a finalized release, both frames (the teacher-ed frame's in the folder, all courses' in `all/`), and `study_types.csv` (the first: data-2026-12-18) | `finalize_release()` | no |
 | `data/backup/` | earlier harvests kept but not read (personal data) | by hand | no |
 | `data/interim/` | text rebuilt from the harvest, with personal data; never shared | `targets::tar_make()` | no |
 | `data/processed/` | anonymized data or data without text; can be shared | `targets::tar_make()` | no |

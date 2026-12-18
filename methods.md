@@ -481,9 +481,11 @@ current-plan sites, and its offerings before 2026/27 (DBH has HfY from
 2020) have no plan; every offering of a code takes the plan its code has
 in the PDFs (LDH’s strategy with an index of its own, without cohorts).
 In the PDFs of 2026-12-07, 23 of DBH’s 30 codes of 2026 have a plan
-(none for BPL2003-BPL2008 and ITB4001, which no PDF names). Its pilot
-and full harvest wait for the pilot audits (below). *Rejected:* none;
-the site has no earlier versions. *Since:* 2026-12-07.
+(none for BPL2003-BPL2008 and ITB4001, which no PDF names). Harvested on
+2026-12-08 (the pilot sample was all 30 offerings). DBH’s offerings of
+HfY in 2026 are all of spring 2026 (2025/26), so none takes a 2026/27
+plan until DBH registers the autumn of 2026. *Rejected:* none; the site
+has no earlier versions. *Since:* 2026-12-07.
 
 **Samas is excluded:** its website’s course codes do not match DBH, and
 the teacher education courses are described only in programme PDFs
@@ -738,9 +740,11 @@ files, which rewrites frozen data. *Since:* 2026-10-06. The store is
 Parquet since 2026-10-16 (one file per institution, DBH year and harvest
 run), converted one to one from the RDS files: a format change only,
 which leaves every offering, plan and section of release data-2026-10-16
-as it was. No release is finalized now (see the next entry): the raw
-files of the retired releases stay read-only and listed in
-`tests/snapshots/raw_manifest.csv`, and the build checks only them.
+as it was. From 2026-11-04 to 2026-12-18 no release was finalized (see
+the next entry): the raw files of the retired releases stayed read-only
+and listed in `tests/snapshots/raw_manifest.csv`, and the build checked
+only them. The first finalized release is data-2026-12-18 (see “The
+first finalized release”).
 
 **No release until coding starts; the releases of 2026-10-15 and
 2026-10-16 are retired.** No finalized release exists until the coding
@@ -788,6 +792,26 @@ hand-over; each one writes `plan_id_crosswalk.csv` and
 data-2026-10-15 still in the coding project’s folder), so the coding
 project sees what a rebuild changed. The first finalized release follows
 when coding starts. *Since:* 2026-11-26.
+
+**The first finalized release, data-2026-12-18, for the coding project’s
+consensus (gold-standard) set.** Finalized on 2026-12-18 with
+`finalize_release()` after the build of 17-18 December, and handed over
+with `release_data()` to `data/handovers/data-2026-12-18/` (user
+decision 2026-12-17). *Why:* the coding project codes its consensus set
+on it, and its coding rests on a frozen release, while a development
+hand-over may change under the coders. *Rejected:* a development
+hand-over for the consensus set (nothing coded for analysis rests on
+one); waiting for more retries: the UiB teacher-ed offerings whose last
+answer was a server error were fetched again on 2026-12-17, before the
+build (4 gave a page, 8 a 404), and NTNU’s teacher-ed course-years with
+a fetch error are the site’s “no course information” page, with nothing
+to fetch again. *Consequence:* every raw file and fetch ledger is
+read-only and listed in `tests/snapshots/raw_manifest.csv`; the
+release’s offerings, plans and sections of both frames are kept in
+`data/releases/data-2026-12-18/`, and every build’s `frozen_check` lists
+a change to the teacher-ed frame’s files (a plan gone or reworded, a
+section changed). Such a change is headed for the next release, and the
+commit that brings it explains it. *Since:* 2026-12-18.
 
 **Pages that gave no plan can be fetched again before a release, except
 pages not found:** `harvest_all(retry = TRUE)` fetches the offerings

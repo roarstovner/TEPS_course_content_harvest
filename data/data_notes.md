@@ -548,10 +548,13 @@ Figures are in the tables above; the notes say why.
 
 ### HfY (Høyskolen for yrkesfag)
 
-- Added 2026-12-07 (all-courses frame); its pilot and full harvest wait.
-  Only the plans in force are published (`plan_years = "current"`; see
-  “Year coverage”): no plan for offerings before the academic year of
-  the first harvest (2026/27; DBH has HfY from 2020)
+- Added 2026-12-07 (all-courses frame), harvested 2026-12-08 (the pilot
+  sample was all 30 offerings of 2026). Only the plans in force are
+  published (`plan_years = "current"`; see “Year coverage”): no plan for
+  offerings before the academic year of the first harvest (2026/27; DBH
+  has HfY from 2020). DBH’s offerings of 2026 are all of spring 2026
+  (2025/26), so none has a plan until DBH registers the autumn of 2026:
+  the 23 plans of the harvest wait for those offerings
 - The course plans are in the programmes’ study plans, PDFs on
   `s3-gustav.imgix.net` linked from the programme pages
   (`/bachelor-i-byggeplassledelse`,
