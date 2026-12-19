@@ -831,9 +831,13 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 }
 
 # Where a sentence ends: after . ! ? before a capital, not after an
-# abbreviation ("Jf. Opptakskrav ...").
+# abbreviation ("Jf. Opptakskrav ..."); or before a share ("Individuelt
+# arbeid og praktisk utprøving. 70% obligatorisk fremmøte i emnet.", uia,
+# 2026-12-19) after a word of four letters or more or a ")", so not after
+# "min. 80%", "ca. 50%", "dvs. 100%", "hhv. 20 %" or "maks. 20 %".
 .sentence_end <- paste0("(?<=[.!?])(?<!\\b(?i:jf|jfr|jamfør|ca|nr|kap|bl\\.a|f\\.eks|evt|osv|ph\\.d)\\.)",
-                        "(?=\\s+\\p{Lu}|\\p{Lu}\\p{Ll})")
+                        "(?=\\s+\\p{Lu}|\\p{Lu}\\p{Ll}|(?<=\\p{L}{4}[.!?]|\\)[.!?])(?<!(?i:maks|approx|cirka)\\.)",
+                        "\\s+\\d+(?:[.,]\\d+)? ?(?:%|prosent|percent))")
 
 # Admission sentences go from their lines. A colon-ended admission line (or
 # "Spesielle vilkår") takes what it introduces (a programme list: the rest of
@@ -1055,6 +1059,16 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 .gate_backref_regex <- paste0(
   "(*UCP)(?i)^\\W*(?:begge disse|disse|desse|dette|den|these|this|it|they)\\W+",
   "(?:må|skal|kreves|krevst|must|ha(?:ve|s) to|is required)\\b|\\b(?:på|i|til|to|on|in|at) (?:disse|desse|these)\\b")
+# A share of those named before that must be done, which is a gate only with
+# the sentence that names them ("Det gis 12 øvingsoppgaver. Av disse må minst
+# 8 være bestått før ...", "... kortere oppgaver/øvelser ... 70 % av disse
+# skal være besvart for å kunne gå opp til eksamen.", uit, ntnu, nord); not
+# "på disse øvelsene" in a grading rule (fhs), "i desse prosessane" (uib) or a
+# share further in ("Det er 12 regneøvinger i emnet, der 8 av disse må ...",
+# ntnu, which would take "Frivillig nettbasert øvingsopplegg." along).
+.gate_share_backref_regex <- paste0(
+  "(*UCP)(?i)^\\W*(?:\\S+\\s+){0,3}?(?:av|of) (?:disse|desse|these|them)\\b",
+  "(?=.*\\b(?:må|skal|must|ha(?:ve|s) to|kreves|krevst|pålagt|required)\\b)")
 
 # A hard-wrapped sentence (usn's text) is read as one line: a line that
 # starts in lower case continues one that ends in neither a full stop nor a
@@ -1151,9 +1165,14 @@ extract_sections <- function(config, html, extracted_text, course_id) {
     g <- grepl(.gate_sentence_regex, s, perl = TRUE) | grepl(.attendance_sentence_regex, s, perl = TRUE) |
       grepl(.gate_label_sentence_regex, s, perl = TRUE)
     # "Det blir gitt 2 øvinger. Begge disse kreves godkjent for adgang til
-    # eksamen." (nord): a gate that points back takes the sentence it names
+    # eksamen." (nord): a gate that points back takes the sentence it names;
+    # a share "av disse" that is a gate only with the sentence before takes
+    # it too (.gate_share_backref_regex)
     b <- which(g & grepl(.gate_backref_regex, s, perl = TRUE))
     g[b[b > 1] - 1] <- TRUE
+    b <- which(!g & grepl(.gate_share_backref_regex, s, perl = TRUE))
+    b <- b[b > 1 & grepl(.gate_sentence_regex, paste0(s[b - 1], s[b]), perl = TRUE)]
+    g[c(b - 1, b)] <- TRUE
     g
   })
   whole <- vapply(sg, all, logical(1))

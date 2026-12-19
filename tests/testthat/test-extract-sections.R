@@ -1347,6 +1347,24 @@ test_that("khio English: the gate sentence and 'The course requirements are' mov
   s <- stats::setNames(res$raw_text, res$section)
   expect_equal(s[["teaching_methods"]], "Teacher-led instruction will take place as lectures and seminars.")
   expect_match(s[["coursework_requirements"]], "^The course requirements are\nmandatory attendance .*\ncompleted reading$")
+  # a sentence that opens with a share moves by itself (uia)
+  txt <- paste("Forelesninger og seminar. Individuelt arbeid og praktisk utprøving. 70% obligatorisk fremmøte i emnet.",
+               "Sentralt i emnet er arbeidet med å videreutvikle studentenes digitale kompetanse.")
+  res <- .split_inline_coursework(tibble::tibble(section = "teaching_methods", raw_text = txt), "heading", "teaching_methods")
+  s <- stats::setNames(res$raw_text, res$section)
+  expect_equal(s[["coursework_requirements"]], "70% obligatorisk fremmøte i emnet.")
+  expect_match(s[["teaching_methods"]], "Individuelt arbeid og praktisk utprøving\\. Sentralt i emnet")
+  # a share "av disse" that is a gate only with the sentence it names takes it along (uit)
+  txt <- paste("Vår. I løpet av kurset blir det gitt kortere oppgaver/øvelser som skal forberedes hjemme.",
+               "70 % av disse skal være besvart for å kunne gå opp til eksamen. Oppgaven kan besvares på norsk.")
+  res <- .split_inline_coursework(tibble::tibble(section = "teaching_methods", raw_text = txt), "heading", "teaching_methods")
+  s <- stats::setNames(res$raw_text, res$section)
+  expect_match(s[["coursework_requirements"]], "^I løpet av kurset .* 70 % av disse skal .*eksamen\\.$")
+  expect_equal(trimws(s[["teaching_methods"]]), "Vår. Oppgaven kan besvares på norsk.")
+  # but not one after an abbreviation
+  for (x in c("Deltakelse på seminar, min. 80% fremmøte.", "For å få godkjent en oppgave må ca. 50% være riktig.",
+              "Studenten må ha fått godkjent prøven, dvs. 100% riktig.", "Fravær på maks. 20 % aksepteres."))
+    expect_length(stringr::str_split_1(x, .sentence_end), 1)
 })
 
 test_that("a gate label takes the paragraph it names along", {
