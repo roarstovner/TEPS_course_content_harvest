@@ -107,6 +107,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Attendance 'i emnet frem til praksis' stayed in teaching_methods (uia PED428 ed6a062c60, coding test set) (#705)
+- Sentence split before a share: teaching sentence moved with attendance into coursework (uia PED426-429, hvl, himolde, hivolda) (#704)
 - First finalized release for the coding project's consensus (gold standard) set (#703)
 - ikon til nettleserfanen for browseren (#697)
 - Browser: one data set (all courses by study type); teacher education is a preset, not a data set loaded by default (#702)
