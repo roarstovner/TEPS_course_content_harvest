@@ -978,7 +978,9 @@ extract_sections <- function(config, html, extracted_text, course_id) {
 # which is how a practice course is assessed ("For å bestå praksis må
 # studenten ... ha 100 % oppmøte"), unless the attendance is at teaching
 # ("Som ein del av praksisen ... er det obligatorisk å delta i minst 8 av 10
-# undervisningssamlingar."). With "Det er" before it, an obligation
+# undervisningssamlingar.") or in the course ("Grunnskolelærerstudenter må ha
+# 70% obligatorisk tilstedeværelse i emnet frem til praksis ...", uia,
+# 2026-12-20). With "Det er" before it, an obligation
 # says it is required ("Det er obligatorisk deltakelse på samlingene.", "Det
 # er krav om 90 % deltakelse på samlingene.", phs); so does "All
 # undervisning er obligatorisk" ("Alle læringsaktiviteter er obligatoriske.",
@@ -1014,8 +1016,8 @@ extract_sections <- function(config, html, extracted_text, course_id) {
                          "kollokvi|basisgrupp|ferdighetstrening|practical work|group work)")
 .attendance_word <- "(?:\\w*(?:deltak|deltag|oppmøt|frammøt|fremmøt|tilstedevær|nærvær)\\w*|attendance|participation)"
 .attendance_sentence_regex <- paste0(
-  "(*UCP)(?i)^\\s*(?!(?!.*\\b(?:å delta|", .attendance_word, ")\\s+(?:i|på|ved|at|in)\\s+(?:(?!\\w*(?:praksis|placement))\\w+\\s+){0,4}?",
-  "(?:undervisning|samling|seminar|forelesning|lecture|teaching)).*(?:praksis|praktiske studier|placement|internship|",
+  "(*UCP)(?i)^\\s*(?!(?!.*\\b(?:å delta|", .attendance_word, ")\\s+(?:(?:i|på|ved|at|in)\\s+(?:(?!\\w*(?:praksis|placement))\\w+\\s+){0,4}?",
+  "(?:undervisning|samling|seminar|forelesning|lecture|teaching)|(?:i|in)\\s+(?:emnet|faget|kurset|the course)\\b(?!\\s+(?:sin|sitt|si)\\b))).*(?:praksis|praktiske studier|placement|internship|",
   "professional training|practical training))(?!.*(?:klini[sk]|clinical|pasient|læringsutbytt|learning outcome))",
   "(?:(?=[^\\t]{0,120}$)(?:",
   "alle? (?:undervisning|samling|seminar|forelesning|læringsaktivitet)\\w* er obligatorisk\\w*\\b[^.]{0,80}\\.?\\s*$|",

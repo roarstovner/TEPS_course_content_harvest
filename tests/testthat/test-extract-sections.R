@@ -1361,6 +1361,11 @@ test_that("khio English: the gate sentence and 'The course requirements are' mov
   s <- stats::setNames(res$raw_text, res$section)
   expect_match(s[["coursework_requirements"]], "^I løpet av kurset .* 70 % av disse skal .*eksamen\\.$")
   expect_equal(trimws(s[["teaching_methods"]]), "Vår. Oppgaven kan besvares på norsk.")
+  # attendance in the course up to the placement is no placement attendance (uia)
+  expect_match(paste("Grunnskolelærerstudenter må ha 70% obligatorisk tilstedeværelse i emnet frem til praksis",
+                     "(inkludert fellessamlinger) og etter praksis deltagelse i obligatoriske aktiviteter."),
+               .attendance_sentence_regex, perl = TRUE)
+  expect_no_match("For å bestå praksis må studenten ha 100 % oppmøte i praksisperioden.", .attendance_sentence_regex, perl = TRUE)
   # but not one after an abbreviation
   for (x in c("Deltakelse på seminar, min. 80% fremmøte.", "For å få godkjent en oppgave må ca. 50% være riktig.",
               "Studenten må ha fått godkjent prøven, dvs. 100% riktig.", "Fravær på maks. 20 % aksepteres."))
