@@ -4109,3 +4109,67 @@ AI guidance above; in 27 plans (24 in the teacher-ed frame) the AI text
 moves from coursework to assessment: 17 under “Om KI:”, 6 under the
 nynorsk labels, 4 PDF plans of 2025 under “Kildehenvisning og KI”.
 *Since:* 2026-12-15, in the data from the next build.
+
+**A sentence that opens with a share ends the sentence before it.** The
+section rules move requirements sentence by sentence, but a sentence was
+split off only before a capital, so “Individuelt arbeid og praktisk
+utprøving. 70% obligatorisk fremmøte i emnet.” (UiA PED426-PED429) was
+one sentence: the attendance requirement took the teaching sentence
+before it into coursework requirements, and the teaching methods lost it
+(“The instruction will be a mix of lectures, assignments, group work and
+discussions. 75% attendance is mandatory …”, HiMolde; “Forelesninger og
+øvinger. 75% av regneøvingene kreves …”, NTNU). Now a sentence also ends
+before a share (“70%”, “80 prosent”, “90 percent”) after a word of four
+letters or more or a “)”; not after an abbreviation (“min. 80%”, “ca.
+50%”, “dvs. 100%”, “hhv. 20 %”, “maks. 20 %”). A share “av disse” that
+is a requirement only with the sentence that names what it counts takes
+that sentence along, as before the split (“I løpet av kurset blir det
+gitt kortere oppgaver/øvelser … 70 % av disse skal være besvart for å
+kunne gå opp til eksamen.”, UiT; also “Det gis 12 øvingsoppgaver. Av
+disse må minst 8 være bestått før …”, NTNU, which stayed in assessment).
+*Why:* reported by the coding project for the release data-2026-12-18;
+the spec puts teaching forms in teaching methods and the attendance
+requirement in coursework requirements. *Rejected:* taking the sentence
+before along for any back-reference (“på disse”, “i desse”) or a share
+further in (“der 8 av disse må …”): in a preview that moved a grading
+rule (FHS), a course description (UiB) and “Frivillig nettbasert
+øvingsopplegg.” (NTNU) into coursework requirements. *Kept:* a bare
+share under “Praksis” (“I emnet inngår 9 uker praktiske studier. 90 %
+tilstedeværelse.”, Nord SYK348H) now stays there, apart from the
+requirement after it, which moves. *Consequence* (`preview_change()` on
+the 965 plans with a share after a sentence end or a share “av disse”,
+latest offering of each): 299 plans change, NTNU 192, UiT 49, UiA 17,
+UiO 17, Nord 9, USN 7, HVL 4, HiMolde 4. In the build of 2026-12-20, 9
+plans of the teacher-ed frame change against the release
+data-2026-12-18: UiA PED426-PED429 and the four versions of Nord ENG2002
+in teaching methods and coursework requirements, and NTNU MGLU4106-A,
+whose stock “Spesielle vilkår: Obligatorisk aktivitet fra tidligere
+semester kan godkjennes av instituttet.” was glued to “75% obligatorisk
+oppmøte …” and now stays in assessment, where the page has it (as in 209
+other NTNU plans), while the attendance moves. In 194 of 214 changed
+teaching methods a teaching sentence comes back; an attendance share
+that stood alone after teaching text moves to coursework requirements
+(“80% tilstedeværelse ved undervisningen er obligatorisk.”, Nord
+ENG2002); a workload sentence that was glued to an attendance share is
+now dropped as the expected workload stated alone (UiA, “Emnet har et
+forventet arbeidsomfang på ca. 405 timer.”). *Since:* 2026-12-20, in the
+data from the next build.
+
+**Attendance in the course up to the placement is no placement
+attendance.** Compulsory attendance stated alone goes to coursework
+requirements, but not a sentence that names the placement, which is how
+a practice course is assessed, unless the attendance is at teaching.
+UiA’s “Grunnskolelærerstudenter må ha 70% obligatorisk tilstedeværelse i
+emnet frem til praksis (inkludert fellessamlinger) og etter praksis
+deltagelse i obligatoriske aktiviteter …” (PED426, PED428, 2025 and
+2026) therefore stayed in teaching methods, and the coursework
+requirements lacked its share. Now attendance “i emnet”, “i faget”, “i
+kurset” or “in the course” counts like attendance at teaching. *Why:*
+reported by the coding project (the plan is in its test set); the spec
+puts compulsory attendance in coursework requirements. *Rejected:*
+dropping the placement exception, which keeps “For å bestå praksis må
+studenten … ha 100 % oppmøte” out of coursework requirements.
+*Consequence* (the release data-2026-12-18, a scan of every sentence the
+rule reads): 4 plans change, all in the teacher-ed frame (UiA PED426 and
+PED428, teaching methods and coursework requirements). *Since:*
+2026-12-20, in the data from the next build.

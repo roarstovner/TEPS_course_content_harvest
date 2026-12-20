@@ -3998,8 +3998,13 @@ tilstedeværelse.", Nord SYK348H) now stays there, apart from the requirement
 after it, which moves. *Consequence* (`preview_change()` on the 965 plans
 with a share after a sentence end or a share "av disse", latest offering of
 each): 299 plans change, NTNU 192, UiT 49, UiA 17, UiO 17, Nord 9, USN 7, HVL
-4, HiMolde 4; 8 in the teacher-ed frame (UiA PED426-PED429, Nord ENG2002, in
-teaching methods and coursework requirements). In 194 of 214 changed teaching
+4, HiMolde 4. In the build of 2026-12-20, 9 plans of the teacher-ed frame
+change against the release data-2026-12-18: UiA PED426-PED429 and the four
+versions of Nord ENG2002 in teaching methods and coursework requirements, and
+NTNU MGLU4106-A, whose stock "Spesielle vilkår: Obligatorisk aktivitet fra
+tidligere semester kan godkjennes av instituttet." was glued to "75%
+obligatorisk oppmøte ..." and now stays in assessment, where the page has it
+(as in 209 other NTNU plans), while the attendance moves. In 194 of 214 changed teaching
 methods a teaching sentence comes back; an attendance share that stood alone
 after teaching text moves to coursework requirements ("80% tilstedeværelse
 ved undervisningen er obligatorisk.", Nord ENG2002); a workload sentence that
