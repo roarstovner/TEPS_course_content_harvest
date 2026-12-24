@@ -107,6 +107,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 - Set samas fulltext to NA for rows with program plans instead of course plans (#89)
 
 ### Changed
+- Code quality review 2026-12-24: harvest robustness, test time, leftovers (#706)
+- FHS: redirect in Latin-1 loses its headers in httr2, every course would get no URL; check_sites() before a yearly harvest (#711)
+- Leftovers: legacy fetch branch, dead scripts, source-order lists, finalize_release() on an existing release (#710)
+- Tests: the full suite takes 24 min locally, 21 of them repeating target privacy_check; USN resolver has no automated test (#709)
+- harvest_all(): a failed institution shows only as a line in the middle of the log (#708)
+- URL discovery hides a site that is down or refuses: every offering becomes no_url (#707)
 - Attendance 'i emnet frem til praksis' stayed in teaching_methods (uia PED428 ed6a062c60, coding test set) (#705)
 - Sentence split before a share: teaching sentence moved with attendance into coursework (uia PED426-429, hvl, himolde, hivolda) (#704)
 - First finalized release for the coding project's consensus (gold standard) set (#703)
