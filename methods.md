@@ -813,6 +813,23 @@ a change to the teacher-ed frame’s files (a plan gone or reworded, a
 section changed). Such a change is headed for the next release, and the
 commit that brings it explains it. *Since:* 2026-12-18.
 
+**The second finalized release, data-2026-12-24, with two section fixes
+the coding project reported.** Finalized on 2026-12-24 after the build
+of 2026-12-20 (user decision 2026-12-24). It differs from
+data-2026-12-18 only in sections of 13 teacher-ed plans, which keep
+their ids: UiA PED426-PED429 (8 plans) and Nord ENG2002 (4 versions) in
+teaching methods and coursework requirements, NTNU MGLU4106-A in
+assessment and coursework requirements (“A sentence that opens with a
+share ends the sentence before it”, “Attendance in the course up to the
+placement is no placement attendance”, below). `release_data()` lists
+them in the hand-over’s `sections_changed.csv`. *Why:* the coding
+project’s consensus set holds UiA PED426 and PED428, whose coursework
+requirements lacked the attendance share or held a teaching sentence; it
+codes the changed texts again. *Rejected:* leaving data-2026-12-18 as it
+was and patching the codes by hand. *Consequence:* `frozen_check` now
+compares with data-2026-12-24; data-2026-12-18 stays in `data/releases/`
+and `data/handovers/`. *Since:* 2026-12-24.
+
 **Pages that gave no plan can be fetched again before a release, except
 pages not found:** `harvest_all(retry = TRUE)` fetches the offerings
 without a plan again and adds them as a new raw file; a retried offering
