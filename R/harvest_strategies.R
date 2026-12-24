@@ -73,58 +73,18 @@ harvest_html_pdf_discovery <- function(df, config) {
   pdf_cp <- checkpoint_dir(config$name, "pdf")
 
   # --- Discovery phase: fetch base pages and parse dropdowns ---
-  unique_codes <- df |>
-    dplyr::distinct(course_code_raw, url) |>
-    dplyr::filter(!is.na(url))
-
-  existing_discovery <- read_checkpoint(discovery_cp, "course_code_raw", unique_codes$course_code_raw)
-
-  if (is.null(existing_discovery)) {
-    codes_to_discover <- unique_codes
-  } else {
-    codes_to_discover <- dplyr::anti_join(unique_codes, existing_discovery,
-                                           by = "course_code_raw")
-  }
-
-  if (nrow(codes_to_discover) > 0) {
-    message("Discovering dropdowns for ", nrow(codes_to_discover), " course codes...")
-
-    refused <- refusal_watch(config)
-    discovery_results <- purrr::map2(
-      codes_to_discover$course_code_raw,
-      codes_to_discover$url,
-      \(code, base_url) {
-        if (robots_allows(base_url)) polite_pause(config$request_delay)
-        tryCatch({
-          resp <- site_request(base_url) |> site_perform()
-          refused(httr2::resp_status(resp), base_url)
-          html <- httr2::resp_body_string(resp)
-          parsed <- .parse_uis_semester_dropdown(html)
-          parsed$course_code_raw <- code
-          parsed
-        }, error = \(e) {
-          refused(http_status_of(e), base_url)
-          tibble::tibble(label = character(), url = character(),
-                         type = character(), year = integer(),
-                         course_code_raw = character())
-        })
-      },
-      .progress = TRUE
-    ) |>
-      dplyr::bind_rows()
-
-    checkpoint_append(discovery_results, discovery_cp)
-    updated_discovery <- dplyr::bind_rows(existing_discovery, discovery_results)
-    message("Discovery complete: ", nrow(discovery_results), " semester entries found")
-  } else {
-    message("All course codes already discovered (checkpoint)")
-    updated_discovery <- existing_discovery
-  }
+  courses <- dplyr::distinct(dplyr::filter(df, !is.na(url)), course_code_raw, .keep_all = TRUE)
+  base <- stats::setNames(as.character(courses$url), courses$course_code_raw)
+  menus <- discover_codes(names(base), function(code) {
+    html <- httr2::resp_body_string(site_perform(site_request(base[[code]])))
+    dplyr::mutate(.parse_uis_semester_dropdown(html), course_code_raw = code)
+  }, discovery_cp, config, none = tibble::tibble(course_code_raw = character(), label = character(),
+                                                 url = character(), type = character(), year = integer()))
 
   # --- Match discovered URLs with course rows ---
   # A menu entry is an academic year ("2024 - 2025"): a spring or summer
   # offering takes the year before (url_year = "academic").
-  discovered <- updated_discovery |> dplyr::filter(!is.na(year))
+  discovered <- dplyr::filter(menus, !is.na(year))
 
   df_matched <- df |>
     dplyr::mutate(.year = academic_start_year(year, semester_name)) |>
@@ -339,7 +299,7 @@ harvest_pdf_split <- function(df, config) {
 .steiner_get_pdf_url <- function(wrapper_url) {
   message("  Fetching wrapper: ", basename(wrapper_url))
   polite_pause()
-  html <- tryCatch(site_html(wrapper_url), error = function(e) NULL)
+  html <- or_absent(site_html(wrapper_url))
   if (is.null(html)) return(NA_character_)
 
   page_text <- html |> rvest::html_text()
@@ -357,13 +317,12 @@ harvest_pdf_split <- function(df, config) {
   all_pdfs[1]
 }
 
-# Steiner helper: a PDF's bytes, NULL if the download fails. Not cached on
+# Steiner helper: a PDF's bytes, NULL if it is not found. Not cached on
 # disk: a file kept from an earlier harvest would give last year's plans.
 .steiner_download_pdf <- function(pdf_url) {
   message("  Downloading: ", basename(pdf_url))
   polite_pause()
-  tryCatch(httr2::resp_body_raw(site_perform(site_request(pdf_url))),
-           error = function(e) { message("  ", conditionMessage(e)); NULL })
+  or_absent(httr2::resp_body_raw(site_perform(site_request(pdf_url))))
 }
 
 # Steiner helper: extract emne sections from a PDF (its bytes or a path)
@@ -533,7 +492,9 @@ ldh_plan_index <- function(root = "https://ldh.no") {
                             "/student/semester-og-eksamensoversikt/tidligere-studieplaner")))
   links <- unique(unlist(lapply(pages, function(p) {
     polite_pause()
-    a <- tryCatch(rvest::html_elements(site_html(p), "a[href]"), error = function(e) NULL)
+    page <- or_absent(site_html(p))
+    if (is.null(page)) return(character())
+    a <- rvest::html_elements(page, "a[href]")
     href <- xml2::url_absolute(rvest::html_attr(a, "href"), p)
     href[grepl("(?i)(studieplan|fagplan)", utils::URLdecode(href), perl = TRUE) &
            startsWith(href, root) & !href %in% pages]
@@ -541,13 +502,14 @@ ldh_plan_index <- function(root = "https://ldh.no") {
   pdfs <- list()
   pdf <- dplyr::bind_rows(lapply(links, function(url) {
     polite_pause()
-    bytes <- tryCatch(httr2::resp_body_raw(site_perform(site_request(url))), error = function(e) NULL)
+    bytes <- or_absent(httr2::resp_body_raw(site_perform(site_request(url))))
     courses <- if (!is.null(bytes)) ldh_pdf_courses(bytes, url)
     if (!NROW(courses)) return(NULL)
     pdfs[[url]] <<- bytes
     courses
   }))
-  message("LDH: ", nrow(html), " course pages, ", nrow(pdf), " courses in ", length(pdfs), " study plans")
+  message("LDH: ", nrow(html), " course pages, ", nrow(pdf), " courses in ", length(pdfs), " of ",
+          length(links), " study plans")
   out <- dplyr::bind_rows(html, pdf)
   if (!nrow(out)) stop("no course plan found at ", root)
   structure(out, pdfs = pdfs)
@@ -631,7 +593,7 @@ hfy_plan_index <- function(delay = 10, root = "https://hfy.no") {
   pdfs <- list()
   out <- dplyr::bind_rows(lapply(urls, function(url) {
     polite_pause()
-    bytes <- tryCatch(httr2::resp_body_raw(site_perform(site_request(url))), error = function(e) NULL)
+    bytes <- or_absent(httr2::resp_body_raw(site_perform(site_request(url))))
     courses <- if (!is.null(bytes)) hfy_pdf_courses(bytes, url)
     if (!NROW(courses)) return(NULL)
     pdfs[[url]] <<- bytes

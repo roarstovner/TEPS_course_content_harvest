@@ -5,8 +5,21 @@
 
 A new year is harvested with the same code as the first harvest:
 `harvest_all()` fetches only the offerings no raw file holds, and
-`tar_make()` rebuilds everything from the raw store. Each year, in this
-order:
+`tar_make()` rebuilds everything from the raw store. Sites change from
+one year to the next, so first load the functions (README “Quick Start”)
+and see whether the harvest still works at each site:
+
+``` r
+check_sites()   # or check_sites(c("fhs", "uit"))
+```
+
+It harvests again two courses per institution that gave a plan last
+time, without touching `data/raw/`, and lists the institutions with
+fewer texts than offerings, or an error, first. Fix those in
+`R/institution_config.R`, `R/add_course_url.R` or
+`R/resolve_course_urls.R` before their harvest.
+
+Each year, in this order:
 
 1.  **September-November: the sites that show only the current plan.**
     UiO, MF, NMBU, NHH, KHiO, Fjellhaug, Oslo Nye Høyskole, Barratt Due,
@@ -137,9 +150,7 @@ repository root, with a log per process:
 ``` sh
 mkdir -p tmp/harvest_logs
 for inst in ntnu uib uio; do
-  nohup Rscript -e "for (f in c('R/utils.R', 'R/add_course_url.R', 'R/resolve_course_urls.R',
-    'R/fetch_html_cols.R', 'R/extract_fulltext.R', 'R/section_heading_map.R', 'R/blocks.R',
-    'R/institution_config.R', 'R/checkpoint.R', 'R/harvest_strategies.R', 'R/harvest.R')) source(f)
+  nohup Rscript -e "for (f in list.files('R', '[.]R$', full.names = TRUE)) source(f)
     harvest_all(institutions = '$inst')" > tmp/harvest_logs/${inst}_$(date +%F).log 2>&1 &
 done
 pgrep -af harvest_all   # the harvests still running
@@ -337,6 +348,22 @@ other answers is the page’s own: it gets outcome `forbidden` and the
 harvest goes on; so do 403s in a row when the public page answers 200
 (MF’s PHI course pages, next to each other in a sample ordered by course
 code).
+
+URL discovery (course lists, sitemaps, USN’s pages in Chrome) stops at a
+refusal too, and after 10 requests in a row that failed without an
+answer about the page (`OUTAGE_RUN`, `outage_watch()`): until 2026-12-24
+a site that was down gave its offerings no URL, and they were saved as
+if it had no plans for them. A course whose page is not found (HTTP 404)
+is an answer. The few pages every course depends on (a faculty’s course
+folder, a study plan as PDF) stop the harvest at the first failure.
+
+**When `harvest_all()` is done**, it ends with an error that names the
+institutions whose harvest stopped (“not harvested to the end: …”; the
+others are harvested and saved). Run the same call again for those: it
+resumes from the checkpoints. It warns of an institution whose newest
+year gave no page at all: its plans are not published yet, or the site
+has moved its course pages, and then the URL builder or resolver needs a
+fix before a retry (`retry = "not_found"` or `"no_url"`).
 
 **Retries between harvests:** `harvest_all(retry = TRUE)` fetches again
 the offerings that have no plan in the current build

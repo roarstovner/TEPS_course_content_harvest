@@ -364,6 +364,7 @@ test_that("a finalized release is locked and checked", {
   expect_equal(nrow(check()), 0)   # nothing finalized yet
 
   suppressMessages(finalize_release("data-test"))
+  expect_error(finalize_release("data-test"), "never rewritten")
   expect_equal(file.access(f, 2), c("data/raw/samas/2025/2026-10-01.parquet" = -1L))
   expect_equal(unname(file.access(lf, 2)), -1L)   # the fetch ledger too
   expect_equal(utils::read.csv(RAW_MANIFEST)$file, c(f, lf))

@@ -4,6 +4,8 @@
 #' with the results, including any errors encountered.
 #'
 #' @param urls A character vector containing URLs to fetch
+#' @param config Institution config (its user agent, pause, `fetch_fn` and
+#'   `english_page`)
 #'
 #' @return A data frame with columns:
 #'   \item{html}{Character vector with HTML content, or NA if failed}
@@ -13,28 +15,15 @@
 #'     NA without a response}
 #'   \item{requested_at}{When the request was sent}
 #'
-#' @examples
-#' \dontrun{
-#' urls <- c("https://example.com", "https://posit.co")
-#' results <- fetch_html_cols(urls)
-#' }
-#'
-#' @export
 #' @noRd
-fetch_html_cols <- function(urls, institution = NULL, config = NULL,
-                            .progress = "Fetching HTML") {
+fetch_html_cols <- function(urls, config = NULL, .progress = "Fetching HTML") {
   is_valid <- !is.na(urls) & nzchar(urls)
 
-  if (is.null(institution)) {
-    institution <- rep(NA_character_, length(urls))
-  }
-
-  http_resps <- purrr::map2(
+  http_resps <- purrr::map(
     urls[is_valid],
-    institution[is_valid],
-    function(url, inst) {
+    function(url) {
       requested_at <- Sys.time()
-      c(purrr::safely(fetch_html_cols_single)(url, inst, config), list(requested_at = requested_at))
+      c(purrr::safely(fetch_html_cols_single)(url, config), list(requested_at = requested_at))
     },
     .progress = .progress
   )
@@ -128,6 +117,52 @@ refusal_watch <- function(config = NULL) {
   }
 }
 
+# Requests in a row without an answer that can be read, after which a loop
+# that catches their errors stops (outage_watch()).
+OUTAGE_RUN <- 10L
+
+# The check for a loop that catches the errors of its requests (URL
+# discovery), so that a site that is down does not leave every offering
+# without a URL ("no_url"), as if it had no plans. Called with each request's
+# error (NULL: answered) and URL, it stops the loop when the site refuses the
+# harvest (refusal_watch()), at a host whose robots.txt has not been read, and
+# after OUTAGE_RUN errors in a row that are no answer about the page
+# (page_absent()): timeouts, server errors, a page of a new layout, a browser
+# that died.
+outage_watch <- function(config = NULL) {
+  refused <- refusal_watch(config)
+  run <- 0L
+  function(e = NULL, url = "") {
+    if (inherits(e, "robots_unread")) stop(e)
+    if (is.list(e)) url <- e$request$url %||% url
+    refused(if (is.null(e) && nzchar(url)) 200L else http_status_of(e), url)
+    run <<- if (is.null(e) || page_absent(e)) 0L else run + 1L
+    if (run >= OUTAGE_RUN) {
+      stop(run, " requests in a row failed (the last: ", conditionMessage(e),
+           "): stopped, harvest it again later", call. = FALSE)
+    }
+    invisible(run)
+  }
+}
+
+# Whether a request's error is the site's answer that the page is not to be
+# had: not found, closed to the public, or disallowed by robots.txt.
+page_absent <- function(e) {
+  inherits(e, "robots_disallowed") || http_status_of(e) %in% c(400L, 403L, 404L, 410L)
+}
+
+# The value of `expr`, a request of a page the plans are listed on or a PDF
+# that holds them; NULL, with a message, when the page is absent
+# (page_absent()). Any other error stops the harvest: the offerings would
+# get no plan, or another cohort's.
+or_absent <- function(expr) {
+  tryCatch(expr, error = function(e) {
+    if (!page_absent(e)) stop(e)
+    message("  not read: ", e$request$url, " ", conditionMessage(e))
+    NULL
+  })
+}
+
 # The host of URLs, in lower case.
 url_host <- function(url) tolower(sub("^[A-Za-z][A-Za-z0-9+.-]*://([^/?#:]*).*$", "\\1", url))
 
@@ -147,8 +182,7 @@ known_public_url <- function(institution, host) {
 probe_request <- function(url, config = NULL) {
   polite_pause(config$request_delay)
   requested_at <- Sys.time()
-  agent <- if (identical(config$user_agent, "browser")) BROWSER_USER_AGENT else TEPS_USER_AGENT
-  status <- http_status_of(tryCatch(site_perform(site_request(url, agent)), error = identity))
+  status <- http_status_of(tryCatch(site_perform(site_request(url, config_user_agent(config))), error = identity))
   if (length(config$name)) {
     assign(config$name, rbind(take_probes(config$name),
                               data.frame(url = url, requested_at = requested_at, http_status = status)),
@@ -181,6 +215,11 @@ polite_pause <- function(delay = NULL) {
 TEPS_USER_AGENT <- "TEPS research project - https://uni.oslomet.no/teps/ - robast@oslomet.no"
 BROWSER_USER_AGENT <- paste("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
                             "(KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36")
+
+# The user agent an institution's site is asked with (`user_agent`).
+config_user_agent <- function(config = NULL) {
+  if (identical(config$user_agent, "browser")) BROWSER_USER_AGENT else TEPS_USER_AGENT
+}
 
 # Retries by outcome (fetch_outcome(); docs/harvesting.md "Fetch Ledger and
 # Retries"): a request without an answer in FETCH_TIMEOUT seconds or a failed
@@ -228,10 +267,11 @@ site_perform <- function(req) {
   from <- req$url
   for (hop in 0:MAX_REDIRECTS) {
     resp <- httr2::req_perform(req)
-    if (!httr2::resp_status(resp) %in% c(301L, 302L, 303L, 307L, 308L) ||
-        !httr2::resp_header_exists(resp, "location")) return(resp)
+    if (!httr2::resp_status(resp) %in% c(301L, 302L, 303L, 307L, 308L)) return(resp)
+    location <- if (length(resp$headers)) httr2::resp_header(resp, "location") else unread_location(req)
+    if (is.null(location)) return(resp)
     if (hop == MAX_REDIRECTS) break
-    to <- gsub(" ", "%20", xml2::url_absolute(httr2::resp_header(resp, "location"), req$url), fixed = TRUE)
+    to <- gsub(" ", "%20", xml2::url_absolute(location, req$url), fixed = TRUE)
     if (isFALSE(robots_allows(to))) rlang::abort(robots_refusal(to, from), class = "robots_disallowed")
     req <- httr2::req_url(req, to)
   }
@@ -239,9 +279,24 @@ site_perform <- function(req) {
                class = "too_many_redirects")
 }
 
+# The redirect address of a request whose response came without headers: one
+# in Latin-1 (forsvaret.no's "Location: .../2025-H\xd8ST", seen 2026-12-24)
+# makes httr2 lose them all. The request is sent once more and its headers
+# are read as they arrive; NULL when they hold no address.
+unread_location <- function(req) {
+  lines <- character()
+  read <- function(type, msg) if (type == 1L) lines <<- c(lines, rawToChar(msg))   # 1: a header received
+  httr2::req_perform(httr2::req_options(req, verbose = TRUE, debugfunction = read))
+  at <- grep("^location:", lines, ignore.case = TRUE, useBytes = TRUE, value = TRUE)
+  if (!length(at)) return(NULL)
+  at <- at[length(at)]
+  if (!validUTF8(at)) at <- iconv(at, "latin1", "UTF-8")
+  utils::URLencode(trimws(sub("^[^:]*:", "", at)))
+}
+
 # A course site's page as an HTML document (site_request()).
-site_html <- function(url) {
-  rvest::read_html(httr2::resp_body_string(site_perform(site_request(url))))
+site_html <- function(url, user_agent = TEPS_USER_AGENT) {
+  rvest::read_html(httr2::resp_body_string(site_perform(site_request(url, user_agent))))
 }
 
 # --- robots.txt ---------------------------------------------------------------
@@ -318,39 +373,22 @@ robots_refusal <- function(url, from = url) {
 # R/institution_config.R), the English page's, requested after the
 # institution's pause (robots.txt applies as to any request; an error there
 # is the row's error).
-fetch_html_cols_single <- function(url, institution = NULL, config = NULL) {
-  resp <- fetch_page(url, institution, config)
+fetch_html_cols_single <- function(url, config = NULL) {
+  resp <- fetch_page(url, config)
   ep <- config$english_page
   english <- if (is.null(ep)) url else sub(ep$from, ep$to, url, fixed = TRUE)
   if (english != url && grepl(ep$notice, httr2::resp_body_string(resp), perl = TRUE)) {
     polite_pause(config$request_delay)
-    resp <- fetch_page(english, institution, config)
+    resp <- fetch_page(english, config)
   }
   resp
 }
 
-# The response to one request of a course page.
-fetch_page <- function(url, institution = NULL, config = NULL) {
-  # Config-driven fetch: use fetch_fn if provided
-  if (!is.null(config) && !is.null(config$fetch_fn)) {
-    return(config$fetch_fn(url))
-  }
-
-  # Legacy fallback: institution-specific overrides (for callers without config)
-  if (!is.null(institution) && is.null(config)) {
-    resp <- switch(
-      institution,
-      "ntnu" = fetch_html_cols_single_ntnu(url),
-      "hvl"  = fetch_html_cols_single_hvl(url),
-      NULL
-    )
-    if (!is.null(resp)) return(resp)
-  }
-
-  # User agent: config-driven or legacy fallback
-  browser <- if (!is.null(config)) identical(config$user_agent, "browser") else identical(institution, "hiof")
-  site_request(url, if (browser) BROWSER_USER_AGENT else TEPS_USER_AGENT) |>
-    site_perform()
+# The response to one request of a course page, by the institution's own
+# fetcher (`fetch_fn`) where it has one.
+fetch_page <- function(url, config = NULL) {
+  if (!is.null(config$fetch_fn)) return(config$fetch_fn(url))
+  site_perform(site_request(url, config_user_agent(config)))
 }
 
 #' Fetch HTML for a single NTNU course URL

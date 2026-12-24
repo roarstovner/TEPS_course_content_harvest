@@ -26,6 +26,13 @@ local_hiof <- function(env = parent.frame()) {
   withr::defer(vortex_course_index <<- old_index, envir = env)
 }
 
+# The messages of a harvest_all() of an institution whose harvest stops: it
+# ends with an error that names the institution.
+stopped_harvest <- function(courses, institution, ...) {
+  capture_messages(expect_error(harvest_all(courses, institutions = institution, ...),
+                                paste("not harvested to the end:", institution)))
+}
+
 hiof_dbh <- function(codes) {
   dbh <- tibble::tibble(institution = "hiof", course_code_raw = codes, course_code = codes,
                         year = 2023L, semester_name = "Høst", status = 1L)
@@ -74,7 +81,7 @@ test_that("a timeout or server error is tried again after a pause, a 404, 403 or
   FETCH_BACKOFF <<- 0
   withr::defer(FETCH_BACKOFF <<- old)
   tries <- 0
-  out <- withCallingHandlers(fetch_html_cols("http://127.0.0.1:1/", "x", .progress = FALSE),
+  out <- withCallingHandlers(fetch_html_cols("http://127.0.0.1:1/", .progress = FALSE),
                              httr2_retry = function(cnd) tries <<- tries + 1)
   expect_equal(tries, FETCH_TRIES)   # httr2 signals each failed try
   expect_equal(fetch_outcome("u", FALSE, out$http_status, fetch_error_text(out$html_error)), "timeout")
@@ -86,7 +93,7 @@ test_that("fetch_html_cols() records each request's status and time", {
     if (grepl("gone", req$url)) httr2::response(404) else html_page("Plan")
   })
   before <- Sys.time()
-  out <- fetch_html_cols(c("https://x.no/a", "https://x.no/gone", NA), rep("x", 3), .progress = FALSE)
+  out <- fetch_html_cols(c("https://x.no/a", "https://x.no/gone", NA), .progress = FALSE)
   expect_equal(out$http_status, c(200L, 404L, NA))
   expect_equal(out$html_success, c(TRUE, FALSE, NA))
   expect_true(all(out$requested_at[1:2] >= before))
@@ -97,7 +104,7 @@ test_that("fetch_html_cols() records each request's status and time", {
   httr2::local_mocked_responses(function(req) {
     html_page("There is no information available for the given academic year")
   })
-  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/X/2003", "ntnu",
+  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/X/2003",
                          get_institution_config("ntnu"), .progress = FALSE)
   expect_equal(out$http_status, 200L)
   rows <- dplyr::bind_cols(tibble::tibble(course_id = "c", year = 2003L, url = "u"), out)
@@ -117,7 +124,7 @@ test_that("a page that says the plan is on the English page gives the English pa
     else html_page(stub[[if (grepl("hvl", req$url)) "hvl" else "nord"]])
   })
   fetch <- function(url, inst) {
-    fetch_html_cols(url, inst, utils::modifyList(get_institution_config(inst), list(request_delay = 0)),
+    fetch_html_cols(url, utils::modifyList(get_institution_config(inst), list(request_delay = 0)),
                     .progress = FALSE)
   }
   out <- fetch("https://www.hvl.no/studier/studieprogram/emne/2025/BI4-301", "hvl")
@@ -179,17 +186,17 @@ test_that("ntnu: a course content that only points to the English text gives the
              PED3001 = "Pedagogikk. See English version for the reading list.")[[basename(dirname(req$url))]])
   })
   cfg <- utils::modifyList(get_institution_config("ntnu"), list(request_delay = 0))
-  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/IMT4312/2025", "ntnu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/IMT4312/2025", cfg, .progress = FALSE)
   expect_match(out$html, "Course content")
   expect_equal(sent, c("https://www.ntnu.no/studier/emner/IMT4312/2025",
                        "https://www.ntnu.edu/studies/courses/IMT4312/2025"))
-  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/MACS490/2024", "ntnu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/MACS490/2024", cfg, .progress = FALSE)
   expect_equal(sent[4], "https://www.ntnu.edu/studies/courses/MACS490/2024")
-  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/GEOG2500/2022", "ntnu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/GEOG2500/2022", cfg, .progress = FALSE)
   expect_equal(sent[6], "https://www.ntnu.edu/studies/courses/GEOG2500/2022")
   # the template's "English version" link and a pointer inside a plan are not the notice
   sent <- character()
-  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/PED3001/2025", "ntnu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.ntnu.no/studier/emner/PED3001/2025", cfg, .progress = FALSE)
   expect_match(out$html, "Pedagogikk")
   expect_length(sent, 1)
   # the other wordings of the pointer (2019-2025), and paragraphs with a plan of their own
@@ -227,14 +234,14 @@ test_that("nmbu: an 'Om dette emnet' that only points to the English text gives 
              VET354A = "Anatomi. Se engelsk emnebeskrivelse for pensum.")[[basename(req$url)]])
   })
   cfg <- utils::modifyList(get_institution_config("nmbu"), list(request_delay = 0))
-  out <- fetch_html_cols("https://www.nmbu.no/emne/M60-IES", "nmbu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.nmbu.no/emne/M60-IES", cfg, .progress = FALSE)
   expect_match(out$html, "About this course")
   expect_equal(sent, c("https://www.nmbu.no/emne/M60-IES", "https://www.nmbu.no/en/course/M60-IES"))
-  out <- fetch_html_cols("https://www.nmbu.no/emne/NOVA-416", "nmbu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.nmbu.no/emne/NOVA-416", cfg, .progress = FALSE)
   expect_equal(sent[4], "https://www.nmbu.no/en/course/NOVA-416")
   # a plan that mentions the English description, and the pointer in a later accordion, stay
   sent <- character()
-  out <- fetch_html_cols("https://www.nmbu.no/emne/VET354A", "nmbu", cfg, .progress = FALSE)
+  out <- fetch_html_cols("https://www.nmbu.no/emne/VET354A", cfg, .progress = FALSE)
   expect_match(out$html, "Anatomi")
   expect_length(sent, 1)
 })
@@ -300,7 +307,7 @@ test_that("a retry drops an earlier harvest's checkpoints, and resumes from its 
   page <- "New"
   httr2::local_mocked_responses(function(req) if (grepl("b1", req$url)) httr2::response(429) else html_page(page))
   Sys.sleep(1)   # runs named by the second
-  suppressMessages(harvest_all(dbh, institutions = "hiof", retry = TRUE))
+  stopped_harvest(dbh, "hiof", retry = TRUE)
   expect_length(harvest_files("hiof"), 1)
   cp <- read_checkpoint(checkpoint_dir("hiof", "html", 2023))
   expect_equal(cp$url, led$url[1])
@@ -333,7 +340,7 @@ test_that("a site that refuses the harvest stops it, and the pages fetched stay 
   httr2::local_mocked_responses(function(req) {
     if (grepl("b1", req$url)) httr2::response(429) else html_page("Plan")
   })
-  msg <- capture_messages(harvest_all(hiof_dbh(c("A1", "B1", "C1")), institutions = "hiof"))
+  msg <- stopped_harvest(hiof_dbh(c("A1", "B1", "C1")), "hiof")
   expect_match(paste(msg, collapse = ""), "refuses the harvest \\(HTTP 429")
   expect_length(harvest_files("hiof"), 0)
   expect_equal(basename(read_checkpoint(checkpoint_dir("hiof", "html", 2023))$url), "a1.html")
@@ -361,7 +368,7 @@ test_that("a site refuses the harvest with a 429, or with 403 to FORBIDDEN_RUN r
     if (length(sent) > 1) httr2::response(403) else html_page("Plan")
   })
   codes <- c("A1", paste0("FORB", seq_len(FORBIDDEN_RUN)), "Z1")
-  msg <- capture_messages(harvest_all(hiof_dbh(codes), institutions = "hiof"))
+  msg <- stopped_harvest(hiof_dbh(codes), "hiof")
   expect_match(paste(msg, collapse = ""),
                paste0("refuses the harvest \\(HTTP 403 .*forb", FORBIDDEN_RUN, ".html, ", FORBIDDEN_RUN,
                       " in a row; https://www.hiof.no/.*/a1.html, known to be public, answered HTTP 403\\)"))
@@ -379,7 +386,7 @@ test_that("403s in a row while a public page answers 200 are the pages' own; the
   })
   forb <- paste0("FORB", seq_len(FORBIDDEN_RUN))
   # no page known to be public: stop
-  msg <- capture_messages(harvest_all(hiof_dbh(forb), institutions = "hiof"))
+  msg <- stopped_harvest(hiof_dbh(forb), "hiof")
   expect_match(paste(msg, collapse = ""), "in a row; no page known to be public to check")
   expect_equal(sent, paste0(tolower(forb), ".html"))
 
@@ -461,7 +468,7 @@ test_that("a host whose robots.txt has not been read stops its harvest before an
     sent <<- sent + 1
     html_page("Plan")
   })
-  msg <- capture_messages(harvest_all(hiof_dbh("A1"), institutions = "hiof"))
+  msg <- stopped_harvest(hiof_dbh("A1"), "hiof")
   expect_match(paste(msg, collapse = ""),
                "ERROR harvesting hiof: the robots.txt of www.hiof.no has not been read.*Read robots.txt First")
   expect_equal(sent, 0)
@@ -640,7 +647,7 @@ test_that("each year is its own run, newest first; a URL is fetched once for all
   old <- write_raw_run
   write_raw_run <<- function(rows, ...) if (rows$year[1] == 2023) stop("disk full") else old(rows, ...)
   withr::defer(write_raw_run <<- old)
-  msg <- capture_messages(harvest_all(dbh, institutions = "ntnu"))
+  msg <- stopped_harvest(dbh, "ntnu")
   expect_match(paste(msg, collapse = ""), "ERROR harvesting ntnu: disk full")
   expect_equal(sent, c("A1/2023", "A1/2024"))
   expect_equal(unique(read_raw(harvest_files("ntnu"))$year), 2024L)
@@ -664,6 +671,23 @@ test_that("each year is its own run, newest first; a URL is fetched once for all
   expect_equal(led$outcome, rep("ok", 4))
   expect_equal(length(unique(led$requested_at)), 2)   # two requests
   expect_false(dir.exists("data/raw/checkpoint/ntnu"))   # all written: no checkpoint left
+})
+
+test_that("check_sites() harvests pages that worked again, and leaves the raw store alone", {
+  local_hiof()
+  local_robots("www.hiof.no")
+  httr2::local_mocked_responses(function(req) if (grepl("gone", req$url)) httr2::response(404) else html_page("Plan"))
+  suppressMessages(harvest_all(hiof_dbh(c("A1", "GONE", "B1", "C1")), institutions = "hiof"))
+  before <- list.files("data", recursive = TRUE)
+  expect_equal(suppressMessages(check_sites()),
+               tibble::tibble(institution = "hiof", year = 2023L, offerings = 2L, texts = 2L, error = NA_character_))
+  # the site has moved its pages, then refuses
+  httr2::local_mocked_responses(function(req) httr2::response(404))
+  expect_equal(suppressMessages(check_sites())$texts, 0)
+  httr2::local_mocked_responses(function(req) httr2::response(429))
+  expect_match(suppressMessages(check_sites())$error, "refuses the harvest")
+  expect_equal(list.files("data", recursive = TRUE), before)
+  expect_equal(CHECKPOINT_DIR, "data/raw/checkpoint")
 })
 
 test_that("a harvest resumes from the checkpoint's parts; a part half-written by a crash is deleted", {

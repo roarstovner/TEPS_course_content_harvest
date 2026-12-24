@@ -60,17 +60,7 @@ The main entry points are in `R/harvest.R`:
 #| eval: false
 
 # Load all pipeline functions
-source("R/utils.R")
-source("R/add_course_url.R")
-source("R/resolve_course_urls.R")
-source("R/fetch_html_cols.R")
-source("R/extract_fulltext.R")
-source("R/section_heading_map.R")
-source("R/blocks.R")
-source("R/institution_config.R")
-source("R/checkpoint.R")
-source("R/harvest_strategies.R")
-source("R/harvest.R")
+for (f in list.files("R", "\\.R$", full.names = TRUE)) source(f)
 
 # Harvest a single institution: the rows, not saved (a test)
 courses <- dbh_courses("teacher_ed")   # the teacher-ed frame; dbh_courses(): all courses
@@ -93,8 +83,9 @@ harvest_all()
 harvest_all(institutions = "uia", years = 2023, retry = TRUE)
 ```
 
-The source order matters: `R/institution_config.R` refers to functions defined
-in `R/fetch_html_cols.R` and `R/extract_fulltext.R`.
+The files in `R/` only define functions and constants. `R/institution_config.R`
+refers to functions of `R/extract_fulltext.R` and `R/fetch_html_cols.R`, so it
+is sourced after them, as in alphabetical order.
 
 ### Packages and Tests
 

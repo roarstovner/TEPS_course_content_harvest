@@ -140,20 +140,28 @@ resolve_course_urls <- function(df,
 #' code. A code looked up before is read from the discovery checkpoint `dir`
 #' instead, so a harvest that takes its years one at a time (harvest_all())
 #' asks for each code's page once (UiT: about 13,000 codes, 16 hours). A
-#' code without pages is kept as a row without url; a code whose page fails is
-#' not, and is asked for again next time.
+#' code without pages, or whose page is not found, is kept as a row without
+#' url; a code whose page fails is not, and is asked for again next time. A
+#' site that refuses the harvest or does not answer stops it (outage_watch()),
+#' with the codes looked up before in the checkpoint.
 #'
 #' @param codes Course codes
-#' @param discover Function of a code: its pages, a tibble of course_code,
-#'   year, semester_name and url (an error for a page that fails)
+#' @param discover Function of a code: its pages, a tibble with the columns of
+#'   `none` (an error for a page that fails)
 #' @param dir Discovery checkpoint folder (checkpoint_dir(inst,
 #'   "discovery")), or NULL for none; appended every `save_every` codes
+#' @param config Institution config (its pause between requests)
+#' @param none The columns of the result, as a tibble without rows: the code
+#'   first, and `url`
 #' @param .progress Show progress bar
-#' @return Tibble of course_code, year, semester_name, url: the pages found
-discover_codes <- function(codes, discover, dir = NULL, save_every = 50, .progress = TRUE) {
+#' @return Tibble with the columns of `none`: the pages found
+discover_codes <- function(codes, discover, dir = NULL, config = NULL, save_every = 50, .progress = TRUE,
+                           none = tibble::tibble(course_code = character(), year = integer(),
+                                                 semester_name = character(), url = character())) {
   codes <- unique(codes)
-  have <- if (!is.null(dir)) read_checkpoint(dir, "course_code", codes)
-  todo <- setdiff(codes, have$course_code)
+  key <- names(none)[1]
+  have <- if (!is.null(dir)) read_checkpoint(dir, key, codes)
+  todo <- setdiff(codes, have[[key]])
   cli::cli_alert_info("Discovering URLs for {length(todo)} course codes ({length(codes) - length(todo)} in the checkpoint)")
 
   found <- pending <- list()
@@ -163,21 +171,24 @@ discover_codes <- function(codes, discover, dir = NULL, save_every = 50, .progre
   }
   on.exit(save())   # also after an error or an interrupt
   if (.progress && length(todo)) pb <- cli::cli_progress_bar(total = length(todo))
+  watch <- outage_watch(config)
   for (code in todo) {
+    without <- vctrs::vec_init(none, 1)
+    without[[key]] <- code
     pending[[code]] <- found[[code]] <- tryCatch({
-      polite_pause()
+      polite_pause(config$request_delay)
       x <- discover(code)
-      if (nrow(x)) x else tibble::tibble(course_code = code, year = NA_integer_,
-                                         semester_name = NA_character_, url = NA_character_)
+      watch()
+      if (nrow(x)) x else without
     }, error = function(e) {
-      cli::cli_alert_warning("Failed to fetch listing for {code}: {e$message}")
+      watch(e)
+      if (http_status_of(e) %in% c(404L, 410L)) return(without)
+      cli::cli_alert_warning("Failed to fetch listing for {code}: {conditionMessage(e)}")
       NULL
     })
     if (length(pending) >= save_every) save()
     if (.progress) cli::cli_progress_update(id = pb)
   }
-  none <- tibble::tibble(course_code = character(), year = integer(), semester_name = character(),
-                         url = character())
   out <- dplyr::bind_rows(unname(c(list(none, have), found)))
   out[!is.na(out$url), names(none)]
 }
@@ -197,7 +208,7 @@ resolve_urls_hivolda_batch <- function(df, .progress = TRUE, checkpoint = NULL) 
 
   lookup <- discover_codes(df$course_code, function(code) {
     hivolda_semester_pages(site_html(paste0("https://www.hivolda.no/emne/", code)), code)
-  }, checkpoint, .progress = .progress)
+  }, checkpoint, get_institution_config("hivolda"), .progress = .progress)
 
   if (nrow(lookup) == 0) {
     cli::cli_alert_warning("No semester URLs discovered")
@@ -249,7 +260,7 @@ hivolda_semester_pages <- function(page, code) {
 resolve_urls_hiof_batch <- function(df, index = vortex_course_index(
                                       unique(c(df$year, df$year[df$semester_name %in% "Vår"] - 1L)),
                                       c("https://www.hiof.no/studier/emner/", "https://www.hiof.no/english/studies/courses/"),
-                                      get_institution_config("hiof")$request_delay, BROWSER_USER_AGENT)) {
+                                      get_institution_config("hiof"))) {
   cli::cli_alert_info("HiOF: {nrow(index$pages)} pages in {length(index$read)} year folders")
   vortex_match_urls(df, index, as.character(add_course_url_hiof(df$course_code, df$year, df$semester_name)))
 }
@@ -272,7 +283,7 @@ resolve_urls_himolde_batch <- function(df, index = vortex_course_index(
                                          unique(c(df$year, df$year[df$semester_name %in% "Vår"] - 1L)),
                                          c("https://www.himolde.no/studier/emner/",
                                            "https://www.himolde.no/english/studies/courses/"),
-                                         get_institution_config("himolde")$request_delay)) {
+                                         get_institution_config("himolde"))) {
   cli::cli_alert_info("HiMolde: {nrow(index$pages)} pages in {length(index$read)} year folders")
   vortex_match_urls(df, index)
 }
@@ -293,7 +304,7 @@ resolve_urls_phs_batch <- function(df, index = vortex_course_index(
                                      unique(c(df$year, df$year[df$semester_name %in% "Vår"] - 1L)),
                                      c("https://www.politihogskolen.no/studier/emner/",
                                        "https://www.politihogskolen.no/english/studies/courses/"),
-                                     get_institution_config("phs")$request_delay)) {
+                                     get_institution_config("phs"))) {
   cli::cli_alert_info("PHS: {nrow(index$pages)} pages in {length(index$read)} year folders")
   vortex_match_urls(df, index)
 }
@@ -329,7 +340,7 @@ resolve_urls_english_tree_batch <- function(df, inst, index = NULL, gone = raw_n
   if (!any(built %in% gone)) return(df)
   index <- index %||% vortex_course_index(unique(df$year[built %in% gone]),
                                           sub("/studier/emner/.*", "/english/studies/courses/", built[1]),
-                                          get_institution_config(inst)$request_delay)
+                                          get_institution_config(inst))
   # the page's code as the builder writes it (UiA without DBH's -G suffix,
   # NIH without the Norwegian letters)
   key <- paste(sub("\\.html$", "", basename(built)), df$year, semester_to_url(df$semester_name))
@@ -370,7 +381,7 @@ resolve_urls_nhh_batch <- function(df, .progress = TRUE, checkpoint = NULL) {
   lookup <- discover_codes(df$course_code, function(code) {
     nhh_search_pages(site_html(paste0("https://www.nhh.no/sok/?q=", utils::URLencode(code, reserved = TRUE))),
                      code)
-  }, checkpoint, .progress = .progress)
+  }, checkpoint, get_institution_config("nhh"), .progress = .progress)
   lookup <- lookup[!duplicated(lookup$course_code), c("course_code", "url")]
   cli::cli_alert_success("NHH: pages for {nrow(lookup)} of {length(unique(df$course_code))} course codes")
   df |>
@@ -409,7 +420,7 @@ nhh_search_pages <- function(page, code) {
 #' so the page may be another campus's, methods.qmd); of several, the one
 #' whose JSON has a plan for the offering's year and semester (each such
 #' code's pages are read once, discover_codes()), else the first. The pages
-#' hold plans from spring 2024 (VID_FIRST_TERM): an earlier offering gets no
+#' hold plans from spring 2024: an earlier offering gets no
 #' URL, without a request.
 #'
 #' @param df A tibble with course_code, year, semester_name columns
@@ -419,7 +430,9 @@ nhh_search_pages <- function(page, code) {
 #' @return df with url filled in where possible
 resolve_urls_vid_batch <- function(df, index = NULL, .progress = TRUE, checkpoint = NULL) {
   df$url <- NA_character_
-  new <- semester_term(df$year, df$semester_name) >= VID_FIRST_TERM
+  # VID's pages have plans from spring 2024 on (checked 2026-11-01), though many
+  # spring 2024 entries have no text
+  new <- semester_term(df$year, df$semester_name) >= semester_term(2024L, "Vår")
   if (!any(new)) return(df)
   index <- index %||% vid_course_index()
   slug <- sub("-[0-9]{12,}$", "", sub(".*/", "", index))
@@ -438,7 +451,7 @@ resolve_urls_vid_batch <- function(df, index = NULL, .progress = TRUE, checkpoin
       tibble::tibble(course_code = rep(code, length(plans)), year = as.integer(vapply(plans, `[[`, "", "year")),
                      semester_name = vapply(plans, `[[`, "", "semester"), url = rep(url, length(plans)))
     }))
-  }, checkpoint, .progress = .progress)
+  }, checkpoint, get_institution_config("vid"), .progress = .progress)
   hit <- dplyr::left_join(df[c("course_code", "year", "semester_name")], terms[!duplicated(terms[1:3]), ],
                           by = c("course_code", "year", "semester_name"))$url
   first <- vapply(pages[df$course_code[new]], function(p) p[1] %||% NA_character_, "")
@@ -446,10 +459,6 @@ resolve_urls_vid_batch <- function(df, index = NULL, .progress = TRUE, checkpoin
   cli::cli_alert_success("VID: pages for {sum(!is.na(df$url))} of {nrow(df)} offerings")
   df
 }
-
-# The first term VID's course pages have plans for (spring 2024, though many
-# spring 2024 entries have no text; checked 2026-11-01), as semester_term().
-VID_FIRST_TERM <- semester_term(2024L, "V\u00e5r")
 
 # Every course page in VID's sitemap (/studier/emner/...). A sitemap without
 # any is an error, so the harvest stops rather than leave its courses without
@@ -613,21 +622,28 @@ vortex_match_urls <- function(df, index, built = NULL) {
 #' of `years` page by page (?page=2, ...) until a page lists no new course
 #' page. HiOF: about 20 pages a listing page, some 1000 requests for all
 #' years. A year folder that lists only its semester folders (HiMolde) is
-#' read through them. A year folder whose listing fails is not in `read`. The
-#' English tree's semester folders are spring/ and autumn/.
+#' read through them. The English tree's semester folders are spring/ and
+#' autumn/. A root or faculty folder that fails (not one that is not found)
+#' stops the harvest: its courses would have no URL. A year folder whose
+#' listing fails is not in `read`, with a warning.
 #'
 #' @param years Calendar years of the offerings
 #' @param root The course folders, such as the Norwegian and the English tree
-#' @param delay Seconds between requests (polite_pause())
-#' @param user_agent The user agent (hiof: BROWSER_USER_AGENT)
+#' @param config Institution config (its pause and user agent)
 #' @return List of `pages`, a tibble of url, code (lower case), year and
 #'   semester ("var", "host"), and `read`, the year folders read in full
-vortex_course_index <- function(years, root, delay = NULL, user_agent = TEPS_USER_AGENT) {
+vortex_course_index <- function(years, root, config = NULL) {
+  watch <- outage_watch(config)
+  failed <- character()
   links <- function(url) {
-    polite_pause(delay)
-    page <- tryCatch(rvest::read_html(httr2::resp_body_string(site_perform(
-      site_request(url, user_agent)))), error = function(e) NULL)
+    polite_pause(config$request_delay)
+    page <- tryCatch(site_html(url, config_user_agent(config)), error = function(e) {
+      watch(e, url)
+      if (!page_absent(e)) failed <<- c(failed, url)
+      NULL
+    })
     if (is.null(page)) return(NULL)
+    watch(url = url)
     href <- rvest::html_attr(rvest::html_elements(page, "a[href]"), "href")
     unique(sub("[?#].*$", "", xml2::url_absolute(href, url)))
   }
@@ -636,11 +652,12 @@ vortex_course_index <- function(years, root, delay = NULL, user_agent = TEPS_USE
   folders <- root
   year_folders <- character()
   for (depth in 1:3) {
-    kids <- unlist(lapply(folders, function(f) below(links(f), f, "^[^/]+/$")))
+    kids <- unlist(lapply(folders, function(f) below(links(f) %||% character(), f, "^[^/]+/$")))
     year <- grepl("/\\d{4}/$", kids)
     year_folders <- c(year_folders, kids[year & as.integer(stringr::str_match(kids, "/(\\d{4})/$")[, 2]) %in% years])
     folders <- unique(kids[!year])
   }
+  if (length(failed)) stop("course folders that could not be read: ", paste(failed, collapse = ", "))
 
   # A folder's course pages, page by page, with attributes `ok` (every
   # listing page read) and `first` (the first page's links)
@@ -671,6 +688,7 @@ vortex_course_index <- function(years, root, delay = NULL, user_agent = TEPS_USE
     if (attr(pages, "ok")) read <- c(read, yf)
     found[[yf]] <- as.vector(pages)
   }
+  if (length(failed)) cli::cli_alert_warning("Listings that could not be read: {failed}")
   list(pages = vortex_pages(unlist(found, use.names = FALSE) %||% character()), read = read)
 }
 
@@ -799,7 +817,7 @@ resolve_urls_uit_batch <- function(df, .progress = TRUE, checkpoint = NULL) {
 
   docs <- discover_codes(df$course_code, function(code) {
     uit_semester_documents(site_html(paste0("https://uit.no/utdanning/aktivt/emne/", toupper(code))), code)
-  }, checkpoint, .progress = .progress)
+  }, checkpoint, get_institution_config("uit"), .progress = .progress)
   key <- c("course_code", "year", "semester_name")
   missing <- dplyr::anti_join(dplyr::distinct(df, dplyr::across(dplyr::all_of(key))), docs, by = key)
   if (nrow(missing)) {
@@ -982,10 +1000,15 @@ USN_NOT_READY <- "ikke klar ennå|plan for this semester is not available yet"
 #' @param checkpoint_path The URL checkpoint folder, or NULL: the offerings
 #'   resolved are appended to it every `save_every` offerings
 #' @param .progress Show progress bar
-#' @return df with url and url_version columns added
+#' @param open_session Function of a URL: the browser session (a test's own)
+#' @return df with url and html filled in. OUTAGE_RUN offerings in a
+#'   row whose pages gave errors (Chrome died) stop the harvest
+#'   (outage_watch()); they are not in the checkpoint, so the next one asks for
+#'   them again.
 resolve_urls_usn_batch <- function(df, max_version = 3, checkpoint_path = NULL,
                                    delay = get_institution_config("usn")$request_delay,
-                                   .progress = TRUE, save_every = 20) {
+                                   .progress = TRUE, save_every = 20,
+                                   open_session = rvest::read_html_live) {
   if (nrow(df) == 0) {
     return(df |> dplyr::mutate(url = NA_character_, html = NA_character_))
   }
@@ -995,7 +1018,8 @@ resolve_urls_usn_batch <- function(df, max_version = 3, checkpoint_path = NULL,
   rlang::check_installed("chromote")
   base_url <- "https://www.usn.no/studier/studie-og-emneplaner/"
   if (!robots_allows(base_url)) stop(robots_refusal(base_url), call. = FALSE)
-  session <- rvest::read_html_live(base_url)
+  session <- open_session(base_url)
+  on.exit(try(session$session$close(), silent = TRUE))
 
   # Initial wait for page to fully load
   Sys.sleep(3)
@@ -1008,7 +1032,8 @@ resolve_urls_usn_batch <- function(df, max_version = 3, checkpoint_path = NULL,
     if (!is.null(checkpoint_path)) checkpoint_append(dplyr::bind_rows(pending), checkpoint_path)
     pending <<- list()
   }
-  on.exit(save())   # also after an error or an interrupt
+  on.exit(save(), add = TRUE)   # also after an error or an interrupt
+  watch <- outage_watch()
 
   for (i in seq_len(nrow(df))) {
     course_id <- df$course_id[i]
@@ -1033,6 +1058,7 @@ resolve_urls_usn_batch <- function(df, max_version = 3, checkpoint_path = NULL,
     )
 
     # Default result
+    failure <- NULL
     result_url <- NA_character_
     result_html <- NA_character_
 
@@ -1089,23 +1115,20 @@ resolve_urls_usn_batch <- function(df, max_version = 3, checkpoint_path = NULL,
           }
         }
       }, error = function(e) {
-        message("Error checking version ", version, " for ", course_code, ": ", e$message)
+        message("Error checking version ", version, " for ", course_code, ": ", conditionMessage(e))
+        failure <<- e
       })
     }
 
     results[[i]] <- list(url = result_url, html = result_html)
+    if (.progress) cli::cli_progress_update(id = pb)
+    if (!is.na(result_url)) failure <- NULL
+    watch(failure)
+    if (!is.null(failure)) next
 
     pending[[length(pending) + 1]] <- tibble::tibble(course_id = course_id, url = result_url, html = result_html)
     if (length(pending) >= save_every) save()
-
-    if (.progress) cli::cli_progress_update(id = pb)
   }
-
-  # Clean up the browser session
-  tryCatch(
-    session$session$close(),
-    error = function(e) NULL
-  )
 
   # Add results to dataframe
   df |>
@@ -1204,13 +1227,13 @@ read_usn_live_html <- function(session) {
 resolve_urls_fhs_batch <- function(df, .progress = TRUE, checkpoint = NULL) {
   base <- "https://www.forsvaret.no/utdanning/emner/"
   pages <- discover_codes(df$course_code, function(code) {
-    page <- tryCatch(site_html(utils::URLencode(paste0(base, code))), httr2_http_404 = function(e) xml2::read_html("<p></p>"))
+    page <- site_html(utils::URLencode(paste0(base, code)))
     links <- rvest::html_elements(page, "ul[aria-labelledby='toggleSemesters'] a")
     m <- stringr::str_match(rvest::html_attr(links, "href"), "^(\\d{4})-(HØST|VÅR)$")
     tibble::tibble(course_code = code, year = as.integer(m[, 2]),
                    semester_name = ifelse(m[, 3] == "VÅR", "Vår", "Høst"),
                    url = utils::URLencode(paste0(base, code, "/", m[, 1])))[!is.na(m[, 1]), ]
-  }, checkpoint, .progress = .progress)
+  }, checkpoint, get_institution_config("fhs"), .progress = .progress)
   pages$term <- semester_term(pages$year, pages$semester_name)
   term <- semester_term(df$year, df$semester_name)
   df$url <- vapply(seq_len(nrow(df)), function(i) {
@@ -1257,8 +1280,9 @@ resolve_urls_fjellhaug_batch <- function(df, index = fjellhaug_course_index()) {
 # none.
 fjellhaug_page_code <- function(url) {
   polite_pause()
-  title <- tryCatch(rvest::html_text2(rvest::html_element(site_html(url), "title")),
-                    error = function(e) NA_character_)
+  page <- or_absent(site_html(url))
+  if (is.null(page)) return(NA_character_)
+  title <- rvest::html_text2(rvest::html_element(page, "title"))
   stringr::str_match(title, "^Fjellhaug - ([A-Z]+[0-9]+[A-Z]*)\\b")[, 2]
 }
 

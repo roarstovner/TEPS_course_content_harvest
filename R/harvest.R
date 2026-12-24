@@ -87,6 +87,12 @@ harvest_institution <- function(institution, courses, year = NULL,
 #' the site holds no older plans. Not with `years` or `retry`, which harvest
 #' every year asked for.
 #'
+#' An institution's error does not stop the others. When all are done,
+#' harvest_all() ends with an error that names the institutions that failed,
+#' so that a script's exit status shows it, and warns of those whose newest
+#' year found no page: a site not yet updated, or one that has moved its course
+#' pages.
+#'
 #' With `retry`, a site with the year in the URL also fetches again the
 #' offerings whose page gave no plan in the current build
 #' (data/interim/course_offerings_full.RDS), by how their URL answered last
@@ -130,6 +136,7 @@ harvest_all <- function(courses = NULL, years = NULL, refetch = FALSE,
   courses <- courses[courses$institution %in% inst_names, ]
   gc()
 
+  failed <- pageless <- character()
   for (inst in inst_names) {
     message("\n=== ", inst, " ===")
     tryCatch({
@@ -160,7 +167,9 @@ harvest_all <- function(courses = NULL, years = NULL, refetch = FALSE,
           write_fetch_ledger(ledger, inst, run)
           log_summary(inst, result)
           message("  outcomes: ", paste(names(table(ledger$outcome)), table(ledger$outcome), collapse = ", "))
-          oldest <- is.null(years) && isFALSE(retry) && no_page_found(ledger$outcome)
+          none <- isFALSE(retry) && no_page_found(ledger$outcome)
+          oldest <- is.null(years) && none
+          if (none && k == 1 && config$strategy != "noop") pageless <- c(pageless, paste(inst, inst_years[k]))
         }
         # the year before's pages, which could serve this year's offerings,
         # are in its run and this one now
@@ -177,8 +186,61 @@ harvest_all <- function(courses = NULL, years = NULL, refetch = FALSE,
       remove_checkpoints(inst, c(inst_years, "urls", "discovery", "pdf", "retry"))
     }, error = function(e) {
       message("ERROR harvesting ", inst, ": ", conditionMessage(e))
+      failed <<- c(failed, inst)
     })
   }
+  if (length(pageless)) {
+    warning("no page found in the newest year: ", paste(pageless, collapse = ", "),
+            " (not published yet, or the site has moved its course pages)", call. = FALSE)
+  }
+  if (length(failed)) {
+    stop("not harvested to the end: ", paste(failed, collapse = ", "), " (see \"ERROR harvesting\" above); ",
+         "the same call resumes from the checkpoints", call. = FALSE)
+  }
+  invisible(NULL)
+}
+
+#' Whether the harvest still works at each site
+#'
+#' Before a yearly harvest: harvests again `n` offerings per institution that
+#' gave a plan last time, of the latest year with such, with the same URL
+#' discovery and extraction. Its checkpoints go in a temporary folder and its
+#' rows are not saved, so nothing in data/raw/ changes. A site that has
+#' changed since shows as fewer texts than offerings, or as an error (FHS,
+#' 2026-12-24: its redirects could no longer be read, and every course would
+#' have had no URL). A single page can be gone for a reason of its own: look
+#' at it in a browser. Takes some minutes at the
+#' sites whose course lists are read (HiOF, LDH, NMH).
+#'
+#' @param institutions Institutions to check.
+#' @param n Offerings, each of another course.
+#' @return Tibble `institution`, `year`, `offerings`, `texts` (offerings that
+#'   gave text again) and `error`; the rows with a problem first.
+check_sites <- function(institutions = harvested_institutions(), n = 2) {
+  out <- lapply(institutions, function(inst) {
+    message("\n=== ", inst, " ===")
+    config <- get_institution_config(inst)
+    files <- harvest_files(inst)
+    rows <- read_raw(files, content = FALSE)
+    rows <- rows[!is.na(rows[["html"]] %||% NA) | !is.na(rows[["extracted_text"]] %||% NA), ]
+    rows <- rows[rows$year == max(rows$year, 0L) & !duplicated(rows$course_code), ]
+    if (!nrow(rows)) return(NULL)   # nothing harvested (samas)
+    # some more than n: a stored page need not hold a plan
+    rows <- rows[unique(round(seq(1, nrow(rows), length.out = 5 * n))), ]
+    rows <- read_raw(files, course_ids = rows$course_id)
+    rows <- rows[!is.na(extract_fulltext_from_raw(rows, config)) & !duplicated(rows$course_code), ]
+    if (!nrow(rows)) return(NULL)
+    rows <- dplyr::select(utils::head(rows, n), dplyr::any_of(c("institution", names(DBH_COLUMNS))))
+    rlang::local_bindings(CHECKPOINT_DIR = withr::local_tempdir(), .env = globalenv())
+    got <- tryCatch(harvest_institution(inst, rows), error = identity)
+    take_probes(inst)
+    failed <- inherits(got, "error")
+    tibble::tibble(institution = inst, year = rows$year[1], offerings = nrow(rows),
+                   texts = if (failed) 0L else sum(!is.na(got$extracted_text)),
+                   error = if (failed) conditionMessage(got) else NA_character_)
+  })
+  out <- dplyr::bind_rows(out)
+  out[order(out$texts >= out$offerings), ]
 }
 
 #' The years harvest_all() harvests of an institution
@@ -335,7 +397,7 @@ prepare_fresh_harvest <- function(config, refetch = FALSE) {
     warning(config$name, " shows only the current plan: a harvest in June-August ",
             "may give next year's plan", call. = FALSE)
   }
-  marker <- file.path(RAW_DIR, "checkpoint", config$name, "academic_year")
+  marker <- file.path(CHECKPOINT_DIR, config$name, "academic_year")
   this <- as.character(as.integer(format(Sys.Date(), "%Y")) - (as.integer(format(Sys.Date(), "%m")) < 8))
   if (refetch || !file.exists(marker) || !identical(readLines(marker, warn = FALSE), this)) {
     remove_checkpoints(config$name)
@@ -360,7 +422,7 @@ prepare_fresh_harvest <- function(config, refetch = FALSE) {
 #' @param institution The institution
 #' @param refetch TRUE removes the checkpoints in any case (a retry afresh)
 prepare_retry <- function(institution, refetch = FALSE) {
-  marker <- file.path(RAW_DIR, "checkpoint", institution, "retry")
+  marker <- file.path(CHECKPOINT_DIR, institution, "retry")
   if (!refetch && file.exists(marker)) {
     message(institution, ": resuming the retry started ", readLines(marker, warn = FALSE),
             " from its checkpoints (refetch = TRUE starts afresh)")

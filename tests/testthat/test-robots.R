@@ -71,7 +71,7 @@ test_that("site_request() sends no request robots.txt disallows, and none to a h
                "robots.txt disallows .*: not requested", class = "robots_disallowed")
   expect_error(site_request("https://www.newsite.no/emne/X"), class = "robots_unread")
   expect_length(sent, 0)
-  out <- fetch_html_cols("https://www6.uis.no/Stine/EMNE/2019/H/MGL101.pdf", "uis", .progress = FALSE)
+  out <- fetch_html_cols("https://www6.uis.no/Stine/EMNE/2019/H/MGL101.pdf", .progress = FALSE)
   expect_false(out$html_success)
   expect_true(is.na(out$http_status))
   expect_equal(fetch_outcome("u", FALSE, out$http_status, fetch_error_text(out$html_error)), "robots")
@@ -118,13 +118,34 @@ test_that("site_perform() follows redirects by hand, robots.txt checked at each 
 
   # in a harvest: a disallowed hop is outcome "robots"; a hop to a host not
   # read stops the fetch
-  out <- fetch_html_cols("https://a.no/dok", "x", .progress = FALSE)
+  out <- fetch_html_cols("https://a.no/dok", .progress = FALSE)
   expect_equal(fetch_outcome("u", FALSE, out$http_status, fetch_error_text(out$html_error)), "robots")
-  expect_error(fetch_html_cols("https://a.no/new", "x", .progress = FALSE), class = "robots_unread")
+  expect_error(fetch_html_cols("https://a.no/new", .progress = FALSE), class = "robots_unread")
 })
 
-test_that("every request of a site is performed by site_perform()", {
+test_that("every request of a site is performed by site_perform(), or repeats its own (unread_location())", {
   code <- unlist(lapply(list.files(here::here("R"), "\\.R$", full.names = TRUE), readLines))
   expect_equal(grep("req_perform(", code, fixed = TRUE, value = TRUE),
-               "    resp <- httr2::req_perform(req)")
+               c("    resp <- httr2::req_perform(req)",
+                 "  httr2::req_perform(httr2::req_options(req, verbose = TRUE, debugfunction = read))"))
+})
+
+test_that("site_perform() follows a redirect whose address in Latin-1 lost the response its headers (fhs)", {
+  local_robots("a.no")
+  sent <- character()
+  httr2::local_mocked_responses(function(req) {
+    sent <<- c(sent, req$url)
+    if (grepl("X$", req$url)) {
+      # curl hands the headers to the reader of unread_location() as they arrive
+      if (!is.null(req$options$debugfunction)) {
+        req$options$debugfunction(1L, c(charToRaw("Location: https://a.no/X/2025-H"), as.raw(0xd8), charToRaw("ST\r\n")))
+      }
+      resp <- httr2::response(303)
+      resp$headers <- list()
+      return(resp)
+    }
+    httr2::response(200, body = charToRaw("page"))
+  })
+  expect_equal(httr2::resp_body_string(site_perform(site_request("https://a.no/X"))), "page")
+  expect_equal(sent, c(rep("https://a.no/X", 2), "https://a.no/X/2025-H%C3%98ST"))
 })

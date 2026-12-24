@@ -31,6 +31,17 @@ format: md
   far are in the checkpoint. Harvest it again later (the checkpoint resumes),
   at night, or with a longer `request_delay` in `R/institution_config.R`
 
+**"10 requests in a row failed (the last: ...)" or "course folders that could not be read"?**
+- The site was down, or a page has a new layout, during URL discovery (USN: Chrome died).
+  Open the site in a browser; if it works, harvest again (the checkpoint
+  resumes). If it stops at the same place, fix the institution's resolver in
+  `R/resolve_course_urls.R`
+
+**"no page found in the newest year"?**
+- The site has not published the year yet, or has moved its course pages:
+  compare a course page in a browser with the URLs in the ledger
+  (`raw_ledger(harvest_files("inst"))`)
+
 **Checkpoint folder is large?**
 - This is normal - HTML is large; a year's html checkpoint is removed once
   the run of that year and of the next are written

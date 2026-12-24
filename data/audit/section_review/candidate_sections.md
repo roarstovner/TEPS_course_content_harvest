@@ -7,7 +7,7 @@ canonical section? The user is especially interested in **praksis** (placement).
 
 ## Method
 
-`R/scan_candidate_sections.R` collected the heading texts of a sample (≤120
+`R/scan_candidate_sections.R` (removed 2026-12-24, in the git history) collected the heading texts of a sample (≤120
 courses) per institution and tested each against candidate regexes, counting the
 **share of sampled courses** carrying that heading.
 

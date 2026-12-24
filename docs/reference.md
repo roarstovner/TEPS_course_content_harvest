@@ -30,6 +30,12 @@ each year adds a run,
 <code>data/raw/{inst}/{year}/{date}.parquet</code></td>
 </tr>
 <tr>
+<td><code>check_sites(institutions, n)</code></td>
+<td><code>R/harvest.R</code></td>
+<td>Before a yearly harvest: whether pages that worked last time can
+still be harvested, without touching the raw store</td>
+</tr>
+<tr>
 <td><code>write_raw_run(rows, institution, run)</code>,
 <code>read_raw(files)</code></td>
 <td><code>R/utils.R</code></td>
@@ -68,6 +74,13 @@ and server errors; refuses a URL robots.txt disallows</td>
 <td>The check of a loop of requests to a site: stops it when the site
 refuses the harvest (HTTP 429, or 403 to <code>FORBIDDEN_RUN</code>
 requests in a row and to a page known to be public)</td>
+</tr>
+<tr>
+<td><code>outage_watch(config)</code>, <code>or_absent(expr)</code></td>
+<td><code>R/fetch_html_cols.R</code></td>
+<td>The same for URL discovery, whose loops catch errors: also stops
+after <code>OUTAGE_RUN</code> failures in a row; NULL for a page that is
+absent, an error for one that fails</td>
 </tr>
 <tr>
 <td><code>robots_allows(url)</code></td>

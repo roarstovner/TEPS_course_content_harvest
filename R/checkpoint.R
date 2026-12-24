@@ -19,9 +19,9 @@
 #' @param year The year of an html checkpoint: the year of the offerings
 #'   (several years: "all")
 checkpoint_dir <- function(institution, type = "html", year = NULL) {
-  if (type != "html") return(file.path(RAW_DIR, "checkpoint", institution, type))
+  if (type != "html") return(file.path(CHECKPOINT_DIR, institution, type))
   year <- unique(year)
-  file.path(RAW_DIR, "checkpoint", institution, if (length(year) == 1) year else "all", "html")
+  file.path(CHECKPOINT_DIR, institution, if (length(year) == 1) year else "all", "html")
 }
 
 checkpoint_parts <- function(dir) Sys.glob(file.path(dir, "part-*.parquet"))
@@ -75,14 +75,14 @@ checkpoint_append <- function(rows, dir) {
 #'   (prepare_retry()); NULL for all of them. The RDS checkpoints until
 #'   2026-10-28 stay.
 remove_checkpoints <- function(institution, parts = NULL) {
-  dirs <- file.path(RAW_DIR, "checkpoint", institution)
+  dirs <- file.path(CHECKPOINT_DIR, institution)
   if (!is.null(parts)) dirs <- file.path(dirs, parts)
   dirs <- dirs[file.exists(dirs)]
   if (length(dirs)) message("Checkpoints removed: ", paste(dirs, collapse = ", "))
   unlink(dirs, recursive = TRUE)
   # and the institution's folder, when nothing but the academic year of a
   # "current" site's harvest (prepare_fresh_harvest()) is left in it
-  inst <- file.path(RAW_DIR, "checkpoint", institution)
+  inst <- file.path(CHECKPOINT_DIR, institution)
   if (!length(setdiff(list.files(inst, recursive = TRUE, all.files = TRUE), "academic_year"))) {
     unlink(inst, recursive = TRUE)
   }
@@ -98,7 +98,7 @@ remove_checkpoints <- function(institution, parts = NULL) {
 #' year of the institution (harvest_all() keeps the year before's until this
 #' year's run is written), is not fetched again.
 #'
-#' @param courses A tibble with url and institution columns
+#' @param courses A tibble with a url column
 #' @param checkpoint_dir The year's html checkpoint (checkpoint_dir()): the
 #'   pages fetched are appended to it every `save_every` pages
 #' @param .progress Show progress bar
@@ -114,17 +114,15 @@ remove_checkpoints <- function(institution, parts = NULL) {
 #'   read stops the harvest before its first request.
 fetch_html_with_checkpoint <- function(courses, checkpoint_dir, .progress = TRUE, config = NULL,
                                        save_every = 50) {
-  if (!all(c("url", "institution") %in% names(courses))) stop("courses must contain: url, institution")
-  urls <- dplyr::distinct(tibble::tibble(url = as.character(courses$url), institution = courses$institution),
-                          url, .keep_all = TRUE)
-  urls <- urls[!is.na(urls$url) & nzchar(urls$url), ]
+  urls <- unique(as.character(courses$url))
+  urls <- urls[!is.na(urls) & nzchar(urls)]
   # the other years' checkpoints first: the year's own pages win
   dirs <- union(setdiff(Sys.glob(file.path(dirname(dirname(checkpoint_dir)), "*", "html")), checkpoint_dir),
                 checkpoint_dir)
-  have <- read_checkpoint(dirs, "url", urls$url)
-  to_fetch <- urls[!urls$url %in% have$url, ]
-  n <- nrow(to_fetch)
-  message(nrow(urls), " URLs: ", nrow(urls) - n, " in the checkpoint, ", n, " to fetch")
+  have <- read_checkpoint(dirs, "url", urls)
+  to_fetch <- setdiff(urls, have$url)
+  n <- length(to_fetch)
+  message(length(urls), " URLs: ", length(urls) - n, " in the checkpoint, ", n, " to fetch")
   # a fetch can take days: the pages are read back from the checkpoint at the
   # end, not held meanwhile
   if (n) have <- NULL
@@ -151,12 +149,11 @@ fetch_html_with_checkpoint <- function(courses, checkpoint_dir, .progress = TRUE
   )
   refused <- refusal_watch(config)
   for (i in seq_len(n)) {
-    url <- to_fetch$url[i]
+    url <- to_fetch[i]
     # robots.txt: a host not read stops here; a URL it disallows is not
     # requested (site_request()), so nothing to wait for
     if (robots_allows(url)) polite_pause(config$request_delay)
-    cols <- fetch_html_cols(urls = url, institution = to_fetch$institution[i], config = config,
-                            .progress = FALSE)
+    cols <- fetch_html_cols(url, config, .progress = FALSE)
     refused(cols$http_status, url)
     cols$html_error <- fetch_error_text(cols$html_error)
     fetched[[i]] <- dplyr::bind_cols(tibble::tibble(url = url), cols)
@@ -166,7 +163,7 @@ fetch_html_with_checkpoint <- function(courses, checkpoint_dir, .progress = TRUE
     if (.progress) pb$tick()
   }
 
-  if (n) have <- read_checkpoint(dirs, "url", urls$url)
+  if (n) have <- read_checkpoint(dirs, "url", urls)
   pages <- dplyr::bind_rows(
     tibble::tibble(url = character(), html = character(), html_error = character(), html_success = logical(),
                    http_status = integer(), requested_at = .POSIXct(numeric())),

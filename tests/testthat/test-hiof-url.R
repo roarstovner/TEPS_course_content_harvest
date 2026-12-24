@@ -26,7 +26,7 @@ test_that("vortex_course_index() walks to the year folders and reads their listi
       "/historiske-emner/lu/" = hiof_links("2022/", "2007/"),
       httr2::response(404))
   })
-  idx <- vortex_course_index(2022, root = e, delay = 0)
+  idx <- vortex_course_index(2022, root = e, config = list(request_delay = 0))
   expect_equal(idx$read, paste0(e, "lusp/lusp/2022/"))   # lu/2022/ failed
   expect_equal(idx$pages$code, c("lmat10224", "løk101", "abc"))
   expect_equal(idx$pages$semester, c("host", "var", "host"))
@@ -51,7 +51,8 @@ test_that("vortex_course_index() reads the English tree too, spring/ and autumn/
       "/english/studies/courses/iio/ing/2024/?page=2" = hiof_links(),
       httr2::response(404))
   })
-  idx <- vortex_course_index(2024, paste0("https://www.hiof.no/", c("studier/emner/", "english/studies/courses/")), 0)
+  idx <- vortex_course_index(2024, paste0("https://www.hiof.no/", c("studier/emner/", "english/studies/courses/")),
+                             list(request_delay = 0))
   expect_equal(idx$pages$code, c("ire25717", "ire25717", "irmgr44018"))
   expect_equal(idx$pages$semester, c("host", "host", "var"))
   expect_length(idx$read, 2)

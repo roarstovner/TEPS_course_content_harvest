@@ -10,7 +10,7 @@ the gitignored `CLAUDE.local.md`.
 
 - `README.qmd` and `docs/*.qmd`, each rendered with `quarto render <file>`
   to the `.md` beside it (edit the `.qmd`):
-  - `README.qmd`: overview, pipeline stages, Quick Start (source order),
+  - `README.qmd`: overview, pipeline stages, Quick Start (loading the code),
     packages and tests, the data files in brief, the list of docs.
   - `docs/harvesting.qmd`: the yearly harvest, several institutions at once
     (separate R processes), what a harvest does, checkpoints (a run per year,
@@ -60,9 +60,10 @@ the gitignored `CLAUDE.local.md`.
   `renv::snapshot()`, and commit `renv.lock` with the code that uses it.
 - `tar_make()` runs steps on crew workers. To debug a step interactively:
   `tar_make(callr_function = NULL, use_crew = FALSE)`.
-- Source the R files in the order of README "Quick Start" (or of `_targets.R`):
-  `R/institution_config.R` refers to functions in
-  `R/fetch_html_cols.R` and `R/extract_fulltext.R`.
+- Load the R files as README "Quick Start" does (all of `R/`, alphabetically).
+  A file directly in `R/` only defines functions and constants, and calls no
+  function of a later file when sourced; scripts go in `R/audit/` or
+  `data-raw/`.
 - Privacy: `html` and `extracted_text` are raw and hold staff names, e-mails and
   phone numbers. Anything published is built from `anonymize_text()`; sections
   are cut from raw text, so `partition_sections()` must keep anonymizing.

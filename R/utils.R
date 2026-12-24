@@ -7,6 +7,7 @@
 INPUT_DIR <- "data/input"
 RAW_DIR <- "data/raw"
 PILOT_DIR <- "data/pilot"
+CHECKPOINT_DIR <- "data/raw/checkpoint"   # R/checkpoint.R
 
 # The pilot sample of an institution (pilot_sample()).
 pilot_file <- function(institution, pilot_dir = PILOT_DIR) {
