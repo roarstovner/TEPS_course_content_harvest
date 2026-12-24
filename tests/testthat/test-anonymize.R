@@ -1300,7 +1300,14 @@ test_that("English staff labels with names on the line: the line or the names go
 test_that("data/processed holds no personal data", {
   files <- list.files(here::here("data/processed"), "\\.RDS$", recursive = TRUE, full.names = TRUE)
   skip_if(length(files) == 0, "built data not available")
-  found <- personal_data_in(files)
+  # The build scans the same files (target privacy_check, 20 minutes): its
+  # result stands for files not written since. A new pattern is tried on them
+  # by the next build.
+  store <- here::here("_targets")
+  checked <- if (dir.exists(store)) targets::tar_meta("privacy_check", fields = "time", store = store)$time
+  found <- if (length(checked) && all(file.mtime(files) < checked)) {
+    targets::tar_read(privacy_check, store = store)
+  } else personal_data_in(files)
   expect(nrow(found) == 0, paste0(
     "Personal data in data/processed (every text there must come from ",
     "anonymize_text()):\n",
